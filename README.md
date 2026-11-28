@@ -19,40 +19,27 @@ HTML dashboard presents the results.
 > recommendations are evidence-based starting points, not guarantees of
 > predictive performance. Model training and cross-validation are
 > available as a separate, explicitly triggered workflow.
-
-**Author:** Jonatan Cordoba  
+ 
 **Repository:** [github.com/JonatanCordoba/eda-studio](https://github.com/JonatanCordoba/eda-studio)  
 **Version:** v0.1.0  
 **License:** MIT
 
-------------------------------------------------------------------------
 
 ## Overview
 
-The application separates the model-selection workflow into three
-stages:
+The application separates the model-selection workflow into three stages:
 
-  -----------------------------------------------------------------------
-  Stage                               Purpose
-  ----------------------------------- -----------------------------------
-  **1. Dataset Overview**             Understand the dataset's structure,
-                                      quality, types, missing values, and
-                                      target distribution.
+  **1. Dataset Overview:** Understand the dataset's structure, quality, types, missing values, and target distribution.
 
-  **2. Distributions &                Explore feature distributions,
-  Relationships**                     feature--target associations, and
-                                      feature redundancy.
+  **2. Distributions & Relationships:** Explore feature distributions, feature ↔ target associations, and feature redundancy.
 
-  **3. Model Recommendations**        Translate the observed data
-                                      characteristics into candidate
-                                      algorithms, preprocessing
-                                      strategies, and validation
-                                      considerations.
-  -----------------------------------------------------------------------
+  **3. Model Recommendations:** Translate the observed data characteristics into candidate algorithms, preprocessing strategies, and validation considerations.
+  
+  
+> The dashboard does not calculate statistical metrics in the browser.
+> Python generates the diagnostics and JSON report; HTML is responsible
+> for presenting them.
 
-The dashboard does not calculate statistical metrics in the browser.
-Python generates the diagnostics and JSON report; HTML is responsible
-for presenting them.
 
 ## Features
 
@@ -99,13 +86,13 @@ For categorical features and classification targets:
 -   Support for integer-coded columns explicitly configured as
     categorical.
 
-**Feature--target relationships**
+**Feature ↔ target relationships**
 
 -   Association metrics selected according to variable types.
 -   Mutual information ranking.
 -   Identification of the strongest univariate signals.
 
-**Feature--feature relationships**
+**Feature ↔ feature relationships**
 
 -   Pairwise association analysis.
 -   Ranked association heatmap.
@@ -114,27 +101,15 @@ For categorical features and classification targets:
 
 Supported statistical methods:
 
-  -----------------------------------------------------------------------
-  Variable types          Metric                  What it measures
-  ----------------------- ----------------------- -----------------------
-  Numeric ↔ Numeric       Pearson's *r*           Linear association
-
-  Numeric ↔ Numeric       Spearman's *ρ*          Monotonic rank
-                                                  association
-
-  Categorical ↔ Numeric   Correlation ratio (Eta) Association between
-                                                  category groups and
-                                                  numerical variation
-
-  Categorical ↔           Bias-corrected Cramér's Symmetric nominal
-  Categorical             V                       association
-
-  Categorical ↔           Theil's U               Directional uncertainty
-  Categorical                                     reduction
-
-  Feature ↔ Target        Mutual Information      Statistical dependence,
-                                                  measured in nats
-  -----------------------------------------------------------------------
+  | Variable types | Metric | What it measures |
+  | --- | --- | --- |
+  | Numeric ↔ Numeric | Pearson's *r* | Linear association |
+  | Numeric ↔ Numeric | Spearman's *ρ* | Monotonic rank association |
+  | Categorical ↔ Numeric | Correlation ratio (Eta) | Association between category groups and numerical variation |
+  | Categorical ↔ Categorical | Bias-corrected Cramér's V | Symmetric nominal association |
+  | Categorical ↔ Categorical | Theil's U | Directional uncertainty reduction |
+  | Feature ↔ Target | Mutual Information | Statistical dependence, measured in nats
+  
 
 ### 3. Model Recommendations
 
@@ -148,7 +123,7 @@ Recommendations consider:
 -   Numerical versus categorical feature composition.
 -   Categorical cardinality.
 -   Missingness.
--   Feature--target association patterns.
+-   Feature ↔ target association patterns.
 -   Feature redundancy and other data-quality signals.
 
 The dashboard also provides:
@@ -171,7 +146,6 @@ Without matching empirical results, the dashboard makes that limitation
 explicit rather than presenting a statistical recommendation as a proven
 winner.
 
-------------------------------------------------------------------------
 
 ## Quick Start
 
@@ -234,7 +208,6 @@ The dashboard also supports uploading a different CSV, selecting its target,
 running Python diagnostics, and explicitly launching baseline cross-validation
 with the **Benchmark** button. Benchmark results are displayed in Tab 3.
 
-------------------------------------------------------------------------
 
 ## Working with Your Own Dataset
 
@@ -308,7 +281,6 @@ sensitive. The server binds to `127.0.0.1` by default. Do not expose it
 to an untrusted network without implementing authentication and
 transport security.
 
-------------------------------------------------------------------------
 
 ## Python Workflows
 
@@ -414,20 +386,11 @@ target, task, categorical overrides, and excluded-feature configuration.
 
 ### Baseline candidates
 
-  -----------------------------------------------------------------------
-  Task                                Models
-  ----------------------------------- -----------------------------------
-  Classification                      DummyClassifier,
-                                      LogisticRegression,
-                                      RandomForestClassifier,
-                                      ExtraTreesClassifier,
-                                      HistGradientBoostingClassifier
 
-  Regression                          DummyRegressor, Ridge,
-                                      RandomForestRegressor,
-                                      ExtraTreesRegressor,
-                                      HistGradientBoostingRegressor
-  -----------------------------------------------------------------------
+  | Task | Models |
+  | --- | --- |
+  | Classification | DummyClassifier, LogisticRegression, RandomForestClassifier, ExtraTreesClassifier, HistGradientBoostingClassifier |
+  | Regression | DummyRegressor, Ridge, RandomForestRegressor, ExtraTreesRegressor, HistGradientBoostingRegressor |
 
 **Classification metrics**
 
@@ -449,7 +412,6 @@ These are fixed baseline comparisons---not hyperparameter searches. For
 time-dependent or otherwise structured data, choose a validation
 strategy that reflects the actual prediction scenario.
 
-------------------------------------------------------------------------
 
 ## Statistical Methods: Interpretation and Limitations
 
@@ -491,7 +453,6 @@ evaluation.
 strategy and metrics aligned with the business problem---not correlation
 scores alone.**
 
-------------------------------------------------------------------------
 
 ## Architecture
 
@@ -527,37 +488,18 @@ presentation separate.
 └── README.md
 ```
 
-  -----------------------------------------------------------------------
-  Component                           Responsibility
-  ----------------------------------- -----------------------------------
-  `eda_studio.py`                Statistical association helpers and
-                                      optional scikit-learn CV API
+  | Component | Responsibility |
+  | --- | --- |
+  | `eda_studio.py` | Statistical association helpers and optional scikit-learn CV API |
+  | `reporting.py` | EDA profiling, distributions, and JSON report generation |
+  | `recommendations.py` | Explainable model-family recommendations; no model fitting |
+  | `run_analysis.py` | Run diagnostics and optionally launch the dashboard |
+  | `run_benchmarks.py` | Explicit baseline model training and cross-validation |
+  | `eda-studio.py` | Convenience entry point for the diagnostics dashboard |
+  | `app_server.py` | Local HTTP server with CSV analysis and explicit benchmark endpoints |
+  | `index.html` | Mobile-first dark dashboard for report visualization |
+  | `tests/` | Automated tests for diagnostics, reporting, and web application behavior |
 
-  `reporting.py`                      EDA profiling, distributions, and
-                                      JSON report generation
-
-  `recommendations.py`                Explainable model-family
-                                      recommendations; no model fitting
-
-  `run_analysis.py`                   Run diagnostics and optionally
-                                      launch the dashboard
-
-  `run_benchmarks.py`                 Explicit baseline model training
-                                      and cross-validation
-
-  `eda-studio.py`                     Convenience entry point for the
-                                      diagnostics dashboard
-
-  `app_server.py`                     Local HTTP server with CSV analysis
-                                      and explicit benchmark endpoints
-
-  `index.html`                        Mobile-first dark dashboard for
-                                      report visualization
-
-  `tests/`                            Automated tests for diagnostics,
-                                      reporting, and web application
-                                      behavior
-  -----------------------------------------------------------------------
 
 Python is the source of truth for all statistical calculations. The HTML
 dashboard consumes the generated JSON report.
@@ -565,8 +507,6 @@ dashboard consumes the generated JSON report.
 Generated reports and benchmark artifacts are stored under
 `reports/latest/` and ignored by Git. `reports/demo_report.json` is a
 sample report generated from the included synthetic dataset.
-
-------------------------------------------------------------------------
 
 ## Environment and Dependencies
 
@@ -582,25 +522,15 @@ The project uses:
 All dependencies are managed through `pyproject.toml`. There is no
 separate `requirements.txt`.
 
-  -----------------------------------------------------------------------
-  Dependency                          Purpose
-  ----------------------------------- -----------------------------------
-  NumPy                               Numerical operations and arrays
-
-  pandas                              CSV loading, profiling, and report
-                                      tables
-
-  SciPy                               Statistical association
-                                      calculations
-
-  scikit-learn                        Mutual information, preprocessing
-                                      pipelines, and optional CV
-                                      baselines
-
-  ipykernel                           Interactive Python kernel support
-
-  pytest                              Automated tests (development extra)
-  -----------------------------------------------------------------------
+  | Dependency | Purpose |
+  | --- | --- |
+  | NumPy | Numerical operations and arrays |
+  | pandas | CSV loading, profiling, and report tables |
+  | SciPy | Statistical association calculations |
+  | scikit-learn | Mutual information, preprocessing pipelines, and optional CV baselines |
+  | ipykernel | Interactive Python kernel support |
+  | pytest | Automated tests (development extra) |
+                            
 
 ### Manual installation
 
@@ -615,7 +545,6 @@ uv run pytest -q
 
 Alternatively, use the `setup.sh` script described in Quick Start.
 
-------------------------------------------------------------------------
 
 ## Testing and Validation
 
@@ -643,7 +572,6 @@ Validate the setup script:
 bash -n setup.sh
 ```
 
-------------------------------------------------------------------------
 
 ## Contributing
 
@@ -662,7 +590,6 @@ When extending the project:
 -   Update this README whenever metrics, commands, report schemas, or
     dashboard behavior change.
 
-------------------------------------------------------------------------
 
 ## License
 
