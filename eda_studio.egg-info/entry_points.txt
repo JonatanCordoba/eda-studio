@@ -1,0 +1,3 @@
+[console_scripts]
+eda-studio = run_analysis:main
+eda-studio-benchmark = run_benchmarks:main

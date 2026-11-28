@@ -1,0 +1,45 @@
+[build-system]
+requires = ["setuptools>=69", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "eda-studio"
+version = "0.1.0"
+description = "EDA Studio: Python-powered exploratory data analysis and explainable model recommendations for mixed-type tabular datasets"
+readme = "README.md"
+requires-python = "==3.12.1"
+license = { text = "MIT" }
+authors = [{ name = "Jonatan Cordoba" }]
+dependencies = [
+    "numpy>=1.26,<3",
+    "pandas>=2.2,<3",
+    "scipy>=1.12,<2",
+    "scikit-learn>=1.4,<2",
+    "ipykernel>=6.29,<7",
+]
+
+[project.urls]
+Homepage = "https://github.com/JonatanCordoba/eda-studio"
+Repository = "https://github.com/JonatanCordoba/eda-studio"
+Issues = "https://github.com/JonatanCordoba/eda-studio/issues"
+
+[project.optional-dependencies]
+dev = ["pytest>=8.0,<9"]
+
+[project.scripts]
+eda-studio = "run_analysis:main"
+eda-studio-benchmark = "run_benchmarks:main"
+
+[tool.setuptools]
+py-modules = [
+    "eda_studio",
+    "reporting",
+    "recommendations",
+    "app_server",
+    "run_analysis",
+    "run_benchmarks",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra"

@@ -1,0 +1,29 @@
+name: EDA Studio — Python diagnostics and dashboard checks
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install uv
+        uses: astral-sh/setup-uv@v9
+        with:
+          enable-cache: true
+      - name: Install pinned Python
+        run: uv python install 3.12.1
+      - name: Install Node for embedded JavaScript syntax checks
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Sync project dependencies
+        run: uv sync --all-extras
+      - name: Run tests
+        run: uv run pytest -q
+      - name: Check Python syntax
+        run: uv run python -m compileall -q eda_studio.py reporting.py recommendations.py app_server.py run_analysis.py run_benchmarks.py
+      - name: Check setup shell syntax
+        run: bash -n setup.sh

@@ -1,0 +1,3006 @@
+{
+  "meta": {
+    "generated_at": "2026-11-28T01:16:59.187701+00:00",
+    "source_name": "dataset_test.csv",
+    "data_signature": "fc3b19cb07756f38c3e9de16f0beea1932c014e84f4bdf51cfebc8f23af9877e",
+    "rows": 1500,
+    "columns": 10,
+    "memory_bytes": 326103,
+    "target": "churn",
+    "task_type": "classification",
+    "features": [
+      "income_signal",
+      "income_copy",
+      "risk_u_shape",
+      "tenure_months",
+      "customer_segment",
+      "channel",
+      "account_code",
+      "is_premium",
+      "revenue"
+    ],
+    "excluded_features": [],
+    "diagnostics_only": true,
+    "benchmark_available": false
+  },
+  "overview": {
+    "shape": [
+      1500,
+      10
+    ],
+    "head": [
+      {
+        "income_signal": 0.3047170798,
+        "income_copy": 0.2848967577,
+        "risk_u_shape": 2.0416602904,
+        "tenure_months": 3.3023685931,
+        "customer_segment": null,
+        "channel": "mobile",
+        "account_code": "acct_114",
+        "is_premium": false,
+        "churn": 1,
+        "revenue": 2590.6133623201
+      },
+      {
+        "income_signal": -1.0399841062,
+        "income_copy": -1.0618452255,
+        "risk_u_shape": 1.389359891,
+        "tenure_months": 14.3446960087,
+        "customer_segment": "small_business",
+        "channel": "mobile",
+        "account_code": "acct_074",
+        "is_premium": false,
+        "churn": 0,
+        "revenue": 1960.4416205989
+      },
+      {
+        "income_signal": 0.7504511958,
+        "income_copy": 0.7968313313,
+        "risk_u_shape": 0.983661158,
+        "tenure_months": 4.1632870014,
+        "customer_segment": null,
+        "channel": "web",
+        "account_code": "acct_064",
+        "is_premium": false,
+        "churn": 1,
+        "revenue": 3148.0465534159
+      },
+      {
+        "income_signal": 0.9405647164,
+        "income_copy": 0.9521248645,
+        "risk_u_shape": 1.6240042303,
+        "tenure_months": 10.3960841271,
+        "customer_segment": "small_business",
+        "channel": "web",
+        "account_code": "acct_035",
+        "is_premium": false,
+        "churn": 1,
+        "revenue": 3459.8047580169
+      },
+      {
+        "income_signal": -1.9510351887,
+        "income_copy": -1.9584458717,
+        "risk_u_shape": 1.7899519159,
+        "tenure_months": 1.8707035393,
+        "customer_segment": "consumer",
+        "channel": "web",
+        "account_code": "acct_105",
+        "is_premium": false,
+        "churn": 0,
+        "revenue": 1656.8168445357
+      }
+    ],
+    "schema": [
+      {
+        "feature": "income_signal",
+        "dtype": "float64",
+        "role": "Numeric feature",
+        "non_null": 1395,
+        "missing": 105,
+        "missing_pct": 7.000000000000001,
+        "unique": 1395,
+        "unique_pct": 100.0,
+        "memory_bytes": 12000
+      },
+      {
+        "feature": "income_copy",
+        "dtype": "float64",
+        "role": "Numeric feature",
+        "non_null": 1500,
+        "missing": 0,
+        "missing_pct": 0.0,
+        "unique": 1500,
+        "unique_pct": 100.0,
+        "memory_bytes": 12000
+      },
+      {
+        "feature": "risk_u_shape",
+        "dtype": "float64",
+        "role": "Numeric feature",
+        "non_null": 1500,
+        "missing": 0,
+        "missing_pct": 0.0,
+        "unique": 1500,
+        "unique_pct": 100.0,
+        "memory_bytes": 12000
+      },
+      {
+        "feature": "tenure_months",
+        "dtype": "float64",
+        "role": "Numeric feature",
+        "non_null": 1350,
+        "missing": 150,
+        "missing_pct": 10.0,
+        "unique": 1350,
+        "unique_pct": 100.0,
+        "memory_bytes": 12000
+      },
+      {
+        "feature": "customer_segment",
+        "dtype": "object",
+        "role": "Categorical feature",
+        "non_null": 1440,
+        "missing": 60,
+        "missing_pct": 4.0,
+        "unique": 3,
+        "unique_pct": 0.20833333333333334,
+        "memory_bytes": 86994
+      },
+      {
+        "feature": "channel",
+        "dtype": "object",
+        "role": "Categorical feature",
+        "non_null": 1455,
+        "missing": 45,
+        "missing_pct": 3.0,
+        "unique": 4,
+        "unique_pct": 0.27491408934707906,
+        "memory_bytes": 79977
+      },
+      {
+        "feature": "account_code",
+        "dtype": "object",
+        "role": "Categorical feature",
+        "non_null": 1500,
+        "missing": 0,
+        "missing_pct": 0.0,
+        "unique": 120,
+        "unique_pct": 8.0,
+        "memory_bytes": 85500
+      },
+      {
+        "feature": "is_premium",
+        "dtype": "bool",
+        "role": "Categorical feature",
+        "non_null": 1500,
+        "missing": 0,
+        "missing_pct": 0.0,
+        "unique": 2,
+        "unique_pct": 0.13333333333333333,
+        "memory_bytes": 1500
+      },
+      {
+        "feature": "churn",
+        "dtype": "int64",
+        "role": "Target",
+        "non_null": 1500,
+        "missing": 0,
+        "missing_pct": 0.0,
+        "unique": 2,
+        "unique_pct": 0.13333333333333333,
+        "memory_bytes": 12000
+      },
+      {
+        "feature": "revenue",
+        "dtype": "float64",
+        "role": "Numeric feature",
+        "non_null": 1500,
+        "missing": 0,
+        "missing_pct": 0.0,
+        "unique": 1500,
+        "unique_pct": 100.0,
+        "memory_bytes": 12000
+      }
+    ],
+    "describe": [
+      {
+        "Feature": "income_signal",
+        "count": 1395.0,
+        "unique": null,
+        "top": null,
+        "freq": null,
+        "mean": -0.0302174984,
+        "std": 1.0011323015,
+        "min": -3.6484128252,
+        "25%": -0.7059688964,
+        "50%": -0.0106386766,
+        "75%": 0.6156180948,
+        "max": 3.1788536794
+      },
+      {
+        "Feature": "income_copy",
+        "count": 1500.0,
+        "unique": null,
+        "top": null,
+        "freq": null,
+        "mean": -0.0216354073,
+        "std": 1.0003022345,
+        "min": -3.6197441793,
+        "25%": -0.6876700517,
+        "50%": 0.0080309069,
+        "75%": 0.6212164091,
+        "max": 3.1726808711
+      },
+      {
+        "Feature": "risk_u_shape",
+        "count": 1500.0,
+        "unique": null,
+        "top": null,
+        "freq": null,
+        "mean": -0.0335683013,
+        "std": 1.2727068622,
+        "min": -2.1971738637,
+        "25%": -1.127535946,
+        "50%": -0.0171318584,
+        "75%": 1.0643164248,
+        "max": 2.1973992717
+      },
+      {
+        "Feature": "tenure_months",
+        "count": 1350.0,
+        "unique": null,
+        "top": null,
+        "freq": null,
+        "mean": 4.0774892516,
+        "std": 2.767160295,
+        "min": 0.0293721268,
+        "25%": 2.0794630183,
+        "50%": 3.4177080333,
+        "75%": 5.4517359206,
+        "max": 17.0497791683
+      },
+      {
+        "Feature": "customer_segment",
+        "count": 1440,
+        "unique": 3,
+        "top": "consumer",
+        "freq": 827,
+        "mean": null,
+        "std": null,
+        "min": null,
+        "25%": null,
+        "50%": null,
+        "75%": null,
+        "max": null
+      },
+      {
+        "Feature": "channel",
+        "count": 1455,
+        "unique": 4,
+        "top": "web",
+        "freq": 554,
+        "mean": null,
+        "std": null,
+        "min": null,
+        "25%": null,
+        "50%": null,
+        "75%": null,
+        "max": null
+      },
+      {
+        "Feature": "account_code",
+        "count": 1500,
+        "unique": 120,
+        "top": "acct_021",
+        "freq": 20,
+        "mean": null,
+        "std": null,
+        "min": null,
+        "25%": null,
+        "50%": null,
+        "75%": null,
+        "max": null
+      },
+      {
+        "Feature": "is_premium",
+        "count": 1500,
+        "unique": 2,
+        "top": false,
+        "freq": 1126,
+        "mean": null,
+        "std": null,
+        "min": null,
+        "25%": null,
+        "50%": null,
+        "75%": null,
+        "max": null
+      },
+      {
+        "Feature": "churn",
+        "count": 1500.0,
+        "unique": null,
+        "top": null,
+        "freq": null,
+        "mean": 0.4313333333,
+        "std": 0.4954276145,
+        "min": 0.0,
+        "25%": 0.0,
+        "50%": 0.0,
+        "75%": 1.0,
+        "max": 1.0
+      },
+      {
+        "Feature": "revenue",
+        "count": 1500.0,
+        "unique": null,
+        "top": null,
+        "freq": null,
+        "mean": 2410.4573394918,
+        "std": 612.4823687451,
+        "min": 497.3009665883,
+        "25%": 1997.8662888484,
+        "50%": 2400.5039696333,
+        "75%": 2825.6448270517,
+        "max": 4362.6163410868
+      }
+    ],
+    "quality": {
+      "missing_cells": 360,
+      "missing_pct": 2.4,
+      "duplicate_rows": 0,
+      "constant_columns": [],
+      "identifier_candidates": [],
+      "all_missing_columns": [],
+      "columns_with_missing": [
+        "tenure_months",
+        "income_signal",
+        "customer_segment",
+        "channel"
+      ],
+      "notes": []
+    },
+    "feature_quality": [
+      {
+        "Feature": "tenure_months",
+        "Type": "Numeric",
+        "Missing Count": 150,
+        "Missing Rate": 0.1,
+        "Unique Values": 1350,
+        "Unique Ratio": 0.9,
+        "Mean": 4.0774892516,
+        "Std": 2.767160295,
+        "Min": 0.0293721268,
+        "P25": 2.0794630183,
+        "Median": 3.4177080333,
+        "P75": 5.4517359206,
+        "Max": 17.0497791683,
+        "Most Frequent": null,
+        "Most Frequent Count": null
+      },
+      {
+        "Feature": "income_signal",
+        "Type": "Numeric",
+        "Missing Count": 105,
+        "Missing Rate": 0.07,
+        "Unique Values": 1395,
+        "Unique Ratio": 0.93,
+        "Mean": -0.0302174984,
+        "Std": 1.0011323015,
+        "Min": -3.6484128252,
+        "P25": -0.7059688964,
+        "Median": -0.0106386766,
+        "P75": 0.6156180948,
+        "Max": 3.1788536794,
+        "Most Frequent": null,
+        "Most Frequent Count": null
+      },
+      {
+        "Feature": "customer_segment",
+        "Type": "Categorical",
+        "Missing Count": 60,
+        "Missing Rate": 0.04,
+        "Unique Values": 3,
+        "Unique Ratio": 0.002,
+        "Mean": null,
+        "Std": null,
+        "Min": null,
+        "P25": null,
+        "Median": null,
+        "P75": null,
+        "Max": null,
+        "Most Frequent": "consumer",
+        "Most Frequent Count": 827.0
+      },
+      {
+        "Feature": "channel",
+        "Type": "Categorical",
+        "Missing Count": 45,
+        "Missing Rate": 0.03,
+        "Unique Values": 4,
+        "Unique Ratio": 0.0026666667,
+        "Mean": null,
+        "Std": null,
+        "Min": null,
+        "P25": null,
+        "Median": null,
+        "P75": null,
+        "Max": null,
+        "Most Frequent": "web",
+        "Most Frequent Count": 554.0
+      },
+      {
+        "Feature": "income_copy",
+        "Type": "Numeric",
+        "Missing Count": 0,
+        "Missing Rate": 0.0,
+        "Unique Values": 1500,
+        "Unique Ratio": 1.0,
+        "Mean": -0.0216354073,
+        "Std": 1.0003022345,
+        "Min": -3.6197441793,
+        "P25": -0.6876700517,
+        "Median": 0.0080309069,
+        "P75": 0.6212164091,
+        "Max": 3.1726808711,
+        "Most Frequent": null,
+        "Most Frequent Count": null
+      },
+      {
+        "Feature": "risk_u_shape",
+        "Type": "Numeric",
+        "Missing Count": 0,
+        "Missing Rate": 0.0,
+        "Unique Values": 1500,
+        "Unique Ratio": 1.0,
+        "Mean": -0.0335683013,
+        "Std": 1.2727068622,
+        "Min": -2.1971738637,
+        "P25": -1.127535946,
+        "Median": -0.0171318584,
+        "P75": 1.0643164248,
+        "Max": 2.1973992717,
+        "Most Frequent": null,
+        "Most Frequent Count": null
+      },
+      {
+        "Feature": "revenue",
+        "Type": "Numeric",
+        "Missing Count": 0,
+        "Missing Rate": 0.0,
+        "Unique Values": 1500,
+        "Unique Ratio": 1.0,
+        "Mean": 2410.4573394918,
+        "Std": 612.4823687451,
+        "Min": 497.3009665883,
+        "P25": 1997.8662888484,
+        "Median": 2400.5039696333,
+        "P75": 2825.6448270517,
+        "Max": 4362.6163410868,
+        "Most Frequent": null,
+        "Most Frequent Count": null
+      },
+      {
+        "Feature": "account_code",
+        "Type": "Categorical",
+        "Missing Count": 0,
+        "Missing Rate": 0.0,
+        "Unique Values": 120,
+        "Unique Ratio": 0.08,
+        "Mean": null,
+        "Std": null,
+        "Min": null,
+        "P25": null,
+        "Median": null,
+        "P75": null,
+        "Max": null,
+        "Most Frequent": "acct_021",
+        "Most Frequent Count": 20.0
+      },
+      {
+        "Feature": "is_premium",
+        "Type": "Categorical",
+        "Missing Count": 0,
+        "Missing Rate": 0.0,
+        "Unique Values": 2,
+        "Unique Ratio": 0.0013333333,
+        "Mean": null,
+        "Std": null,
+        "Min": null,
+        "P25": null,
+        "Median": null,
+        "P75": null,
+        "Max": null,
+        "Most Frequent": "False",
+        "Most Frequent Count": 1126.0
+      }
+    ]
+  },
+  "distributions": [
+    {
+      "feature": "income_signal",
+      "dtype": "float64",
+      "role": "Numeric feature",
+      "kind": "numeric",
+      "count": 1395,
+      "missing": 105,
+      "bins": [
+        {
+          "left": -3.648412825214784,
+          "right": -3.3639433875238542,
+          "count": 1,
+          "label": "-3.65 – -3.36"
+        },
+        {
+          "left": -3.3639433875238542,
+          "right": -3.079473949832924,
+          "count": 0,
+          "label": "-3.36 – -3.08"
+        },
+        {
+          "left": -3.079473949832924,
+          "right": -2.795004512141994,
+          "count": 4,
+          "label": "-3.08 – -2.8"
+        },
+        {
+          "left": -2.795004512141994,
+          "right": -2.510535074451064,
+          "count": 5,
+          "label": "-2.8 – -2.51"
+        },
+        {
+          "left": -2.510535074451064,
+          "right": -2.226065636760134,
+          "count": 13,
+          "label": "-2.51 – -2.23"
+        },
+        {
+          "left": -2.226065636760134,
+          "right": -1.9415961990692043,
+          "count": 18,
+          "label": "-2.23 – -1.94"
+        },
+        {
+          "left": -1.9415961990692043,
+          "right": -1.6571267613782743,
+          "count": 30,
+          "label": "-1.94 – -1.66"
+        },
+        {
+          "left": -1.6571267613782743,
+          "right": -1.3726573236873443,
+          "count": 59,
+          "label": "-1.66 – -1.37"
+        },
+        {
+          "left": -1.3726573236873443,
+          "right": -1.0881878859964145,
+          "count": 73,
+          "label": "-1.37 – -1.09"
+        },
+        {
+          "left": -1.0881878859964145,
+          "right": -0.8037184483054842,
+          "count": 112,
+          "label": "-1.09 – -0.804"
+        },
+        {
+          "left": -0.8037184483054842,
+          "right": -0.5192490106145544,
+          "count": 108,
+          "label": "-0.804 – -0.519"
+        },
+        {
+          "left": -0.5192490106145544,
+          "right": -0.2347795729236246,
+          "count": 150,
+          "label": "-0.519 – -0.235"
+        },
+        {
+          "left": -0.2347795729236246,
+          "right": 0.049689864767305636,
+          "count": 162,
+          "label": "-0.235 – 0.0497"
+        },
+        {
+          "left": 0.049689864767305636,
+          "right": 0.33415930245823544,
+          "count": 158,
+          "label": "0.0497 – 0.334"
+        },
+        {
+          "left": 0.33415930245823544,
+          "right": 0.6186287401491652,
+          "count": 157,
+          "label": "0.334 – 0.619"
+        },
+        {
+          "left": 0.6186287401491652,
+          "right": 0.9030981778400955,
+          "count": 115,
+          "label": "0.619 – 0.903"
+        },
+        {
+          "left": 0.9030981778400955,
+          "right": 1.1875676155310257,
+          "count": 65,
+          "label": "0.903 – 1.19"
+        },
+        {
+          "left": 1.1875676155310257,
+          "right": 1.472037053221955,
+          "count": 66,
+          "label": "1.19 – 1.47"
+        },
+        {
+          "left": 1.472037053221955,
+          "right": 1.7565064909128854,
+          "count": 47,
+          "label": "1.47 – 1.76"
+        },
+        {
+          "left": 1.7565064909128854,
+          "right": 2.0409759286038156,
+          "count": 25,
+          "label": "1.76 – 2.04"
+        },
+        {
+          "left": 2.0409759286038156,
+          "right": 2.325445366294745,
+          "count": 14,
+          "label": "2.04 – 2.33"
+        },
+        {
+          "left": 2.325445366294745,
+          "right": 2.609914803985675,
+          "count": 8,
+          "label": "2.33 – 2.61"
+        },
+        {
+          "left": 2.609914803985675,
+          "right": 2.8943842416766055,
+          "count": 2,
+          "label": "2.61 – 2.89"
+        },
+        {
+          "left": 2.8943842416766055,
+          "right": 3.1788536793675357,
+          "count": 3,
+          "label": "2.89 – 3.18"
+        }
+      ],
+      "box": {
+        "min": -3.648412825214784,
+        "q1": -0.705968896410673,
+        "median": -0.0106386766181931,
+        "q3": 0.6156180947720284,
+        "max": 3.1788536793675357,
+        "iqr": 1.3215869911827014,
+        "lower_iqr_fence": -2.6883493831847254,
+        "upper_iqr_fence": 2.5979985815460807,
+        "iqr_outlier_count": 11,
+        "mean": -0.03021749837399838,
+        "std": 1.0011323014703641,
+        "skewness": -0.03118792493610179,
+        "kurtosis": 0.048485471577622175
+      }
+    },
+    {
+      "feature": "income_copy",
+      "dtype": "float64",
+      "role": "Numeric feature",
+      "kind": "numeric",
+      "count": 1500,
+      "missing": 0,
+      "bins": [
+        {
+          "left": -3.619744179302858,
+          "right": -3.3367264688693887,
+          "count": 1,
+          "label": "-3.62 – -3.34"
+        },
+        {
+          "left": -3.3367264688693887,
+          "right": -3.0537087584359193,
+          "count": 0,
+          "label": "-3.34 – -3.05"
+        },
+        {
+          "left": -3.0537087584359193,
+          "right": -2.77069104800245,
+          "count": 4,
+          "label": "-3.05 – -2.77"
+        },
+        {
+          "left": -2.77069104800245,
+          "right": -2.4876733375689803,
+          "count": 5,
+          "label": "-2.77 – -2.49"
+        },
+        {
+          "left": -2.4876733375689803,
+          "right": -2.204655627135511,
+          "count": 17,
+          "label": "-2.49 – -2.2"
+        },
+        {
+          "left": -2.204655627135511,
+          "right": -1.9216379167020414,
+          "count": 21,
+          "label": "-2.2 – -1.92"
+        },
+        {
+          "left": -1.9216379167020414,
+          "right": -1.638620206268572,
+          "count": 33,
+          "label": "-1.92 – -1.64"
+        },
+        {
+          "left": -1.638620206268572,
+          "right": -1.3556024958351025,
+          "count": 63,
+          "label": "-1.64 – -1.36"
+        },
+        {
+          "left": -1.3556024958351025,
+          "right": -1.072584785401633,
+          "count": 80,
+          "label": "-1.36 – -1.07"
+        },
+        {
+          "left": -1.072584785401633,
+          "right": -0.7895670749681636,
+          "count": 113,
+          "label": "-1.07 – -0.79"
+        },
+        {
+          "left": -0.7895670749681636,
+          "right": -0.5065493645346941,
+          "count": 112,
+          "label": "-0.79 – -0.507"
+        },
+        {
+          "left": -0.5065493645346941,
+          "right": -0.22353165410122466,
+          "count": 169,
+          "label": "-0.507 – -0.224"
+        },
+        {
+          "left": -0.22353165410122466,
+          "right": 0.0594860563322448,
+          "count": 171,
+          "label": "-0.224 – 0.0595"
+        },
+        {
+          "left": 0.0594860563322448,
+          "right": 0.34250376676571426,
+          "count": 175,
+          "label": "0.0595 – 0.343"
+        },
+        {
+          "left": 0.34250376676571426,
+          "right": 0.6255214771991837,
+          "count": 163,
+          "label": "0.343 – 0.626"
+        },
+        {
+          "left": 0.6255214771991837,
+          "right": 0.9085391876326532,
+          "count": 125,
+          "label": "0.626 – 0.909"
+        },
+        {
+          "left": 0.9085391876326532,
+          "right": 1.1915568980661226,
+          "count": 77,
+          "label": "0.909 – 1.19"
+        },
+        {
+          "left": 1.1915568980661226,
+          "right": 1.474574608499592,
+          "count": 64,
+          "label": "1.19 – 1.47"
+        },
+        {
+          "left": 1.474574608499592,
+          "right": 1.7575923189330616,
+          "count": 49,
+          "label": "1.47 – 1.76"
+        },
+        {
+          "left": 1.7575923189330616,
+          "right": 2.040610029366531,
+          "count": 30,
+          "label": "1.76 – 2.04"
+        },
+        {
+          "left": 2.040610029366531,
+          "right": 2.3236277398000005,
+          "count": 15,
+          "label": "2.04 – 2.32"
+        },
+        {
+          "left": 2.3236277398000005,
+          "right": 2.60664545023347,
+          "count": 6,
+          "label": "2.32 – 2.61"
+        },
+        {
+          "left": 2.60664545023347,
+          "right": 2.8896631606669394,
+          "count": 5,
+          "label": "2.61 – 2.89"
+        },
+        {
+          "left": 2.8896631606669394,
+          "right": 3.172680871100409,
+          "count": 2,
+          "label": "2.89 – 3.17"
+        }
+      ],
+      "box": {
+        "min": -3.619744179302858,
+        "q1": -0.6876700517308818,
+        "median": 0.008030906913399,
+        "q3": 0.6212164091043212,
+        "max": 3.172680871100409,
+        "iqr": 1.308886460835203,
+        "lower_iqr_fence": -2.6509997429836867,
+        "upper_iqr_fence": 2.5845461003571257,
+        "iqr_outlier_count": 14,
+        "mean": -0.021635407293239633,
+        "std": 1.0003022345368504,
+        "skewness": -0.05084838101269689,
+        "kurtosis": 0.038225148246153307
+      }
+    },
+    {
+      "feature": "risk_u_shape",
+      "dtype": "float64",
+      "role": "Numeric feature",
+      "kind": "numeric",
+      "count": 1500,
+      "missing": 0,
+      "bins": [
+        {
+          "left": -2.197173863720556,
+          "right": -2.0140666497444597,
+          "count": 70,
+          "label": "-2.2 – -2.01"
+        },
+        {
+          "left": -2.0140666497444597,
+          "right": -1.8309594357683634,
+          "count": 64,
+          "label": "-2.01 – -1.83"
+        },
+        {
+          "left": -1.8309594357683634,
+          "right": -1.647852221792267,
+          "count": 62,
+          "label": "-1.83 – -1.65"
+        },
+        {
+          "left": -1.647852221792267,
+          "right": -1.464745007816171,
+          "count": 69,
+          "label": "-1.65 – -1.46"
+        },
+        {
+          "left": -1.464745007816171,
+          "right": -1.2816377938400747,
+          "count": 68,
+          "label": "-1.46 – -1.28"
+        },
+        {
+          "left": -1.2816377938400747,
+          "right": -1.0985305798639784,
+          "count": 52,
+          "label": "-1.28 – -1.1"
+        },
+        {
+          "left": -1.0985305798639784,
+          "right": -0.9154233658878823,
+          "count": 68,
+          "label": "-1.1 – -0.915"
+        },
+        {
+          "left": -0.9154233658878823,
+          "right": -0.732316151911786,
+          "count": 78,
+          "label": "-0.915 – -0.732"
+        },
+        {
+          "left": -0.732316151911786,
+          "right": -0.5492089379356897,
+          "count": 52,
+          "label": "-0.732 – -0.549"
+        },
+        {
+          "left": -0.5492089379356897,
+          "right": -0.3661017239595936,
+          "count": 49,
+          "label": "-0.549 – -0.366"
+        },
+        {
+          "left": -0.3661017239595936,
+          "right": -0.18299450998349753,
+          "count": 61,
+          "label": "-0.366 – -0.183"
+        },
+        {
+          "left": -0.18299450998349753,
+          "right": 0.00011270399259899477,
+          "count": 64,
+          "label": "-0.183 – 0.000113"
+        },
+        {
+          "left": 0.00011270399259899477,
+          "right": 0.18321991796869508,
+          "count": 70,
+          "label": "0.000113 – 0.183"
+        },
+        {
+          "left": 0.18321991796869508,
+          "right": 0.36632713194479116,
+          "count": 66,
+          "label": "0.183 – 0.366"
+        },
+        {
+          "left": 0.36632713194479116,
+          "right": 0.5494343459208877,
+          "count": 61,
+          "label": "0.366 – 0.549"
+        },
+        {
+          "left": 0.5494343459208877,
+          "right": 0.7325415598969838,
+          "count": 57,
+          "label": "0.549 – 0.733"
+        },
+        {
+          "left": 0.7325415598969838,
+          "right": 0.9156487738730799,
+          "count": 64,
+          "label": "0.733 – 0.916"
+        },
+        {
+          "left": 0.9156487738730799,
+          "right": 1.0987559878491764,
+          "count": 58,
+          "label": "0.916 – 1.1"
+        },
+        {
+          "left": 1.0987559878491764,
+          "right": 1.2818632018252725,
+          "count": 59,
+          "label": "1.1 – 1.28"
+        },
+        {
+          "left": 1.2818632018252725,
+          "right": 1.4649704158013686,
+          "count": 71,
+          "label": "1.28 – 1.46"
+        },
+        {
+          "left": 1.4649704158013686,
+          "right": 1.648077629777465,
+          "count": 58,
+          "label": "1.46 – 1.65"
+        },
+        {
+          "left": 1.648077629777465,
+          "right": 1.8311848437535607,
+          "count": 59,
+          "label": "1.65 – 1.83"
+        },
+        {
+          "left": 1.8311848437535607,
+          "right": 2.0142920577296577,
+          "count": 60,
+          "label": "1.83 – 2.01"
+        },
+        {
+          "left": 2.0142920577296577,
+          "right": 2.1973992717057538,
+          "count": 60,
+          "label": "2.01 – 2.2"
+        }
+      ],
+      "box": {
+        "min": -2.197173863720556,
+        "q1": -1.1275359459755694,
+        "median": -0.017131858436429,
+        "q3": 1.0643164248100772,
+        "max": 2.1973992717057538,
+        "iqr": 2.1918523707856465,
+        "lower_iqr_fence": -4.41531450215404,
+        "upper_iqr_fence": 4.3520949809885465,
+        "iqr_outlier_count": 0,
+        "mean": -0.033568301278351136,
+        "std": 1.2727068621521462,
+        "skewness": 0.021794644215429,
+        "kurtosis": -1.2056928208409279
+      }
+    },
+    {
+      "feature": "tenure_months",
+      "dtype": "float64",
+      "role": "Numeric feature",
+      "kind": "numeric",
+      "count": 1350,
+      "missing": 150,
+      "bins": [
+        {
+          "left": 0.0293721267598318,
+          "right": 0.7385557534909156,
+          "count": 64,
+          "label": "0.0294 – 0.739"
+        },
+        {
+          "left": 0.7385557534909156,
+          "right": 1.4477393802219993,
+          "count": 132,
+          "label": "0.739 – 1.45"
+        },
+        {
+          "left": 1.4477393802219993,
+          "right": 2.1569230069530834,
+          "count": 161,
+          "label": "1.45 – 2.16"
+        },
+        {
+          "left": 2.1569230069530834,
+          "right": 2.866106633684167,
+          "count": 185,
+          "label": "2.16 – 2.87"
+        },
+        {
+          "left": 2.866106633684167,
+          "right": 3.575290260415251,
+          "count": 170,
+          "label": "2.87 – 3.58"
+        },
+        {
+          "left": 3.575290260415251,
+          "right": 4.284473887146334,
+          "count": 124,
+          "label": "3.58 – 4.28"
+        },
+        {
+          "left": 4.284473887146334,
+          "right": 4.993657513877418,
+          "count": 110,
+          "label": "4.28 – 4.99"
+        },
+        {
+          "left": 4.993657513877418,
+          "right": 5.702841140608502,
+          "count": 97,
+          "label": "4.99 – 5.7"
+        },
+        {
+          "left": 5.702841140608502,
+          "right": 6.412024767339586,
+          "count": 84,
+          "label": "5.7 – 6.41"
+        },
+        {
+          "left": 6.412024767339586,
+          "right": 7.12120839407067,
+          "count": 50,
+          "label": "6.41 – 7.12"
+        },
+        {
+          "left": 7.12120839407067,
+          "right": 7.830392020801753,
+          "count": 42,
+          "label": "7.12 – 7.83"
+        },
+        {
+          "left": 7.830392020801753,
+          "right": 8.539575647532837,
+          "count": 25,
+          "label": "7.83 – 8.54"
+        },
+        {
+          "left": 8.539575647532837,
+          "right": 9.248759274263922,
+          "count": 23,
+          "label": "8.54 – 9.25"
+        },
+        {
+          "left": 9.248759274263922,
+          "right": 9.957942900995004,
+          "count": 16,
+          "label": "9.25 – 9.96"
+        },
+        {
+          "left": 9.957942900995004,
+          "right": 10.667126527726088,
+          "count": 23,
+          "label": "9.96 – 10.7"
+        },
+        {
+          "left": 10.667126527726088,
+          "right": 11.376310154457173,
+          "count": 8,
+          "label": "10.7 – 11.4"
+        },
+        {
+          "left": 11.376310154457173,
+          "right": 12.085493781188257,
+          "count": 18,
+          "label": "11.4 – 12.1"
+        },
+        {
+          "left": 12.085493781188257,
+          "right": 12.794677407919341,
+          "count": 4,
+          "label": "12.1 – 12.8"
+        },
+        {
+          "left": 12.794677407919341,
+          "right": 13.503861034650424,
+          "count": 3,
+          "label": "12.8 – 13.5"
+        },
+        {
+          "left": 13.503861034650424,
+          "right": 14.213044661381508,
+          "count": 2,
+          "label": "13.5 – 14.2"
+        },
+        {
+          "left": 14.213044661381508,
+          "right": 14.922228288112592,
+          "count": 4,
+          "label": "14.2 – 14.9"
+        },
+        {
+          "left": 14.922228288112592,
+          "right": 15.631411914843675,
+          "count": 3,
+          "label": "14.9 – 15.6"
+        },
+        {
+          "left": 15.631411914843675,
+          "right": 16.34059554157476,
+          "count": 0,
+          "label": "15.6 – 16.3"
+        },
+        {
+          "left": 16.34059554157476,
+          "right": 17.049779168305843,
+          "count": 2,
+          "label": "16.3 – 17"
+        }
+      ],
+      "box": {
+        "min": 0.0293721267598318,
+        "q1": 2.0794630183237914,
+        "median": 3.4177080332611975,
+        "q3": 5.45173592064444,
+        "max": 17.049779168305843,
+        "iqr": 3.3722729023206486,
+        "lower_iqr_fence": -2.978946335157181,
+        "upper_iqr_fence": 10.510145274125414,
+        "iqr_outlier_count": 48,
+        "mean": 4.077489251593168,
+        "std": 2.767160294957899,
+        "skewness": 1.2929835897414872,
+        "kurtosis": 1.9415794887561701
+      }
+    },
+    {
+      "feature": "customer_segment",
+      "dtype": "object",
+      "role": "Categorical feature",
+      "kind": "categorical",
+      "count": 1440,
+      "missing": 60,
+      "categories": [
+        {
+          "category": "consumer",
+          "count": 827
+        },
+        {
+          "category": "small_business",
+          "count": 442
+        },
+        {
+          "category": "enterprise",
+          "count": 171
+        },
+        {
+          "category": "(Missing)",
+          "count": 60
+        }
+      ],
+      "plot_categories": [
+        {
+          "category": "consumer",
+          "count": 827
+        },
+        {
+          "category": "small_business",
+          "count": 442
+        },
+        {
+          "category": "enterprise",
+          "count": 171
+        },
+        {
+          "category": "(Missing)",
+          "count": 60
+        }
+      ],
+      "unique": 3
+    },
+    {
+      "feature": "channel",
+      "dtype": "object",
+      "role": "Categorical feature",
+      "kind": "categorical",
+      "count": 1455,
+      "missing": 45,
+      "categories": [
+        {
+          "category": "web",
+          "count": 554
+        },
+        {
+          "category": "mobile",
+          "count": 431
+        },
+        {
+          "category": "branch",
+          "count": 296
+        },
+        {
+          "category": "partner",
+          "count": 174
+        },
+        {
+          "category": "(Missing)",
+          "count": 45
+        }
+      ],
+      "plot_categories": [
+        {
+          "category": "web",
+          "count": 554
+        },
+        {
+          "category": "mobile",
+          "count": 431
+        },
+        {
+          "category": "branch",
+          "count": 296
+        },
+        {
+          "category": "partner",
+          "count": 174
+        },
+        {
+          "category": "(Missing)",
+          "count": 45
+        }
+      ],
+      "unique": 4
+    },
+    {
+      "feature": "account_code",
+      "dtype": "object",
+      "role": "Categorical feature",
+      "kind": "categorical",
+      "count": 1500,
+      "missing": 0,
+      "categories": [
+        {
+          "category": "acct_021",
+          "count": 20
+        },
+        {
+          "category": "acct_014",
+          "count": 20
+        },
+        {
+          "category": "acct_086",
+          "count": 20
+        },
+        {
+          "category": "acct_062",
+          "count": 19
+        },
+        {
+          "category": "acct_115",
+          "count": 19
+        },
+        {
+          "category": "acct_051",
+          "count": 18
+        },
+        {
+          "category": "acct_012",
+          "count": 18
+        },
+        {
+          "category": "acct_093",
+          "count": 18
+        },
+        {
+          "category": "acct_016",
+          "count": 18
+        },
+        {
+          "category": "acct_026",
+          "count": 18
+        },
+        {
+          "category": "acct_048",
+          "count": 17
+        },
+        {
+          "category": "acct_104",
+          "count": 17
+        },
+        {
+          "category": "acct_066",
+          "count": 17
+        },
+        {
+          "category": "acct_092",
+          "count": 17
+        },
+        {
+          "category": "acct_061",
+          "count": 17
+        },
+        {
+          "category": "acct_004",
+          "count": 17
+        },
+        {
+          "category": "acct_081",
+          "count": 16
+        },
+        {
+          "category": "acct_035",
+          "count": 16
+        },
+        {
+          "category": "acct_030",
+          "count": 16
+        },
+        {
+          "category": "acct_039",
+          "count": 16
+        },
+        {
+          "category": "acct_055",
+          "count": 16
+        },
+        {
+          "category": "acct_040",
+          "count": 16
+        },
+        {
+          "category": "acct_009",
+          "count": 16
+        },
+        {
+          "category": "acct_067",
+          "count": 16
+        },
+        {
+          "category": "acct_098",
+          "count": 16
+        },
+        {
+          "category": "acct_073",
+          "count": 16
+        },
+        {
+          "category": "acct_027",
+          "count": 16
+        },
+        {
+          "category": "acct_029",
+          "count": 16
+        },
+        {
+          "category": "acct_112",
+          "count": 16
+        },
+        {
+          "category": "acct_107",
+          "count": 15
+        },
+        {
+          "category": "acct_085",
+          "count": 15
+        },
+        {
+          "category": "acct_043",
+          "count": 15
+        },
+        {
+          "category": "acct_077",
+          "count": 15
+        },
+        {
+          "category": "acct_037",
+          "count": 15
+        },
+        {
+          "category": "acct_101",
+          "count": 15
+        },
+        {
+          "category": "acct_006",
+          "count": 15
+        },
+        {
+          "category": "acct_111",
+          "count": 14
+        },
+        {
+          "category": "acct_050",
+          "count": 14
+        },
+        {
+          "category": "acct_110",
+          "count": 14
+        },
+        {
+          "category": "acct_106",
+          "count": 14
+        },
+        {
+          "category": "acct_080",
+          "count": 14
+        },
+        {
+          "category": "acct_088",
+          "count": 14
+        },
+        {
+          "category": "acct_118",
+          "count": 13
+        },
+        {
+          "category": "acct_017",
+          "count": 13
+        },
+        {
+          "category": "acct_000",
+          "count": 13
+        },
+        {
+          "category": "acct_070",
+          "count": 13
+        },
+        {
+          "category": "acct_068",
+          "count": 13
+        },
+        {
+          "category": "acct_096",
+          "count": 13
+        },
+        {
+          "category": "acct_007",
+          "count": 13
+        },
+        {
+          "category": "acct_116",
+          "count": 13
+        },
+        {
+          "category": "acct_019",
+          "count": 13
+        },
+        {
+          "category": "acct_005",
+          "count": 13
+        },
+        {
+          "category": "acct_083",
+          "count": 13
+        },
+        {
+          "category": "acct_059",
+          "count": 13
+        },
+        {
+          "category": "acct_105",
+          "count": 13
+        },
+        {
+          "category": "acct_022",
+          "count": 13
+        },
+        {
+          "category": "acct_094",
+          "count": 13
+        },
+        {
+          "category": "acct_042",
+          "count": 13
+        },
+        {
+          "category": "acct_063",
+          "count": 12
+        },
+        {
+          "category": "acct_074",
+          "count": 12
+        },
+        {
+          "category": "acct_114",
+          "count": 12
+        },
+        {
+          "category": "acct_023",
+          "count": 12
+        },
+        {
+          "category": "acct_057",
+          "count": 12
+        },
+        {
+          "category": "acct_091",
+          "count": 12
+        },
+        {
+          "category": "acct_099",
+          "count": 12
+        },
+        {
+          "category": "acct_113",
+          "count": 12
+        },
+        {
+          "category": "acct_090",
+          "count": 12
+        },
+        {
+          "category": "acct_060",
+          "count": 12
+        },
+        {
+          "category": "acct_034",
+          "count": 12
+        },
+        {
+          "category": "acct_082",
+          "count": 12
+        },
+        {
+          "category": "acct_028",
+          "count": 12
+        },
+        {
+          "category": "acct_018",
+          "count": 12
+        },
+        {
+          "category": "acct_031",
+          "count": 11
+        },
+        {
+          "category": "acct_100",
+          "count": 11
+        },
+        {
+          "category": "acct_044",
+          "count": 11
+        },
+        {
+          "category": "acct_119",
+          "count": 11
+        },
+        {
+          "category": "acct_054",
+          "count": 11
+        },
+        {
+          "category": "acct_002",
+          "count": 11
+        },
+        {
+          "category": "acct_020",
+          "count": 11
+        },
+        {
+          "category": "acct_036",
+          "count": 11
+        },
+        {
+          "category": "acct_046",
+          "count": 11
+        },
+        {
+          "category": "acct_084",
+          "count": 11
+        },
+        {
+          "category": "acct_078",
+          "count": 11
+        },
+        {
+          "category": "acct_053",
+          "count": 11
+        },
+        {
+          "category": "acct_072",
+          "count": 11
+        },
+        {
+          "category": "acct_058",
+          "count": 11
+        },
+        {
+          "category": "acct_011",
+          "count": 10
+        },
+        {
+          "category": "acct_095",
+          "count": 10
+        },
+        {
+          "category": "acct_015",
+          "count": 10
+        },
+        {
+          "category": "acct_103",
+          "count": 10
+        },
+        {
+          "category": "acct_102",
+          "count": 10
+        },
+        {
+          "category": "acct_108",
+          "count": 9
+        },
+        {
+          "category": "acct_071",
+          "count": 9
+        },
+        {
+          "category": "acct_008",
+          "count": 9
+        },
+        {
+          "category": "acct_097",
+          "count": 9
+        },
+        {
+          "category": "acct_033",
+          "count": 9
+        },
+        {
+          "category": "acct_013",
+          "count": 9
+        },
+        {
+          "category": "acct_025",
+          "count": 9
+        },
+        {
+          "category": "acct_109",
+          "count": 9
+        },
+        {
+          "category": "acct_117",
+          "count": 9
+        },
+        {
+          "category": "acct_079",
+          "count": 9
+        },
+        {
+          "category": "acct_052",
+          "count": 9
+        },
+        {
+          "category": "acct_024",
+          "count": 8
+        },
+        {
+          "category": "acct_056",
+          "count": 8
+        },
+        {
+          "category": "acct_032",
+          "count": 8
+        },
+        {
+          "category": "acct_041",
+          "count": 8
+        },
+        {
+          "category": "acct_047",
+          "count": 8
+        },
+        {
+          "category": "acct_038",
+          "count": 8
+        },
+        {
+          "category": "acct_001",
+          "count": 8
+        },
+        {
+          "category": "acct_049",
+          "count": 8
+        },
+        {
+          "category": "acct_069",
+          "count": 8
+        },
+        {
+          "category": "acct_075",
+          "count": 8
+        },
+        {
+          "category": "acct_010",
+          "count": 7
+        },
+        {
+          "category": "acct_064",
+          "count": 7
+        },
+        {
+          "category": "acct_045",
+          "count": 7
+        },
+        {
+          "category": "acct_076",
+          "count": 7
+        },
+        {
+          "category": "acct_065",
+          "count": 7
+        },
+        {
+          "category": "acct_087",
+          "count": 7
+        },
+        {
+          "category": "acct_003",
+          "count": 6
+        },
+        {
+          "category": "acct_089",
+          "count": 6
+        }
+      ],
+      "plot_categories": [
+        {
+          "category": "acct_021",
+          "count": 20
+        },
+        {
+          "category": "acct_014",
+          "count": 20
+        },
+        {
+          "category": "acct_086",
+          "count": 20
+        },
+        {
+          "category": "acct_062",
+          "count": 19
+        },
+        {
+          "category": "acct_115",
+          "count": 19
+        },
+        {
+          "category": "acct_051",
+          "count": 18
+        },
+        {
+          "category": "acct_012",
+          "count": 18
+        },
+        {
+          "category": "acct_093",
+          "count": 18
+        },
+        {
+          "category": "acct_016",
+          "count": 18
+        },
+        {
+          "category": "acct_026",
+          "count": 18
+        },
+        {
+          "category": "acct_048",
+          "count": 17
+        },
+        {
+          "category": "acct_104",
+          "count": 17
+        },
+        {
+          "category": "acct_066",
+          "count": 17
+        },
+        {
+          "category": "acct_092",
+          "count": 17
+        },
+        {
+          "category": "acct_061",
+          "count": 17
+        },
+        {
+          "category": "acct_004",
+          "count": 17
+        },
+        {
+          "category": "acct_081",
+          "count": 16
+        },
+        {
+          "category": "acct_035",
+          "count": 16
+        },
+        {
+          "category": "acct_030",
+          "count": 16
+        },
+        {
+          "category": "acct_039",
+          "count": 16
+        },
+        {
+          "category": "acct_055",
+          "count": 16
+        },
+        {
+          "category": "acct_040",
+          "count": 16
+        },
+        {
+          "category": "acct_009",
+          "count": 16
+        },
+        {
+          "category": "acct_067",
+          "count": 16
+        },
+        {
+          "category": "acct_098",
+          "count": 16
+        },
+        {
+          "category": "acct_073",
+          "count": 16
+        },
+        {
+          "category": "acct_027",
+          "count": 16
+        },
+        {
+          "category": "acct_029",
+          "count": 16
+        },
+        {
+          "category": "acct_112",
+          "count": 16
+        },
+        {
+          "category": "acct_107",
+          "count": 15
+        },
+        {
+          "category": "Other (90 levels)",
+          "count": 987
+        }
+      ],
+      "unique": 120
+    },
+    {
+      "feature": "is_premium",
+      "dtype": "bool",
+      "role": "Categorical feature",
+      "kind": "categorical",
+      "count": 1500,
+      "missing": 0,
+      "categories": [
+        {
+          "category": "False",
+          "count": 1126
+        },
+        {
+          "category": "True",
+          "count": 374
+        }
+      ],
+      "plot_categories": [
+        {
+          "category": "False",
+          "count": 1126
+        },
+        {
+          "category": "True",
+          "count": 374
+        }
+      ],
+      "unique": 2
+    },
+    {
+      "feature": "churn",
+      "dtype": "int64",
+      "role": "Target",
+      "kind": "categorical",
+      "count": 1500,
+      "missing": 0,
+      "categories": [
+        {
+          "category": "0",
+          "count": 853
+        },
+        {
+          "category": "1",
+          "count": 647
+        }
+      ],
+      "plot_categories": [
+        {
+          "category": "0",
+          "count": 853
+        },
+        {
+          "category": "1",
+          "count": 647
+        }
+      ],
+      "unique": 2
+    },
+    {
+      "feature": "revenue",
+      "dtype": "float64",
+      "role": "Numeric feature",
+      "kind": "numeric",
+      "count": 1500,
+      "missing": 0,
+      "bins": [
+        {
+          "left": 497.3009665882832,
+          "right": 658.3557738590541,
+          "count": 2,
+          "label": "497 – 658"
+        },
+        {
+          "left": 658.3557738590541,
+          "right": 819.410581129825,
+          "count": 1,
+          "label": "658 – 819"
+        },
+        {
+          "left": 819.410581129825,
+          "right": 980.4653884005959,
+          "count": 9,
+          "label": "819 – 980"
+        },
+        {
+          "left": 980.4653884005959,
+          "right": 1141.5201956713668,
+          "count": 12,
+          "label": "980 – 1.14e+03"
+        },
+        {
+          "left": 1141.5201956713668,
+          "right": 1302.5750029421376,
+          "count": 34,
+          "label": "1.14e+03 – 1.3e+03"
+        },
+        {
+          "left": 1302.5750029421376,
+          "right": 1463.6298102129088,
+          "count": 36,
+          "label": "1.3e+03 – 1.46e+03"
+        },
+        {
+          "left": 1463.6298102129088,
+          "right": 1624.6846174836796,
+          "count": 60,
+          "label": "1.46e+03 – 1.62e+03"
+        },
+        {
+          "left": 1624.6846174836796,
+          "right": 1785.7394247544505,
+          "count": 75,
+          "label": "1.62e+03 – 1.79e+03"
+        },
+        {
+          "left": 1785.7394247544505,
+          "right": 1946.7942320252214,
+          "count": 107,
+          "label": "1.79e+03 – 1.95e+03"
+        },
+        {
+          "left": 1946.7942320252214,
+          "right": 2107.849039295992,
+          "count": 133,
+          "label": "1.95e+03 – 2.11e+03"
+        },
+        {
+          "left": 2107.849039295992,
+          "right": 2268.903846566763,
+          "count": 152,
+          "label": "2.11e+03 – 2.27e+03"
+        },
+        {
+          "left": 2268.903846566763,
+          "right": 2429.9586538375343,
+          "count": 158,
+          "label": "2.27e+03 – 2.43e+03"
+        },
+        {
+          "left": 2429.9586538375343,
+          "right": 2591.013461108305,
+          "count": 150,
+          "label": "2.43e+03 – 2.59e+03"
+        },
+        {
+          "left": 2591.013461108305,
+          "right": 2752.068268379076,
+          "count": 150,
+          "label": "2.59e+03 – 2.75e+03"
+        },
+        {
+          "left": 2752.068268379076,
+          "right": 2913.1230756498467,
+          "count": 112,
+          "label": "2.75e+03 – 2.91e+03"
+        },
+        {
+          "left": 2913.1230756498467,
+          "right": 3074.177882920618,
+          "count": 97,
+          "label": "2.91e+03 – 3.07e+03"
+        },
+        {
+          "left": 3074.177882920618,
+          "right": 3235.232690191389,
+          "count": 66,
+          "label": "3.07e+03 – 3.24e+03"
+        },
+        {
+          "left": 3235.232690191389,
+          "right": 3396.2874974621595,
+          "count": 68,
+          "label": "3.24e+03 – 3.4e+03"
+        },
+        {
+          "left": 3396.2874974621595,
+          "right": 3557.3423047329306,
+          "count": 33,
+          "label": "3.4e+03 – 3.56e+03"
+        },
+        {
+          "left": 3557.3423047329306,
+          "right": 3718.3971120037013,
+          "count": 19,
+          "label": "3.56e+03 – 3.72e+03"
+        },
+        {
+          "left": 3718.3971120037013,
+          "right": 3879.4519192744724,
+          "count": 14,
+          "label": "3.72e+03 – 3.88e+03"
+        },
+        {
+          "left": 3879.4519192744724,
+          "right": 4040.506726545243,
+          "count": 4,
+          "label": "3.88e+03 – 4.04e+03"
+        },
+        {
+          "left": 4040.506726545243,
+          "right": 4201.561533816014,
+          "count": 5,
+          "label": "4.04e+03 – 4.2e+03"
+        },
+        {
+          "left": 4201.561533816014,
+          "right": 4362.616341086785,
+          "count": 3,
+          "label": "4.2e+03 – 4.36e+03"
+        }
+      ],
+      "box": {
+        "min": 497.3009665882832,
+        "q1": 1997.866288848402,
+        "median": 2400.5039696333324,
+        "q3": 2825.6448270516853,
+        "max": 4362.616341086785,
+        "iqr": 827.7785382032832,
+        "lower_iqr_fence": 756.1984815434773,
+        "upper_iqr_fence": 4067.31263435661,
+        "iqr_outlier_count": 9,
+        "mean": 2410.4573394918475,
+        "std": 612.4823687450647,
+        "skewness": 0.046964120574655155,
+        "kurtosis": -0.09212760928816
+      }
+    }
+  ],
+  "associations": {
+    "feature_target": [
+      {
+        "Feature": "risk_u_shape",
+        "Type": "Numeric",
+        "Missing Rate": 0.0,
+        "Cardinality": 1500,
+        "Pearson r": null,
+        "Spearman rho": null,
+        "Eta": 0.0415293595,
+        "Bias-corrected Cramer's V": null,
+        "Theil's U (target | feature)": null,
+        "Mutual Information (nats)": 0.2178210933,
+        "MI Rank": 1.0,
+        "MI Percentile": 1.0
+      },
+      {
+        "Feature": "revenue",
+        "Type": "Numeric",
+        "Missing Rate": 0.0,
+        "Cardinality": 1500,
+        "Pearson r": null,
+        "Spearman rho": null,
+        "Eta": 0.5020224626,
+        "Bias-corrected Cramer's V": null,
+        "Theil's U (target | feature)": null,
+        "Mutual Information (nats)": 0.1416031175,
+        "MI Rank": 2.0,
+        "MI Percentile": 0.8888888889
+      },
+      {
+        "Feature": "account_code",
+        "Type": "Categorical",
+        "Missing Rate": 0.0,
+        "Cardinality": 120,
+        "Pearson r": null,
+        "Spearman rho": null,
+        "Eta": null,
+        "Bias-corrected Cramer's V": 0.103731319,
+        "Theil's U (target | feature)": 0.0700861614,
+        "Mutual Information (nats)": 0.0479170037,
+        "MI Rank": 3.0,
+        "MI Percentile": 0.7777777778
+      },
+      {
+        "Feature": "income_copy",
+        "Type": "Numeric",
+        "Missing Rate": 0.0,
+        "Cardinality": 1500,
+        "Pearson r": null,
+        "Spearman rho": null,
+        "Eta": 0.2366693762,
+        "Bias-corrected Cramer's V": null,
+        "Theil's U (target | feature)": null,
+        "Mutual Information (nats)": 0.0346440081,
+        "MI Rank": 4.0,
+        "MI Percentile": 0.6666666667
+      },
+      {
+        "Feature": "income_signal",
+        "Type": "Numeric",
+        "Missing Rate": 0.07,
+        "Cardinality": 1395,
+        "Pearson r": null,
+        "Spearman rho": null,
+        "Eta": 0.2318982435,
+        "Bias-corrected Cramer's V": null,
+        "Theil's U (target | feature)": null,
+        "Mutual Information (nats)": 0.0200541162,
+        "MI Rank": 5.0,
+        "MI Percentile": 0.5555555556
+      },
+      {
+        "Feature": "customer_segment",
+        "Type": "Categorical",
+        "Missing Rate": 0.04,
+        "Cardinality": 3,
+        "Pearson r": null,
+        "Spearman rho": null,
+        "Eta": null,
+        "Bias-corrected Cramer's V": 0.0774236198,
+        "Theil's U (target | feature)": 0.0054937946,
+        "Mutual Information (nats)": 0.0036060131,
+        "MI Rank": 6.0,
+        "MI Percentile": 0.4444444444
+      },
+      {
+        "Feature": "tenure_months",
+        "Type": "Numeric",
+        "Missing Rate": 0.1,
+        "Cardinality": 1350,
+        "Pearson r": null,
+        "Spearman rho": null,
+        "Eta": 0.0257491606,
+        "Bias-corrected Cramer's V": null,
+        "Theil's U (target | feature)": null,
+        "Mutual Information (nats)": 0.0011844038,
+        "MI Rank": 7.0,
+        "MI Percentile": 0.3333333333
+      },
+      {
+        "Feature": "channel",
+        "Type": "Categorical",
+        "Missing Rate": 0.03,
+        "Cardinality": 4,
+        "Pearson r": null,
+        "Spearman rho": null,
+        "Eta": null,
+        "Bias-corrected Cramer's V": 0.0,
+        "Theil's U (target | feature)": 0.0007925161,
+        "Mutual Information (nats)": 0.0007323411,
+        "MI Rank": 8.0,
+        "MI Percentile": 0.2222222222
+      },
+      {
+        "Feature": "is_premium",
+        "Type": "Categorical",
+        "Missing Rate": 0.0,
+        "Cardinality": 2,
+        "Pearson r": null,
+        "Spearman rho": null,
+        "Eta": null,
+        "Bias-corrected Cramer's V": 0.0239483335,
+        "Theil's U (target | feature)": 0.0009109357,
+        "Mutual Information (nats)": 0.0006227949,
+        "MI Rank": 9.0,
+        "MI Percentile": 0.1111111111
+      }
+    ],
+    "feature_feature": [
+      {
+        "Feature 1": "income_signal",
+        "Feature 2": "income_copy",
+        "Relationship": "Numeric–numeric",
+        "Metric": "Pearson |r|",
+        "Association": 0.9993636146,
+        "Pearson |r|": 0.9993636146,
+        "Spearman |rho|": 0.999218907,
+        "Eta": null,
+        "Bias-corrected Cramer's V": null,
+        "Theil U (Feature 2 | Feature 1)": null,
+        "Theil U (Feature 1 | Feature 2)": null,
+        "Flagged at threshold": true
+      },
+      {
+        "Feature 1": "income_copy",
+        "Feature 2": "revenue",
+        "Relationship": "Numeric–numeric",
+        "Metric": "Pearson |r|",
+        "Association": 0.6545760899,
+        "Pearson |r|": 0.6545760899,
+        "Spearman |rho|": 0.6326864892,
+        "Eta": null,
+        "Bias-corrected Cramer's V": null,
+        "Theil U (Feature 2 | Feature 1)": null,
+        "Theil U (Feature 1 | Feature 2)": null,
+        "Flagged at threshold": false
+      },
+      {
+        "Feature 1": "income_signal",
+        "Feature 2": "revenue",
+        "Relationship": "Numeric–numeric",
+        "Metric": "Pearson |r|",
+        "Association": 0.6504648744,
+        "Pearson |r|": 0.6504648744,
+        "Spearman |rho|": 0.6282145909,
+        "Eta": null,
+        "Bias-corrected Cramer's V": null,
+        "Theil U (Feature 2 | Feature 1)": null,
+        "Theil U (Feature 1 | Feature 2)": null,
+        "Flagged at threshold": false
+      },
+      {
+        "Feature 1": "income_signal",
+        "Feature 2": "account_code",
+        "Relationship": "Categorical–numeric",
+        "Metric": "Eta",
+        "Association": 0.2933274615,
+        "Pearson |r|": null,
+        "Spearman |rho|": null,
+        "Eta": 0.2933274615,
+        "Bias-corrected Cramer's V": null,
+        "Theil U (Feature 2 | Feature 1)": null,
+        "Theil U (Feature 1 | Feature 2)": null,
+        "Flagged at threshold": false
+      },
+      {
+        "Feature 1": "tenure_months",
+        "Feature 2": "account_code",
+        "Relationship": "Categorical–numeric",
+        "Metric": "Eta",
+        "Association": 0.2873392791,
+        "Pearson |r|": null,
+        "Spearman |rho|": null,
+        "Eta": 0.2873392791,
+        "Bias-corrected Cramer's V": null,
+        "Theil U (Feature 2 | Feature 1)": null,
+        "Theil U (Feature 1 | Feature 2)": null,
+        "Flagged at threshold": false
+      },
+      {
+        "Feature 1": "income_copy",
+        "Feature 2": "account_code",
+        "Relationship": "Categorical–numeric",
+        "Metric": "Eta",
+        "Association": 0.2821847437,
+        "Pearson |r|": null,
+        "Spearman |rho|": null,
+        "Eta": 0.2821847437,
+        "Bias-corrected Cramer's V": null,
+        "Theil U (Feature 2 | Feature 1)": null,
+        "Theil U (Feature 1 | Feature 2)": null,
+        "Flagged at threshold": false
+      },
+      {
+        "Feature 1": "risk_u_shape",
+        "Feature 2": "account_code",
+        "Relationship": "Categorical–numeric",
+        "Metric": "Eta",
+        "Association": 0.2776184146,
+        "Pearson |r|": null,
+        "Spearman |rho|": null,
+        "Eta": 0.2776184146,
+        "Bias-corrected Cramer's V": null,
+        "Theil U (Feature 2 | Feature 1)": null,
+        "Theil U (Feature 1 | Feature 2)": null,
+        "Flagged at threshold": false
+      },
+      {
+        "Feature 1": "account_code",
+        "Feature 2": "revenue",
+        "Relationship": "Categorical–numeric",
+        "Metric": "Eta",
+        "Association": 0.2702278544,
+        "Pearson |r|": null,
+        "Spearman |rho|": null,
+        "Eta": 0.2702278544,
+        "Bias-corrected Cramer's V": null,
+        "Theil U (Feature 2 | Feature 1)": null,
+        "Theil U (Feature 1 | Feature 2)": null,
+        "Flagged at threshold": false
+      },
+      {
+        "Feature 1": "tenure_months",
+        "Feature 2": "revenue",
+        "Relationship": "Numeric–numeric",
+        "Metric": "Pearson |r|",
+        "Association": 0.2427507662,
+        "Pearson |r|": 0.2427507662,
+        "Spearman |rho|": 0.2224671387,
+        "Eta": null,
+        "Bias-corrected Cramer's V": null,
+        "Theil U (Feature 2 | Feature 1)": null,
+        "Theil U (Feature 1 | Feature 2)": null,
+        "Flagged at threshold": false
+      },
+      {
+        "Feature 1": "risk_u_shape",
+        "Feature 2": "channel",
+        "Relationship": "Categorical–numeric",
+        "Metric": "Eta",
+        "Association": 0.0713419528,
+        "Pearson |r|": null,
+        "Spearman |rho|": null,
+        "Eta": 0.0713419528,
+        "Bias-corrected Cramer's V": null,
+        "Theil U (Feature 2 | Feature 1)": null,
+        "Theil U (Feature 1 | Feature 2)": null,
+        "Flagged at threshold": false
+      },
+      {
+        "Feature 1": "customer_segment",
+        "Feature 2": "revenue",
+        "Relationship": "Categorical–numeric",
+        "Metric": "Eta",
+        "Association": 0.0650483712,
+        "Pearson |r|": null,
+        "Spearman |rho|": null,
+        "Eta": 0.0650483712,
+        "Bias-corrected Cramer's V": null,
+        "Theil U (Feature 2 | Feature 1)": null,
+        "Theil U (Feature 1 | Feature 2)": null,
+        "Flagged at threshold": false
+      },
+      {
+        "Feature 1": "income_copy",
+        "Feature 2": "risk_u_shape",
+        "Relationship": "Numeric–numeric",
+        "Metric": "Spearman |rho|",
+        "Association": 0.059647191,
+        "Pearson |r|": 0.0543449367,
+        "Spearman |rho|": 0.059647191,
+        "Eta": null,
+        "Bias-corrected Cramer's V": null,
+        "Theil U (Feature 2 | Feature 1)": null,
+        "Theil U (Feature 1 | Feature 2)": null,
+        "Flagged at threshold": false
+      },
+      {
+        "Feature 1": "income_signal",
+        "Feature 2": "risk_u_shape",
+        "Relationship": "Numeric–numeric",
+        "Metric": "Spearman |rho|",
+        "Association": 0.0583046926,
+        "Pearson |r|": 0.050321848,
+        "Spearman |rho|": 0.0583046926,
+        "Eta": null,
+        "Bias-corrected Cramer's V": null,
+        "Theil U (Feature 2 | Feature 1)": null,
+        "Theil U (Feature 1 | Feature 2)": null,
+        "Flagged at threshold": false
+      },
+      {
+        "Feature 1": "risk_u_shape",
+        "Feature 2": "customer_segment",
+        "Relationship": "Categorical–numeric",
+        "Metric": "Eta",
+        "Association": 0.0476276051,
+        "Pearson |r|": null,
+        "Spearman |rho|": null,
+        "Eta": 0.0476276051,
+        "Bias-corrected Cramer's V": null,
+        "Theil U (Feature 2 | Feature 1)": null,
+        "Theil U (Feature 1 | Feature 2)": null,
+        "Flagged at threshold": false
+      },
+      {
+        "Feature 1": "channel",
+        "Feature 2": "account_code",
+        "Relationship": "Categorical–categorical",
+        "Metric": "Bias-corrected Cramer's V",
+        "Association": 0.04681205,
+        "Pearson |r|": null,
+        "Spearman |rho|": null,
+        "Eta": null,
+        "Bias-corrected Cramer's V": 0.04681205,
+        "Theil U (Feature 2 | Feature 1)": 0.0301212039,
+        "Theil U (Feature 1 | Feature 2)": 0.109472945,
+        "Flagged at threshold": false
+      },
+      {
+        "Feature 1": "tenure_months",
+        "Feature 2": "channel",
+        "Relationship": "Categorical–numeric",
+        "Metric": "Eta",
+        "Association": 0.0451150509,
+        "Pearson |r|": null,
+        "Spearman |rho|": null,
+        "Eta": 0.0451150509,
+        "Bias-corrected Cramer's V": null,
+        "Theil U (Feature 2 | Feature 1)": null,
+        "Theil U (Feature 1 | Feature 2)": null,
+        "Flagged at threshold": false
+      },
+      {
+        "Feature 1": "tenure_months",
+        "Feature 2": "customer_segment",
+        "Relationship": "Categorical–numeric",
+        "Metric": "Eta",
+        "Association": 0.039919108,
+        "Pearson |r|": null,
+        "Spearman |rho|": null,
+        "Eta": 0.039919108,
+        "Bias-corrected Cramer's V": null,
+        "Theil U (Feature 2 | Feature 1)": null,
+        "Theil U (Feature 1 | Feature 2)": null,
+        "Flagged at threshold": false
+      },
+      {
+        "Feature 1": "income_copy",
+        "Feature 2": "channel",
+        "Relationship": "Categorical–numeric",
+        "Metric": "Eta",
+        "Association": 0.0369525359,
+        "Pearson |r|": null,
+        "Spearman |rho|": null,
+        "Eta": 0.0369525359,
+        "Bias-corrected Cramer's V": null,
+        "Theil U (Feature 2 | Feature 1)": null,
+        "Theil U (Feature 1 | Feature 2)": null,
+        "Flagged at threshold": false
+      },
+      {
+        "Feature 1": "risk_u_shape",
+        "Feature 2": "is_premium",
+        "Relationship": "Categorical–numeric",
+        "Metric": "Eta",
+        "Association": 0.0368349818,
+        "Pearson |r|": null,
+        "Spearman |rho|": null,
+        "Eta": 0.0368349818,
+        "Bias-corrected Cramer's V": null,
+        "Theil U (Feature 2 | Feature 1)": null,
+        "Theil U (Feature 1 | Feature 2)": null,
+        "Flagged at threshold": false
+      },
+      {
+        "Feature 1": "customer_segment",
+        "Feature 2": "is_premium",
+        "Relationship": "Categorical–categorical",
+        "Metric": "Bias-corrected Cramer's V",
+        "Association": 0.0346281348,
+        "Pearson |r|": null,
+        "Spearman |rho|": null,
+        "Eta": null,
+        "Bias-corrected Cramer's V": 0.0346281348,
+        "Theil U (Feature 2 | Feature 1)": 0.0024413937,
+        "Theil U (Feature 1 | Feature 2)": 0.0014597461,
+        "Flagged at threshold": false
+      },
+      {
+        "Feature 1": "channel",
+        "Feature 2": "revenue",
+        "Relationship": "Categorical–numeric",
+        "Metric": "Eta",
+        "Association": 0.0332097214,
+        "Pearson |r|": null,
+        "Spearman |rho|": null,
+        "Eta": 0.0332097214,
+        "Bias-corrected Cramer's V": null,
+        "Theil U (Feature 2 | Feature 1)": null,
+        "Theil U (Feature 1 | Feature 2)": null,
+        "Flagged at threshold": false
+      },
+      {
+        "Feature 1": "income_copy",
+        "Feature 2": "customer_segment",
+        "Relationship": "Categorical–numeric",
+        "Metric": "Eta",
+        "Association": 0.0319814947,
+        "Pearson |r|": null,
+        "Spearman |rho|": null,
+        "Eta": 0.0319814947,
+        "Bias-corrected Cramer's V": null,
+        "Theil U (Feature 2 | Feature 1)": null,
+        "Theil U (Feature 1 | Feature 2)": null,
+        "Flagged at threshold": false
+      },
+      {
+        "Feature 1": "income_signal",
+        "Feature 2": "customer_segment",
+        "Relationship": "Categorical–numeric",
+        "Metric": "Eta",
+        "Association": 0.0318957086,
+        "Pearson |r|": null,
+        "Spearman |rho|": null,
+        "Eta": 0.0318957086,
+        "Bias-corrected Cramer's V": null,
+        "Theil U (Feature 2 | Feature 1)": null,
+        "Theil U (Feature 1 | Feature 2)": null,
+        "Flagged at threshold": false
+      },
+      {
+        "Feature 1": "tenure_months",
+        "Feature 2": "is_premium",
+        "Relationship": "Categorical–numeric",
+        "Metric": "Eta",
+        "Association": 0.0275580592,
+        "Pearson |r|": null,
+        "Spearman |rho|": null,
+        "Eta": 0.0275580592,
+        "Bias-corrected Cramer's V": null,
+        "Theil U (Feature 2 | Feature 1)": null,
+        "Theil U (Feature 1 | Feature 2)": null,
+        "Flagged at threshold": false
+      },
+      {
+        "Feature 1": "income_signal",
+        "Feature 2": "channel",
+        "Relationship": "Categorical–numeric",
+        "Metric": "Eta",
+        "Association": 0.0190731304,
+        "Pearson |r|": null,
+        "Spearman |rho|": null,
+        "Eta": 0.0190731304,
+        "Bias-corrected Cramer's V": null,
+        "Theil U (Feature 2 | Feature 1)": null,
+        "Theil U (Feature 1 | Feature 2)": null,
+        "Flagged at threshold": false
+      },
+      {
+        "Feature 1": "customer_segment",
+        "Feature 2": "channel",
+        "Relationship": "Categorical–categorical",
+        "Metric": "Bias-corrected Cramer's V",
+        "Association": 0.0182380739,
+        "Pearson |r|": null,
+        "Spearman |rho|": null,
+        "Eta": null,
+        "Bias-corrected Cramer's V": 0.0182380739,
+        "Theil U (Feature 2 | Feature 1)": 0.0019814409,
+        "Theil U (Feature 1 | Feature 2)": 0.0027616447,
+        "Flagged at threshold": false
+      },
+      {
+        "Feature 1": "risk_u_shape",
+        "Feature 2": "revenue",
+        "Relationship": "Numeric–numeric",
+        "Metric": "Pearson |r|",
+        "Association": 0.0152441878,
+        "Pearson |r|": 0.0152441878,
+        "Spearman |rho|": 0.007057692,
+        "Eta": null,
+        "Bias-corrected Cramer's V": null,
+        "Theil U (Feature 2 | Feature 1)": null,
+        "Theil U (Feature 1 | Feature 2)": null,
+        "Flagged at threshold": false
+      },
+      {
+        "Feature 1": "is_premium",
+        "Feature 2": "revenue",
+        "Relationship": "Categorical–numeric",
+        "Metric": "Eta",
+        "Association": 0.0066323291,
+        "Pearson |r|": null,
+        "Spearman |rho|": null,
+        "Eta": 0.0066323291,
+        "Bias-corrected Cramer's V": null,
+        "Theil U (Feature 2 | Feature 1)": null,
+        "Theil U (Feature 1 | Feature 2)": null,
+        "Flagged at threshold": false
+      },
+      {
+        "Feature 1": "income_copy",
+        "Feature 2": "is_premium",
+        "Relationship": "Categorical–numeric",
+        "Metric": "Eta",
+        "Association": 0.0065418812,
+        "Pearson |r|": null,
+        "Spearman |rho|": null,
+        "Eta": 0.0065418812,
+        "Bias-corrected Cramer's V": null,
+        "Theil U (Feature 2 | Feature 1)": null,
+        "Theil U (Feature 1 | Feature 2)": null,
+        "Flagged at threshold": false
+      },
+      {
+        "Feature 1": "risk_u_shape",
+        "Feature 2": "tenure_months",
+        "Relationship": "Numeric–numeric",
+        "Metric": "Spearman |rho|",
+        "Association": 0.0055995275,
+        "Pearson |r|": 0.0046917185,
+        "Spearman |rho|": 0.0055995275,
+        "Eta": null,
+        "Bias-corrected Cramer's V": null,
+        "Theil U (Feature 2 | Feature 1)": null,
+        "Theil U (Feature 1 | Feature 2)": null,
+        "Flagged at threshold": false
+      },
+      {
+        "Feature 1": "income_signal",
+        "Feature 2": "is_premium",
+        "Relationship": "Categorical–numeric",
+        "Metric": "Eta",
+        "Association": 0.0039001749,
+        "Pearson |r|": null,
+        "Spearman |rho|": null,
+        "Eta": 0.0039001749,
+        "Bias-corrected Cramer's V": null,
+        "Theil U (Feature 2 | Feature 1)": null,
+        "Theil U (Feature 1 | Feature 2)": null,
+        "Flagged at threshold": false
+      },
+      {
+        "Feature 1": "income_signal",
+        "Feature 2": "tenure_months",
+        "Relationship": "Numeric–numeric",
+        "Metric": "Spearman |rho|",
+        "Association": 0.0031587681,
+        "Pearson |r|": 0.0003785705,
+        "Spearman |rho|": 0.0031587681,
+        "Eta": null,
+        "Bias-corrected Cramer's V": null,
+        "Theil U (Feature 2 | Feature 1)": null,
+        "Theil U (Feature 1 | Feature 2)": null,
+        "Flagged at threshold": false
+      },
+      {
+        "Feature 1": "income_copy",
+        "Feature 2": "tenure_months",
+        "Relationship": "Numeric–numeric",
+        "Metric": "Spearman |rho|",
+        "Association": 0.0026222285,
+        "Pearson |r|": 0.0006418793,
+        "Spearman |rho|": 0.0026222285,
+        "Eta": null,
+        "Bias-corrected Cramer's V": null,
+        "Theil U (Feature 2 | Feature 1)": null,
+        "Theil U (Feature 1 | Feature 2)": null,
+        "Flagged at threshold": false
+      },
+      {
+        "Feature 1": "customer_segment",
+        "Feature 2": "account_code",
+        "Relationship": "Categorical–categorical",
+        "Metric": "Bias-corrected Cramer's V",
+        "Association": 0.0,
+        "Pearson |r|": null,
+        "Spearman |rho|": null,
+        "Eta": null,
+        "Bias-corrected Cramer's V": 0.0,
+        "Theil U (Feature 2 | Feature 1)": 0.0179111056,
+        "Theil U (Feature 1 | Feature 2)": 0.0910596981,
+        "Flagged at threshold": false
+      },
+      {
+        "Feature 1": "channel",
+        "Feature 2": "is_premium",
+        "Relationship": "Categorical–categorical",
+        "Metric": "Bias-corrected Cramer's V",
+        "Association": 0.0,
+        "Pearson |r|": null,
+        "Spearman |rho|": null,
+        "Eta": null,
+        "Bias-corrected Cramer's V": 0.0,
+        "Theil U (Feature 2 | Feature 1)": 0.0002732632,
+        "Theil U (Feature 1 | Feature 2)": 0.0001173861,
+        "Flagged at threshold": false
+      },
+      {
+        "Feature 1": "account_code",
+        "Feature 2": "is_premium",
+        "Relationship": "Categorical–categorical",
+        "Metric": "Bias-corrected Cramer's V",
+        "Association": 0.0,
+        "Pearson |r|": null,
+        "Spearman |rho|": null,
+        "Eta": null,
+        "Bias-corrected Cramer's V": 0.0,
+        "Theil U (Feature 2 | Feature 1)": 0.0762083456,
+        "Theil U (Feature 1 | Feature 2)": 0.0090116955,
+        "Flagged at threshold": false
+      }
+    ],
+    "summary": {
+      "target": "churn",
+      "target_type": "classification",
+      "n_rows_used": 1500,
+      "n_rows_dropped_for_target": 0,
+      "n_features": 9,
+      "n_numeric_features": 5,
+      "n_categorical_features": 4,
+      "categorical_share": 0.4444444444444444,
+      "high_cardinality_threshold": 30,
+      "high_cardinality_features": [
+        "account_code"
+      ],
+      "class_count": 2,
+      "class_imbalance_ratio": 1.3183925811437402,
+      "redundancy_threshold": 0.85,
+      "n_pairs_evaluated": 36,
+      "pairwise_truncated": false,
+      "pairwise_features_evaluated": [
+        "income_signal",
+        "income_copy",
+        "risk_u_shape",
+        "tenure_months",
+        "customer_segment",
+        "channel",
+        "account_code",
+        "is_premium",
+        "revenue"
+      ],
+      "n_pairs_flagged": 1,
+      "notes": []
+    }
+  },
+  "benchmark": null,
+  "recommendation": {
+    "task_type": "classification",
+    "primary_strategy": "Benchmark a regularized linear baseline against CatBoost and a tree-boosting alternative with category-aware handling.",
+    "candidate_models": [
+      "DummyClassifier (sanity baseline)",
+      "Regularized Logistic Regression",
+      "ExtraTreesClassifier / RandomForestClassifier",
+      "CatBoost with native categorical handling (candidate to benchmark)",
+      "Gradient-boosted trees (CatBoost, LightGBM, or XGBoost)"
+    ],
+    "encoding_guidance": [
+      "Linear models: use OneHotEncoder(handle_unknown='ignore'); consider min_frequency/max_categories to group rare levels.",
+      "CatBoost: pass categorical columns as categorical features; do not assume a separate ordinal encoding is appropriate.",
+      "LightGBM: categorical columns need integer category codes (non-negative int32-compatible values) or pandas categorical dtypes.",
+      "XGBoost: use pandas category dtype with enable_categorical=True and a supported tree method; preserve categorical metadata when saving the model.",
+      "For binary classification, report ROC-AUC and especially PR-AUC when the positive class is rare; select thresholds on validation data.",
+      "Keep imputation, encoding, scaling, and feature selection inside a Pipeline fitted separately within each training fold."
+    ],
+    "rationale": [
+      "This is an exploratory shortlist, not a fitted-model winner. Feature-wise associations cannot establish out-of-sample predictive performance.",
+      "Compare a regularized linear baseline with a tree ensemble on identical, leakage-safe folds before choosing a family.",
+      "High-cardinality categorical columns were found: account_code. Benchmark category-aware methods and measure rare-category behavior.",
+      "The strongest marginal feature–target dependence estimates are: risk_u_shape (MI=0.218 nats); revenue (MI=0.142 nats); account_code (MI=0.0479 nats). Use these as investigation priorities, not as proof of causal or out-of-sample value."
+    ],
+    "caveats": [
+      "Association and MI scores are univariate; they can miss features useful only through interactions.",
+      "MI is reported in nats and has no universal 'high' threshold for regression; use ranks and domain context rather than fixed cutoffs.",
+      "Cramér's V and eta are descriptive effect-size measures, not proof of causality or predictive value.",
+      "Model performance depends on the split strategy, target definition, leakage controls, cost of errors, latency, interpretability, and deployment constraints.",
+      "Tabular neural networks should be considered only after strong tree-based baselines and a carefully controlled experiment; row count alone is not a sufficient selection rule."
+    ],
+    "confidence": "Exploratory — not a model winner",
+    "analysis_mode": "Diagnostics only; no training or CV is run by this recommendation step.",
+    "top_features_by_mutual_information": [
+      {
+        "feature": "risk_u_shape",
+        "type": "Numeric",
+        "mutual_information_nats": 0.2178210932833966,
+        "mi_rank": 1.0,
+        "missing_rate": 0.0
+      },
+      {
+        "feature": "revenue",
+        "type": "Numeric",
+        "mutual_information_nats": 0.14160311754300592,
+        "mi_rank": 2.0,
+        "missing_rate": 0.0
+      },
+      {
+        "feature": "account_code",
+        "type": "Categorical",
+        "mutual_information_nats": 0.047917003681755624,
+        "mi_rank": 3.0,
+        "missing_rate": 0.0
+      },
+      {
+        "feature": "income_copy",
+        "type": "Numeric",
+        "mutual_information_nats": 0.03464400813076529,
+        "mi_rank": 4.0,
+        "missing_rate": 0.0
+      },
+      {
+        "feature": "income_signal",
+        "type": "Numeric",
+        "mutual_information_nats": 0.020054116190496796,
+        "mi_rank": 5.0,
+        "missing_rate": 0.07
+      },
+      {
+        "feature": "customer_segment",
+        "type": "Categorical",
+        "mutual_information_nats": 0.003606013066473443,
+        "mi_rank": 6.0,
+        "missing_rate": 0.04
+      },
+      {
+        "feature": "tenure_months",
+        "type": "Numeric",
+        "mutual_information_nats": 0.0011844037506605343,
+        "mi_rank": 7.0,
+        "missing_rate": 0.1
+      },
+      {
+        "feature": "channel",
+        "type": "Categorical",
+        "mutual_information_nats": 0.0007323411122621346,
+        "mi_rank": 8.0,
+        "missing_rate": 0.03
+      }
+    ],
+    "metric_evidence": [
+      {
+        "feature": "risk_u_shape",
+        "type": "Numeric",
+        "mutual_information_nats": 0.2178210932833966,
+        "mi_rank": 1.0,
+        "missing_rate": 0.0,
+        "type_specific_metrics": {
+          "Eta": 0.04152935953714882
+        }
+      },
+      {
+        "feature": "revenue",
+        "type": "Numeric",
+        "mutual_information_nats": 0.14160311754300592,
+        "mi_rank": 2.0,
+        "missing_rate": 0.0,
+        "type_specific_metrics": {
+          "Eta": 0.5020224626078261
+        }
+      },
+      {
+        "feature": "account_code",
+        "type": "Categorical",
+        "mutual_information_nats": 0.047917003681755624,
+        "mi_rank": 3.0,
+        "missing_rate": 0.0,
+        "type_specific_metrics": {
+          "Bias-corrected Cramer's V": 0.10373131904860027,
+          "Theil's U (target | feature)": 0.07008616138210723
+        }
+      },
+      {
+        "feature": "income_copy",
+        "type": "Numeric",
+        "mutual_information_nats": 0.03464400813076529,
+        "mi_rank": 4.0,
+        "missing_rate": 0.0,
+        "type_specific_metrics": {
+          "Eta": 0.23666937623329826
+        }
+      },
+      {
+        "feature": "income_signal",
+        "type": "Numeric",
+        "mutual_information_nats": 0.020054116190496796,
+        "mi_rank": 5.0,
+        "missing_rate": 0.07,
+        "type_specific_metrics": {
+          "Eta": 0.23189824349429322
+        }
+      },
+      {
+        "feature": "customer_segment",
+        "type": "Categorical",
+        "mutual_information_nats": 0.003606013066473443,
+        "mi_rank": 6.0,
+        "missing_rate": 0.04,
+        "type_specific_metrics": {
+          "Bias-corrected Cramer's V": 0.07742361976713875,
+          "Theil's U (target | feature)": 0.0054937946352538155
+        }
+      },
+      {
+        "feature": "tenure_months",
+        "type": "Numeric",
+        "mutual_information_nats": 0.0011844037506605343,
+        "mi_rank": 7.0,
+        "missing_rate": 0.1,
+        "type_specific_metrics": {
+          "Eta": 0.025749160576872817
+        }
+      },
+      {
+        "feature": "channel",
+        "type": "Categorical",
+        "mutual_information_nats": 0.0007323411122621346,
+        "mi_rank": 8.0,
+        "missing_rate": 0.03,
+        "type_specific_metrics": {
+          "Bias-corrected Cramer's V": 0.0,
+          "Theil's U (target | feature)": 0.0007925161383429631
+        }
+      }
+    ],
+    "redundant_feature_pairs": [
+      {
+        "feature_1": "income_signal",
+        "feature_2": "income_copy",
+        "relationship": "Numeric–numeric",
+        "metric": "Pearson |r|",
+        "association": 0.9993636145907185
+      }
+    ],
+    "high_missing_features": [],
+    "benchmark_available": false,
+    "existing_cv_leader": null,
+    "benchmark": null,
+    "cv_interpretation": "No matching cross-validation results are attached. No predictive models were trained for this recommendation.",
+    "cv_based_guidance": "No prior CV metrics are attached; this is an EDA-based shortlist, not an empirical ranking.",
+    "next_steps": [
+      "Confirm each feature is available at the prediction timestamp and remove target leakage.",
+      "Define the deployment split: random, grouped, or chronological; do not default to random CV when it violates the data-generating process.",
+      "Benchmark a dummy baseline, a regularized linear model, and a tree-based model using identical leakage-safe folds.",
+      "Select metrics that match the business cost of errors; for imbalanced classification include average precision and threshold analysis.",
+      "Reserve an untouched test set for the final performance estimate after model and feature selection."
+    ]
+  }
+}
