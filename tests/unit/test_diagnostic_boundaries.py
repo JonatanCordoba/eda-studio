@@ -100,6 +100,128 @@ def test_pair_limit_and_original_dataset_quality() -> None:
     assert "missing" in recommendation["high_missing_features"]
 
 
+def test_analysis_overview_describes_original_data_and_roles() -> None:
+    """Keep excluded columns and invalid-target rows in the original-data evidence."""
+    rows = pd.DataFrame(
+        {
+            "x": range(39),
+            "coded": [index % 2 for index in range(39)],
+            "flag": [index % 2 == 0 for index in range(39)],
+            "never": [np.nan] * 39,
+            "tag": [f"id-{index}" for index in range(38)] + ["id-0"],
+            "near": [f"near-{index}" for index in range(37)] + ["near-0", "near-1"],
+            "boundary": [f"level-{index}" for index in range(20)] + [None] * 19,
+            "tiny": [f"small-{index}" for index in range(19)] + [None] * 20,
+            "target": pd.Series([None] + [0, 1] * 19, dtype="Int64"),
+        }
+    )
+    frame = pd.concat([rows, rows.iloc[[1]]], ignore_index=True)
+    report = build_analysis_report(
+        frame,
+        "target",
+        "classification",
+        categorical_features=["coded"],
+        excluded_features=["tag", "near", "boundary", "tiny"],
+        benchmark_path=None,
+    )
+    overview = report["overview"]
+    assert overview["shape"] == [40, 9]
+    assert overview["head"] == [
+        {
+            "x": index,
+            "coded": index % 2,
+            "flag": index % 2 == 0,
+            "never": None,
+            "tag": f"id-{index}",
+            "near": f"near-{index}",
+            "boundary": f"level-{index}",
+            "tiny": f"small-{index}",
+            "target": None if index == 0 else (index - 1) % 2,
+        }
+        for index in range(5)
+    ]
+    expected_schema = [
+        ("x", "Numeric feature", 40, 39),
+        ("coded", "Categorical feature (override)", 40, 2),
+        ("flag", "Categorical feature", 40, 2),
+        ("never", "Numeric feature", 0, 0),
+        ("tag", "Excluded from feature analysis", 40, 38),
+        ("near", "Excluded from feature analysis", 40, 37),
+        ("boundary", "Excluded from feature analysis", 21, 20),
+        ("tiny", "Excluded from feature analysis", 20, 19),
+        ("target", "Target", 39, 2),
+    ]
+    for actual, (feature, role, present, unique) in zip(
+        overview["schema"], expected_schema, strict=True
+    ):
+        expected = {
+            "feature": feature,
+            "dtype": str(column_series(frame, feature).dtype),
+            "role": role,
+            "non_null": present,
+            "missing": 40 - present,
+            "unique": unique,
+            "memory_bytes": column_series(frame, feature).memory_usage(index=False, deep=True),
+        }
+        assert actual.keys() == expected.keys() | {"missing_pct", "unique_pct"}
+        assert {key: actual[key] for key in expected} == expected
+        assert isclose(actual["missing_pct"], (40 - present) * 2.5)
+        assert isclose(actual["unique_pct"], 100 * unique / present if present else 0.0)
+    quality = dict(overview["quality"])
+    assert isclose(quality.pop("missing_pct"), 100 * 80 / 360)
+    assert quality == {
+        "missing_cells": 80,
+        "duplicate_rows": 1,
+        "constant_columns": ["never"],
+        "identifier_candidates": ["tag", "boundary"],
+        "all_missing_columns": ["never"],
+        "columns_with_missing": ["never", "tiny", "boundary", "target"],
+        "notes": [
+            "Small sample: association estimates and MI rankings may be unstable.",
+            "One or more predictors are entirely missing.",
+        ],
+    }
+    assert [row["Feature"] for row in overview["describe"]] == list(frame.columns)
+    numeric = overview["describe"][0]
+    assert (numeric["count"], numeric["50%"], numeric["max"]) == (40, 18.5, 38)
+    assert isclose(numeric["mean"], 18.55)
+    assert numeric["top"] is None
+    distributions = report["distributions"]
+    assert [
+        (row["feature"], row["role"], row["kind"], row["count"], row["missing"])
+        for row in distributions
+    ] == [
+        (
+            feature,
+            role,
+            "numeric" if feature in {"x", "never"} else "categorical",
+            present,
+            40 - present,
+        )
+        for feature, role, present, _ in expected_schema
+    ]
+    assert {row["category"]: row["count"] for row in distributions[-1]["categories"]} == {
+        "0": 20,
+        "1": 19,
+        "(Missing)": 1,
+    }
+    assert {row["Feature"] for row in overview["feature_quality"]} == {
+        "x",
+        "coded",
+        "flag",
+        "never",
+    }
+    associations = report["associations"]
+    assert associations["summary"]["n_rows_used"] == 39
+    assert {row["Feature"] for row in associations["feature_target"]} == {
+        "x",
+        "coded",
+        "flag",
+        "never",
+    }
+    assert len(associations["feature_feature"]) == 6
+
+
 def test_recommendations_cover_multiclass_and_wide_data() -> None:
     """Exercise the high-dimensional and class-sensitive shortlist policies."""
     columns = [f"x{i}" for i in range(1001)]
