@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from collections.abc import Callable
+from math import frexp, ldexp
 from typing import Any, TypedDict, cast
 
 import numpy as np
@@ -106,8 +107,11 @@ def distribution_for_column(
         q1, median, q3 = float(quantiles[1]), float(quantiles[2]), float(quantiles[3])
         iqr = q3 - q1
         lower_fence, upper_fence = q1 - 1.5 * iqr, q3 + 1.5 * iqr
-        numeric_sample = pd.Series(values)
-        # A real float64 sample produces real-valued pandas moments.
+        # Use an exact power-of-two scale before raising deviations to powers.
+        # Only the mean and sample standard deviation carry the input units.
+        _, exponent = frexp(float(np.max(np.abs(values))))
+        scaled = np.ldexp(values, -exponent)
+        numeric_sample = pd.Series(scaled)
         return {
             "kind": "numeric",
             "count": int(values.size),
@@ -123,8 +127,8 @@ def distribution_for_column(
                 "lower_iqr_fence": float(lower_fence),
                 "upper_iqr_fence": float(upper_fence),
                 "iqr_outlier_count": int(np.sum((values < lower_fence) | (values > upper_fence))),
-                "mean": float(np.mean(values, axis=None, dtype=np.float64)),
-                "std": float(np.std(values, axis=None, dtype=np.float64, ddof=1))
+                "mean": ldexp(float(np.mean(scaled, axis=None, dtype=np.float64)), exponent),
+                "std": ldexp(float(np.std(scaled, axis=None, dtype=np.float64, ddof=1)), exponent)
                 if values.size > 1
                 else 0.0,
                 "skewness": float(cast(float, numeric_sample.skew())) if values.size > 2 else None,

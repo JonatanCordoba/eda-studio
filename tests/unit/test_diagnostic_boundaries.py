@@ -529,6 +529,24 @@ def test_numeric_distribution_reconciles_bins_and_finite_summary() -> None:
     assert box["kurtosis"] > 0
 
 
+@pytest.mark.parametrize("scale", [1e-300, 1.0, 1e300])
+def test_numeric_distribution_moments_keep_scale_and_shape(scale: float) -> None:
+    """Verify sample dispersion in input units and invariant skew and kurtosis."""
+    summary = distribution_for_column(
+        pd.Series([-scale, 0.0, 0.0, scale, np.nan]),
+        is_target=False,
+        task_type="regression",
+    )
+    assert summary["count"] == 4 and summary["missing"] == 1
+    assert sum(bin_data["count"] for bin_data in summary["bins"]) == 4
+    box = summary["box"]
+    assert box["mean"] == 0.0
+    assert isclose(box["std"] / scale, sqrt(2 / 3), rel_tol=1e-12)
+    assert box["skewness"] == 0.0
+    assert isclose(box["kurtosis"], 1.5, rel_tol=1e-12)
+    assert (box["min"], box["median"], box["max"]) == (-scale, 0.0, scale)
+
+
 def test_forced_categorical_distribution_preserves_totals_when_plotting_fewer_levels() -> None:
     """Retain all observed counts while grouping the visualization tail."""
     values = pd.Series([7, 7, 7, 7, 4, 4, 4, 9, np.nan, np.nan], dtype="Int64")
