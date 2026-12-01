@@ -170,9 +170,12 @@ def _choose_splitter(
                 )
             cv = StratifiedKFold(n_splits=n_splits, shuffle=True, random_state=random_state)
         else:
-            n_splits = min(cv_splits, len(X))
+            if cv_splits < 2:
+                raise ValueError("cv_splits must be >= 2.")
+            # Every train and held-out partition needs at least two rows for R².
+            n_splits = min(cv_splits, len(X) // 2)
             if n_splits < 2:
-                raise ValueError("At least 2 valid target rows are required for CV.")
+                raise ValueError("Regression CV requires at least four valid target rows.")
             cv = KFold(n_splits=n_splits, shuffle=True, random_state=random_state)
     elif not callable(getattr(cv, "split", None)):
         raise TypeError("cv must be a scikit-learn-compatible splitter with a split method.")

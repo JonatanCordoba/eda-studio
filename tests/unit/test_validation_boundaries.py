@@ -15,6 +15,7 @@ import pandas as pd
 import pytest
 from numpy.typing import NDArray
 from sklearn.model_selection import GroupKFold, KFold, StratifiedKFold, TimeSeriesSplit
+from sklearn.pipeline import Pipeline
 
 from eda_studio.contracts import TargetType
 from eda_studio.data.schema import (
@@ -341,8 +342,212 @@ def test_rare_nominal_labels_do_not_suggest_regression() -> None:
 def test_materialize_cv_rejects_insufficient_regression_folds(frame: pd.DataFrame) -> None:
     """Reject an infeasible split count at the lower-level public CV boundary."""
     X, y, positions = prepare_analysis_frame(frame, ["x"], "target", "regression")
-    with pytest.raises(ValueError, match="At least 2 valid target rows"):
+    with pytest.raises(ValueError, match=r"cv_splits must be >= 2\."):
         materialize_cv(frame, X, y, "target", "regression", positions, 1, 42, None, None)
+
+
+@pytest.mark.parametrize(("valid_rows", "fold_count"), [(4, 2), (5, 2), (6, 3), (11, 5)])
+def test_default_regression_folds_respect_minimum_r2_support(
+    valid_rows: int, fold_count: int
+) -> None:
+    """Use the largest feasible requested fold count after invalid targets are removed."""
+    frame = pd.DataFrame(
+        {"x": range(valid_rows + 2), "target": [np.nan, np.inf, *range(valid_rows)]}
+    )
+    X, y, positions = prepare_analysis_frame(frame, ["x"], "target", "regression")
+    splitter, folds = materialize_cv(
+        frame, X, y, "target", "regression", positions, 5, 42, None, None
+    )
+    assert isinstance(splitter, KFold)
+    assert len(folds) == fold_count
+    assert all(len(train) >= 2 and len(test) >= 2 for train, test in folds)
+    np.testing.assert_array_equal(
+        np.sort(np.concatenate([test for _, test in folds])), range(valid_rows)
+    )
+
+
+@pytest.mark.parametrize("valid_rows", [2, 3])
+def test_regression_requires_four_valid_rows_for_two_partitions(valid_rows: int) -> None:
+    """Reject an impossible automatic split using the eligible target count."""
+    frame = pd.DataFrame({"x": range(valid_rows + 1), "target": [np.nan, *range(valid_rows)]})
+    with pytest.raises(
+        ValueError, match=rf"At least 4 rows with a valid target.*received {valid_rows}"
+    ):
+        benchmark_candidates(frame, ["x"], "target", "regression", tree_estimators=10)
+    positions = np.arange(1, valid_rows + 1, dtype=np.intp)
+    eligible = frame.iloc[positions]
+    with pytest.raises(ValueError, match="at least four valid target rows"):
+        materialize_cv(
+            frame,
+            eligible[["x"]],
+            column_series(eligible, "target"),
+            "target",
+            "regression",
+            positions,
+            5,
+            42,
+            None,
+            None,
+        )
+
+
+def test_regression_reports_reduction_to_feasible_folds() -> None:
+    """Keep support, fold design and benchmark results consistent after reduction."""
+    frame = pd.DataFrame({"x": range(7), "target": [np.nan, 1.0, 2.0, 4.0, 8.0, 16.0, 32.0]})
+    result = benchmark_candidates(frame, ["x"], "target", "regression", tree_estimators=10)
+    assert result.summary["n_rows"] == 6
+    assert result.summary["requested_cv_splits"] == 5
+    assert result.summary["cv_splits"] == 3
+    assert result.summary["experiment_design"]["fold_sizes"] == [[4, 2], [4, 2], [4, 2]]
+    assert result.summary["findings"] == [
+        {
+            "code": "reduced_folds",
+            "scope": "validation",
+            "severity": "info",
+            "support": 3,
+            "reason": "Feasible fold count differs from request",
+        }
+    ]
+    rmse = column_series(result.scores, "Mean RMSE")
+    assert rmse.notna().all() and rmse.is_monotonic_increasing
+    assert column_series(result.scores, "Failed Folds").eq(0).all()
+
+
+@pytest.mark.parametrize("task", ["classification", "regression"])
+def test_benchmark_ranks_finite_scores_by_task_primary_metric(
+    task: TargetType, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Verify ranking, preprocessing roles and published design on fixed CV evidence."""
+    regression = task == "regression"
+    suffix = "Regressor" if regression else "Classifier"
+    names = [
+        f"Dummy{suffix}",
+        "Ridge" if regression else "LogisticRegression",
+        f"RandomForest{suffix}",
+        f"ExtraTrees{suffix}",
+        f"HistGradientBoosting{suffix}",
+    ]
+    raw_primary = (
+        [np.nan, -0.55, -0.80, -0.90, -0.65] if regression else [np.nan, 0.55, 0.80, 0.90, 0.65]
+    )
+    secondary = [0.99, 0.90, 0.82, 0.70, 0.75]
+    frame = pd.DataFrame(
+        {
+            "signal": [999, np.inf, -np.inf, *range(3, 13)],
+            "coded": [3, 7] * 6 + [3],
+            "target": [np.nan, *(range(12) if regression else [0, 1] * 6)],
+        }
+    )
+    source = frame.copy(deep=True)
+    first, second = np.arange(6, dtype=np.intp), np.arange(6, 12, dtype=np.intp)
+
+    def evaluated(
+        estimator: Pipeline, X: pd.DataFrame, y: pd.Series[Any], **options: object
+    ) -> dict[str, NDArray[np.float64]]:
+        """Return controlled fold scores and check the composition passed into sklearn."""
+        assert isinstance(estimator, Pipeline)
+        steps = cast(list[tuple[str, object]], estimator.get_params(deep=False)["steps"])
+        assert [label for label, _ in steps] == ["preprocessor", "model"]
+        name = type(steps[-1][1]).__name__
+        index = names.index(name)
+        assert list(X) == ["signal", "coded"]
+        assert column_series(X, "signal").isna().tolist() == [True, True] + [False] * 10
+        assert column_series(X, "coded").nunique() == 2
+        assert column_series(X, "coded").dtype == object
+        assert len(y) == len(X) == 12
+        assert options["n_jobs"] is None
+        assert options["scoring"] == scoring(task, y)
+        timing = np.array([0.125, 0.375], dtype=np.float64)
+        primary = "neg_rmse" if regression else "balanced_accuracy"
+        return {"fit_time": timing, "score_time": timing} | {
+            f"{partition}_{metric}": np.full(
+                2, raw_primary[index] if metric == primary else secondary[index], dtype=np.float64
+            )
+            for metric in scoring(task, y)
+            for partition in ("train", "test")
+        }
+
+    monkeypatch.setattr("eda_studio.modeling.benchmarking.cross_validate", evaluated)
+    result = benchmark_candidates(
+        frame,
+        ["signal", "coded"],
+        "target",
+        task,
+        categorical_features=["coded"],
+        cv=FixedSplitter([(first, second), (second, first)]),
+        cv_splits=4,
+        random_state=17,
+        min_frequency=2,
+        max_categories=31,
+        tree_estimators=13,
+    )
+    pd.testing.assert_frame_equal(frame, source)
+    ordered = [1, 4, 2, 3, 0] if regression else [3, 2, 4, 1, 0]
+    metric = "Mean RMSE" if regression else "Mean Balanced Accuracy"
+    assert column_series(result.scores, "Model").tolist() == [names[i] for i in ordered]
+    assert result.summary["primary_metric"] == metric
+    np.testing.assert_allclose(
+        column_series(result.scores, metric).to_numpy(dtype=float),
+        [abs(raw_primary[i]) for i in ordered],
+    )
+    assert column_series(result.scores, "Failed Folds").tolist() == [0, 0, 0, 0, 2]
+    assert column_series(result.scores, "Mean Fit Time (s)").tolist() == [0.25] * 5
+    summary = result.summary
+    assert {
+        key: summary[key]
+        for key in (
+            "target",
+            "target_type",
+            "n_rows",
+            "n_features",
+            "n_numeric_features",
+            "n_categorical_features",
+            "cv",
+            "cv_splits",
+            "requested_cv_splits",
+            "identical_splits_for_all_models",
+        )
+    } == {
+        "target": "target",
+        "target_type": task,
+        "n_rows": 12,
+        "n_features": 2,
+        "n_numeric_features": 1,
+        "n_categorical_features": 1,
+        "cv": "FixedSplitter",
+        "cv_splits": 2,
+        "requested_cv_splits": 4,
+        "identical_splits_for_all_models": True,
+    }
+    design = summary["experiment_design"]
+    assert design["fold_sizes"] == [[6, 6], [6, 6]]
+    assert design["splitter"] == f"{FixedSplitter.__module__}.{FixedSplitter.__qualname__}"
+    assert (design["requested_cv_splits"], design["random_state"], design["tree_estimators"]) == (
+        4,
+        17,
+        13,
+    )
+    assert (design["min_frequency"], design["max_categories"]) == (2, 31)
+    assert set(design["pipelines"]) == set(names)
+    for model in names:
+        steps = design["pipelines"][model]["parameters"]["steps"]
+        preprocessor = steps[0][1]["parameters"]
+        transformers = {
+            name: (transformer, cols) for name, transformer, cols in preprocessor["transformers"]
+        }
+        assert transformers["numeric"][1] == ["signal"]
+        assert transformers["categorical"][1] == ["coded"]
+        cat_steps = transformers["categorical"][0]["parameters"]["steps"]
+        assert cat_steps[-1][1]["class"].endswith(
+            ".OrdinalEncoder" if model.startswith("HistGradientBoosting") else ".OneHotEncoder"
+        )
+        if not model.startswith("HistGradientBoosting"):
+            options = cat_steps[-1][1]["parameters"]
+            assert (options["min_frequency"], options["max_categories"]) == (2, 31)
+    assert set(design["software"]["source_sha256"]) >= {
+        "modeling/validation.py",
+        "modeling/metrics.py",
+    }
 
 
 def test_benchmark_passes_the_same_validated_folds_to_every_estimator(
