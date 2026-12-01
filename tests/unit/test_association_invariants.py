@@ -1,6 +1,7 @@
-"""Analytical regression oracles for categorical association invariants."""
+"""Analytical regression oracles for association invariants."""
 
 import math
+from typing import Literal
 
 import numpy as np
 import pandas as pd
@@ -85,6 +86,36 @@ def test_correlations_use_the_same_finite_pairs_in_both_methods() -> None:
     y = pd.Series([np.inf, 26, 4, 0, 15, 1], index=pd.Index(list("fecadb")))
     assert math.isclose(safe_corr(x, y, "pearson"), math.sqrt(12 / 13))
     assert math.isclose(safe_corr(x, y, "spearman"), 1.0)
+
+
+@pytest.mark.parametrize("method", ["pearson", "spearman"])
+def test_correlations_accept_exactly_three_paired_observations(
+    method: Literal["pearson", "spearman"],
+) -> None:
+    """The minimum support applies to paired nullable observations."""
+    x = pd.Series([-1, 0, 1, pd.NA, 5], dtype="Int64")
+    y = pd.Series([1, 0, 1, 5, pd.NA], dtype="Float64")
+    # Equal responses at opposite predictor values cancel the covariance.
+    assert math.isclose(safe_corr(x, y, method), 0.0, abs_tol=1e-14)
+    assert math.isclose(safe_corr(x, 2 * x + 1, method), 1.0, rel_tol=1e-14)
+
+
+@pytest.mark.parametrize("method", ["pearson", "spearman"])
+@pytest.mark.parametrize(
+    ("left", "right"),
+    [
+        ([1.0, 2.0, np.inf], [2.0, 4.0, 6.0]),
+        ([1.0, 2.0, 3.0], [2.0, 4.0, -np.inf]),
+        ([1.0, 1.0, 1.0], [2.0, 4.0, 6.0]),
+        ([1.0, 2.0, 3.0], [2.0, 2.0, 2.0]),
+    ],
+    ids=["nonfinite-left", "nonfinite-right", "constant-left", "constant-right"],
+)
+def test_correlations_require_varying_inputs_and_three_finite_pairs(
+    method: Literal["pearson", "spearman"], left: list[float], right: list[float]
+) -> None:
+    """Return an undefined result without a software warning for ineligible pairs."""
+    assert math.isnan(safe_corr(pd.Series(left), pd.Series(right), method))
 
 
 @pytest.mark.parametrize(
