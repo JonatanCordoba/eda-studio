@@ -8,3 +8,14 @@ __pycache__/
 reports/latest/*.json
 reports/latest/*.csv
 reports/latest/*.log
+
+*.egg-info/
+build/
+dist/
+.coverage*
+coverage.json
+mutants/
+.mutmut-cache
+.pyright/
+artifacts/
+reports/latest/

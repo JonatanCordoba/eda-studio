@@ -187,7 +187,7 @@ process. This allows it to activate `.venv` in your current terminal.
 ### Launch the dashboard
 
 ``` bash
-uv run python run_analysis.py --serve --open-browser
+uv run eda-studio --serve --open-browser
 ```
 
 Open the dashboard at:
@@ -200,7 +200,7 @@ Stop the local server with `Ctrl+C`.
 
 By default, the application uses:
 
--   Dataset: `data/dataset_test.csv`
+-   Dataset: `src/eda_studio/resources/dataset_test.csv`
 -   Target: `churn`
 -   Task: `classification`
 
@@ -216,7 +216,7 @@ with the **Benchmark** button. Benchmark results are displayed in Tab 3.
 Classification example:
 
 ``` bash
-uv run python run_analysis.py \
+uv run eda-studio \
   --input data/my_dataset.csv \
   --target churned \
   --task classification \
@@ -228,7 +228,7 @@ uv run python run_analysis.py \
 Regression example:
 
 ``` bash
-uv run python run_analysis.py \
+uv run eda-studio \
   --input data/housing.csv \
   --target sale_price \
   --task regression \
@@ -292,8 +292,8 @@ evaluation.
 This workflow does not train predictive models.
 
 ``` bash
-uv run python run_analysis.py \
-  --input data/dataset_test.csv \
+uv run eda-studio \
+  --input src/eda_studio/resources/dataset_test.csv \
   --target churn \
   --task classification
 ```
@@ -317,7 +317,7 @@ import pandas as pd
 
 from reporting import build_analysis_report, write_report
 
-frame = pd.read_csv("data/dataset_test.csv")
+frame = pd.read_csv("src/eda_studio/resources/dataset_test.csv")
 
 report = build_analysis_report(
     frame,
@@ -338,8 +338,8 @@ baseline models and evaluates them using cross-validation.
 Classification:
 
 ``` bash
-uv run python run_benchmarks.py \
-  --input data/dataset_test.csv \
+uv run eda-studio-benchmark \
+  --input src/eda_studio/resources/dataset_test.csv \
   --target churn \
   --task classification \
   --cv-splits 5
@@ -348,8 +348,8 @@ uv run python run_benchmarks.py \
 Regression:
 
 ``` bash
-uv run python run_benchmarks.py \
-  --input data/dataset_test.csv \
+uv run eda-studio-benchmark \
+  --input src/eda_studio/resources/dataset_test.csv \
   --target revenue \
   --task regression \
   --cv-splits 5
@@ -358,7 +358,7 @@ uv run python run_benchmarks.py \
 Group-aware validation:
 
 ``` bash
-uv run python run_benchmarks.py \
+uv run eda-studio-benchmark \
   --input data/events.csv \
   --target converted \
   --task classification \
@@ -456,57 +456,11 @@ scores alone.**
 
 ## Architecture
 
-The project keeps computation, recommendations, benchmarking, and
-presentation separate.
-
-``` text
-.
-├── index.html
-├── eda_studio.py
-├── reporting.py
-├── recommendations.py
-├── app_server.py
-├── run_analysis.py
-├── run_benchmarks.py
-├── eda-studio.py
-├── data/
-│   └── dataset_test.csv
-├── reports/
-│   └── demo_report.json
-├── tests/
-│   ├── test_eda_studio.py
-│   ├── test_reporting.py
-│   └── test_web_app.py
-├── .github/
-│   └── workflows/
-│       └── ci.yml
-├── .python-version
-├── .gitignore
-├── setup.sh
-├── pyproject.toml
-├── LICENSE
-└── README.md
-```
-
-  | Component | Responsibility |
-  | --- | --- |
-  | `eda_studio.py` | Statistical association helpers and optional scikit-learn CV API |
-  | `reporting.py` | EDA profiling, distributions, and JSON report generation |
-  | `recommendations.py` | Explainable model-family recommendations; no model fitting |
-  | `run_analysis.py` | Run diagnostics and optionally launch the dashboard |
-  | `run_benchmarks.py` | Explicit baseline model training and cross-validation |
-  | `eda-studio.py` | Convenience entry point for the diagnostics dashboard |
-  | `app_server.py` | Local HTTP server with CSV analysis and explicit benchmark endpoints |
-  | `index.html` | Mobile-first dark dashboard for report visualization |
-  | `tests/` | Automated tests for diagnostics, reporting, and web application behavior |
-
-
-Python is the source of truth for all statistical calculations. The HTML
-dashboard consumes the generated JSON report.
-
-Generated reports and benchmark artifacts are stored under
-`reports/latest/` and ignored by Git. `reports/demo_report.json` is a
-sample report generated from the included synthetic dataset.
+One installable `src/eda_studio` package. `application.py` coordinates the
+`data`, `diagnostics`, `modeling`, and `reporting` domains; `cli.py` and
+`server.py` deliver the same workflows. Native web assets and synthetic demo
+resources are packaged once. Statistical computations remain in Python.
+See `MIGRATION.md` for breaking changes and incomplete verification gates.
 
 ## Environment and Dependencies
 
@@ -538,9 +492,10 @@ If UV is already installed:
 
 ``` bash
 uv python install 3.12.1
-uv python pin 3.12.1
-uv sync --all-extras
-uv run pytest -q
+uv lock --check
+uv sync --locked --all-extras
+uv run --locked playwright install chromium
+uv run --locked pytest -q
 ```
 
 Alternatively, use the `setup.sh` script described in Quick Start.
@@ -551,19 +506,13 @@ Alternatively, use the `setup.sh` script described in Quick Start.
 Run the test suite:
 
 ``` bash
-uv run pytest -q
+uv run --locked pytest -q
 ```
 
 Compile the Python modules:
 
 ``` bash
-uv run python -m compileall -q \
-  eda_studio.py \
-  reporting.py \
-  recommendations.py \
-  app_server.py \
-  run_analysis.py \
-  run_benchmarks.py
+uv run --locked python -m compileall -q src
 ```
 
 Validate the setup script:

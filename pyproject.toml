@@ -1,5 +1,5 @@
 [build-system]
-requires = ["setuptools>=69", "wheel"]
+requires = ["setuptools>=77.0.3", "wheel"]
 build-backend = "setuptools.build_meta"
 
 [project]
@@ -8,7 +8,8 @@ version = "0.1.0"
 description = "EDA Studio: Python-powered exploratory data analysis and explainable model recommendations for mixed-type tabular datasets"
 readme = "README.md"
 requires-python = "==3.12.1"
-license = { text = "MIT" }
+license = "MIT"
+license-files = ["LICENSE"]
 authors = [{ name = "Jonatan Cordoba" }]
 dependencies = [
     "numpy>=1.26,<3",
@@ -24,22 +25,62 @@ Repository = "https://github.com/JonatanCordoba/eda-studio"
 Issues = "https://github.com/JonatanCordoba/eda-studio/issues"
 
 [project.optional-dependencies]
-dev = ["pytest>=8.0,<9"]
+dev = ["pytest==9.0.3", "ruff==0.11.13", "pyright==1.1.414", "coverage==7.8.1",
+    "mutmut==3.3.1; sys_platform != 'win32'", "playwright==1.65.2", "pip-audit==2.9.0",
+    "pandas-stubs==2.3.3.260113", "scipy-stubs==1.18.1.1"]
 
 [project.scripts]
-eda-studio = "run_analysis:main"
-eda-studio-benchmark = "run_benchmarks:main"
+eda-studio = "eda_studio.cli:main"
+eda-studio-benchmark = "eda_studio.cli:benchmark_main"
 
-[tool.setuptools]
-py-modules = [
-    "eda_studio",
-    "reporting",
-    "recommendations",
-    "app_server",
-    "run_analysis",
-    "run_benchmarks",
-]
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+eda_studio = ["web/*.html", "web/*.css", "web/*.js", "resources/*.csv", "resources/*.json"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
-addopts = "-ra"
+pythonpath = ["scripts"]
+addopts = "-ra --strict-markers --strict-config"
+filterwarnings = ["error"]
+
+[tool.ruff]
+target-version = "py312"
+line-length = 100
+# Keep generated campaigns and evidence outside maintained static-analysis scope.
+extend-exclude = ["mutants", "artifacts"]
+force-exclude = true
+
+[tool.ruff.lint]
+select = ["E4", "E7", "E9", "F", "I", "B", "UP", "SIM", "C4", "RUF", "ANN", "D", "S", "C90"]
+
+[tool.ruff.lint.pydocstyle]
+convention = "google"
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**/*.py" = ["S101"]
+
+[tool.pyright]
+include = ["src", "tests"]
+extraPaths = ["src", "scripts"]
+pythonVersion = "3.12"
+typeCheckingMode = "strict"
+stubPath = "typings"
+venvPath = "."
+venv = ".venv"
+
+[tool.coverage.run]
+branch = true
+source = ["eda_studio"]
+relative_files = true
+
+[tool.coverage.report]
+show_missing = true
+precision = 2
+
+[tool.mutmut]
+paths_to_mutate = ["src/eda_studio/"]
+tests_dir = ["tests/unit/", "tests/integration/", "tests/security/"]
+# Repository support files required by tests in the isolated mutants workspace.
+also_copy = ["scripts/", "typings/", "uv.lock", ".python-version", "setup.sh"]

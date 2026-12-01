@@ -1,0 +1,192 @@
+"""Diagnostics profiling for EDA Studio."""
+
+from __future__ import annotations
+
+import json
+from collections.abc import Sequence
+from typing import Any, cast
+
+import numpy as np
+import pandas as pd
+
+from eda_studio.contracts import DiagnosticReport
+from eda_studio.data.schema import column_names, column_series, numeric_series
+from eda_studio.diagnostics.distributions import distribution_for_column
+
+
+def column_profile(X: pd.DataFrame, features: list[str], numeric_cols: list[str]) -> pd.DataFrame:
+    """Profile predictors on the analytical view."""
+    profile_rows: list[dict[str, Any]] = []
+    for col in features:
+        series = column_series(X, col)
+        profile: dict[str, Any] = {
+            "Feature": col,
+            "Type": "Numeric" if col in numeric_cols else "Categorical",
+            "Missing Count": int(series.isna().sum()),
+            "Missing Rate": float(series.isna().mean()),
+            "Unique Values": int(series.nunique(dropna=True)),
+            "Unique Ratio": float(series.nunique(dropna=True) / max(len(X), 1)),
+        }
+        if col in numeric_cols:
+            numeric_values = numeric_series(series).dropna()
+            profile.update(
+                {
+                    "Mean": float(numeric_values.mean()) if not numeric_values.empty else np.nan,
+                    "Std": float(numeric_values.std()) if len(numeric_values) > 1 else np.nan,
+                    "Min": float(numeric_values.min()) if not numeric_values.empty else np.nan,
+                    "P25": float(numeric_values.quantile(0.25))
+                    if not numeric_values.empty
+                    else np.nan,
+                    "Median": float(numeric_values.median())
+                    if not numeric_values.empty
+                    else np.nan,
+                    "P75": float(numeric_values.quantile(0.75))
+                    if not numeric_values.empty
+                    else np.nan,
+                    "Max": float(numeric_values.max()) if not numeric_values.empty else np.nan,
+                    "Most Frequent": np.nan,
+                    "Most Frequent Count": np.nan,
+                }
+            )
+        else:
+            counts = series.dropna().value_counts()
+            profile.update(
+                {
+                    "Mean": np.nan,
+                    "Std": np.nan,
+                    "Min": np.nan,
+                    "P25": np.nan,
+                    "Median": np.nan,
+                    "P75": np.nan,
+                    "Max": np.nan,
+                    "Most Frequent": str(counts.index[0]) if not counts.empty else np.nan,
+                    "Most Frequent Count": int(counts.iloc[0]) if not counts.empty else 0,
+                }
+            )
+        profile_rows.append(profile)
+
+    column_report = (
+        pd.DataFrame(profile_rows)
+        .sort_values(["Missing Rate", "Unique Values"], ascending=[False, False])
+        .reset_index(drop=True)
+    )
+
+    return column_report
+
+
+def _records(frame: pd.DataFrame) -> list[dict[str, Any]]:
+    """Convert a DataFrame to JSON-safe records, mapping NaN/NaT to null."""
+    if frame.empty:
+        return []
+    encoded = frame.to_json(orient="records", date_format="iso")
+    return cast(list[dict[str, Any]], json.loads(encoded))
+
+
+def overview(
+    df: pd.DataFrame,
+    target: str,
+    task_type: str,
+    categorical_features: Sequence[str] | None,
+    excluded: list[str],
+    diagnostic: DiagnosticReport,
+) -> tuple[dict[str, Any], list[dict[str, Any]], list[dict[str, Any]], list[dict[str, Any]]]:
+    """Compute original-data summaries and convert diagnostics into records."""
+    missing_total = int(df.isna().sum().sum())
+    missing_cells = int(df.shape[0] * df.shape[1])
+    schema: list[dict[str, Any]] = []
+    distributions: list[dict[str, Any]] = []
+    constant_columns: list[str] = []
+    identifier_candidates: list[str] = []
+    for column in column_names(df):
+        series = column_series(df, column)
+        non_null = int(series.notna().sum())
+        unique = int(series.nunique(dropna=True))
+        unique_ratio = float(unique / max(non_null, 1))
+        dtype = str(series.dtype)
+        is_numeric = bool(pd.api.types.is_numeric_dtype(series.dtype)) and not bool(
+            pd.api.types.is_bool_dtype(series.dtype)
+        )
+        is_forced_categorical = column in (categorical_features or [])
+        role = (
+            "Target"
+            if column == target
+            else "Excluded from feature analysis"
+            if column in excluded
+            else (
+                "Categorical feature (override)"
+                if is_forced_categorical
+                else ("Numeric feature" if is_numeric else "Categorical feature")
+            )
+        )
+        schema.append(
+            {
+                "feature": str(column),
+                "dtype": dtype,
+                "role": role,
+                "non_null": non_null,
+                "missing": int(series.isna().sum()),
+                "missing_pct": float(series.isna().mean() * 100),
+                "unique": unique,
+                "unique_pct": float(unique_ratio * 100),
+                "memory_bytes": int(series.memory_usage(index=False, deep=True)),
+            }
+        )
+        if unique <= 1:
+            constant_columns.append(str(column))
+        if (
+            column != target
+            and not is_numeric
+            and non_null
+            and unique >= 20
+            and unique_ratio >= 0.95
+        ):
+            identifier_candidates.append(str(column))
+        distributions.append(
+            {
+                "feature": str(column),
+                "dtype": dtype,
+                "role": role,
+                **distribution_for_column(
+                    series,
+                    is_target=(column == target),
+                    task_type=task_type,
+                    force_categorical=is_forced_categorical,
+                ),
+            }
+        )
+
+    describe = df.describe(include="all").T
+    describe.insert(0, "Feature", describe.index.astype(str))
+    describe = describe.reset_index(drop=True)
+
+    # Always represent the original first five rows, not only rows with a valid target.
+    head = _records(df.head(5))
+    column_quality = _records(diagnostic.column_report)
+    feature_target = _records(diagnostic.feature_report)
+    feature_feature = _records(diagnostic.pair_report)
+
+    missing_by_column = sorted(schema, key=lambda row: row["missing"], reverse=True)
+    quality = {
+        "missing_cells": missing_total,
+        "missing_pct": float(missing_total / max(missing_cells, 1) * 100),
+        "duplicate_rows": int(df.duplicated().sum()),
+        "constant_columns": constant_columns,
+        "identifier_candidates": identifier_candidates,
+        "all_missing_columns": [row["feature"] for row in schema if row["non_null"] == 0],
+        "columns_with_missing": [row["feature"] for row in missing_by_column if row["missing"] > 0],
+        "notes": list(diagnostic.summary.get("notes", [])),
+    }
+
+    return (
+        {
+            "shape": [int(df.shape[0]), int(df.shape[1])],
+            "head": head,
+            "schema": schema,
+            "describe": _records(describe),
+            "quality": quality,
+            "feature_quality": column_quality,
+        },
+        distributions,
+        feature_target,
+        feature_feature,
+    )

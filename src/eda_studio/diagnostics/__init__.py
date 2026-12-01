@@ -1,0 +1,1 @@
+"""EDA Studio diagnostics domain."""

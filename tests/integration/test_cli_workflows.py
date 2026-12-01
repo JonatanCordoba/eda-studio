@@ -1,0 +1,333 @@
+"""Exercise installed CLI entry points, report persistence and benchmark refresh."""
+
+from __future__ import annotations
+
+import json
+import runpy
+import sys
+import warnings
+from pathlib import Path
+from typing import Any
+
+import pandas as pd
+import pytest
+
+from eda_studio import cli
+from eda_studio.application import (
+    build_analysis_report,
+    diagnose_and_recommend,
+    print_report,
+    run_benchmark,
+)
+from eda_studio.cli import benchmark_main, main
+from eda_studio.reporting.storage import load_matching_benchmark
+
+
+@pytest.fixture
+def source(tmp_path: Path) -> Path:
+    """Write a deterministic dataset with both classes in every entity group."""
+    path = tmp_path / "input.csv"
+    pd.DataFrame(
+        {
+            "x": range(24),
+            "category": ["a", "b"] * 12,
+            "group": [i // 4 for i in range(24)],
+            "target": [0, 1] * 12,
+        }
+    ).to_csv(path, index=False)
+    return path
+
+
+def test_analysis_and_benchmark_cli(
+    source: Path,
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    """Run diagnostics without fitting, then explicitly benchmark and refresh the report."""
+    report = tmp_path / "report.json"
+    benchmark = tmp_path / "benchmark.json"
+    common = ["--input", str(source), "--target", "target", "--exclude", "group"]
+    monkeypatch.setattr(sys, "argv", ["eda-studio", *common, "--output", str(report)])
+    with warnings.catch_warnings():
+        main()
+    assert "NO MODEL TRAINING OR CV EXECUTED" in capsys.readouterr().out
+    before = json.loads(report.read_text(encoding="utf-8"))
+    assert before["meta"]["features"] == ["x", "category"]
+    assert before["recommendation"]["benchmark_available"] is False
+    assert not benchmark.exists()
+    monkeypatch.setattr(
+        sys,
+        "argv",
+        [
+            "eda-studio-benchmark",
+            *common,
+            "--group-column",
+            "group",
+            "--cv-splits",
+            "2",
+            "--tree-estimators",
+            "10",
+            "--output",
+            str(benchmark),
+            "--report-output",
+            str(report),
+        ],
+    )
+    with warnings.catch_warnings():
+        benchmark_main()
+    assert "Baseline CV complete" in capsys.readouterr().out
+    after = json.loads(report.read_text(encoding="utf-8"))
+    saved = json.loads(benchmark.read_text(encoding="utf-8"))
+    assert after["meta"]["features"] == ["x", "category"]
+    assert after["recommendation"]["benchmark_available"] is True
+    assert saved["summary"]["cv"] == "GroupKFold"
+    assert saved["summary"]["cv_splits"] == 2
+    assert saved["scores"]
+    assert all(row["Failed Folds"] == 0 for row in saved["scores"])
+    assert after["benchmark"] == saved
+
+
+def test_cli_rejects_invalid_invocations(source: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """Reject a browser request without serving and a benchmark with no target."""
+    monkeypatch.setattr(sys, "argv", ["eda-studio", "--open-browser"])
+    with warnings.catch_warnings(), pytest.raises(SystemExit, match="requires --serve"):
+        main()
+    monkeypatch.setattr(
+        sys, "argv", ["eda-studio-benchmark", "--input", str(source), "--target", "bad"]
+    )
+    with warnings.catch_warnings(), pytest.raises(SystemExit, match="Benchmark could not be run"):
+        benchmark_main()
+
+
+@pytest.mark.parametrize(
+    ("frame", "target", "options", "message"),
+    [
+        (pd.DataFrame(), "target", {}, "no rows"),
+        (pd.DataFrame({"target": [0, 1]}), "target", {}, "at least one feature"),
+        (pd.DataFrame([[1, 2]], columns=pd.Index(["x", "x"])), "target", {}, "duplicate column"),
+        (pd.DataFrame({"x": range(8), "target": [0, 1] * 4}), "bad", {}, "not found"),
+        (
+            pd.DataFrame({"x": range(8), "target": [0, 1] * 4}),
+            "target",
+            {"excluded_features": ["x", "x"]},
+            "duplicate",
+        ),
+        (
+            pd.DataFrame({"x": range(8), "target": [0, 1] * 4}),
+            "target",
+            {"excluded_features": ["bad"]},
+            "not found",
+        ),
+        (
+            pd.DataFrame({"x": range(8), "target": [0, 1] * 4}),
+            "target",
+            {"excluded_features": ["target"]},
+            "cannot also be excluded",
+        ),
+        (
+            pd.DataFrame({"x": range(8), "target": [0, 1] * 4}),
+            "target",
+            {"excluded_features": ["x"]},
+            "predictor must remain",
+        ),
+        (
+            pd.DataFrame({"x": range(8), "target": [0, 1] * 4}),
+            "target",
+            {"categorical_features": ["bad"]},
+            "Categorical overrides",
+        ),
+    ],
+)
+def test_report_rejects_invalid_selection(
+    frame: pd.DataFrame, target: str, options: dict[str, Any], message: str
+) -> None:
+    """Fail before analysis for malformed datasets and invalid selections."""
+    with pytest.raises(ValueError, match=message):
+        build_analysis_report(frame, target, "classification", benchmark_path=None, **options)
+
+
+@pytest.mark.parametrize(
+    ("exclude", "group", "splits", "message"),
+    [
+        (["bad"], None, 2, "Excluded columns not found"),
+        (["target"], None, 2, "target column cannot be excluded"),
+        ([], "bad", 2, "Group column"),
+        ([], None, 1, "Benchmark could not be run"),
+    ],
+)
+def test_benchmark_application_rejects_invalid_selection(
+    tmp_path: Path, exclude: list[str], group: str | None, splits: int, message: str
+) -> None:
+    """Do not write results when the benchmark configuration is invalid."""
+    frame = pd.DataFrame({"x": range(8), "target": [0, 1] * 4})
+    output = tmp_path / "benchmark.json"
+    report = tmp_path / "report.json"
+    with pytest.raises(ValueError, match=message):
+        run_benchmark(
+            frame,
+            "target",
+            "classification",
+            source_name="test.csv",
+            categorical=[],
+            exclude=exclude,
+            group_column=group,
+            cv_splits=splits,
+            tree_estimators=10,
+            output=output,
+            report_output=report,
+        )
+    assert not output.exists()
+    assert not report.exists()
+
+
+def test_print_report_with_and_without_pairs(capsys: pytest.CaptureFixture[str]) -> None:
+    """Show explicit empty-pair messaging and real feature-pair results."""
+    frame = pd.DataFrame({"x": range(8), "z": range(8), "target": [0, 1] * 4})
+    print_report(diagnose_and_recommend(frame, ["x"], "target", "classification"))
+    assert "No feature pairs to report" in capsys.readouterr().out
+    print_report(diagnose_and_recommend(frame, ["x", "z"], "target", "classification"))
+    output = capsys.readouterr().out
+    assert "Feature 1" in output
+    assert "RECOMMENDATION" in output
+
+
+@pytest.mark.parametrize(
+    "payload",
+    [
+        b"{invalid",
+        b"null",
+        b"[]",
+        b"\xff",
+        b'{"scores":NaN}',
+        b'{"scores":[{"fitness":1e999}]}',
+    ],
+)
+def test_corrupt_cached_benchmark_is_not_reused(tmp_path: Path, payload: bytes) -> None:
+    """Reject invalid JSON, nonfinite values and invalid top-level cache shapes."""
+    path = tmp_path / "benchmark.json"
+    path.write_bytes(payload)
+    assert load_matching_benchmark(path, "signature", "target", "classification", [], []) is None
+
+
+@pytest.mark.parametrize(
+    "invalid",
+    [
+        {"categorical_features": None},
+        {"excluded_features": [3, "group"]},
+        {"summary": []},
+        {"summary": {"primary_metric": ["wrong"]}},
+        {"scores": [None]},
+        {"scores": []},
+    ],
+)
+def test_invalid_cached_benchmark_shape(tmp_path: Path, invalid: dict[str, object]) -> None:
+    """Reject otherwise matching cached reports whose containers cannot be consumed."""
+    path = tmp_path / "benchmark.json"
+    valid = {
+        "data_signature": "signature",
+        "target": "target",
+        "target_type": "classification",
+        "scores": [{"Model": "classic", "Mean F1 Macro": 0.5}],
+        "summary": {"primary_metric": "Mean F1 Macro"},
+    }
+    path.write_text(json.dumps(valid | invalid), encoding="utf-8")
+    assert load_matching_benchmark(path, "signature", "target", "classification", [], []) is None
+    path.write_text(json.dumps(valid), encoding="utf-8")
+    assert load_matching_benchmark(path, "signature", "target", "classification", [], []) == valid
+
+
+@pytest.mark.parametrize("benchmark", [False, True])
+def test_python_module_selects_the_requested_workflow(
+    source: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch, benchmark: bool
+) -> None:
+    """Exercise the same module dispatch used by the isolated HTTP benchmark worker."""
+    assert cli.__file__ is not None
+    output = tmp_path / "result.json"
+    report = tmp_path / "report.json"
+    args = ["--input", str(source), "--target", "target", "--output", str(output)]
+    if benchmark:
+        args = [
+            "benchmark",
+            *args,
+            "--report-output",
+            str(report),
+            "--cv-splits",
+            "2",
+            "--tree-estimators",
+            "10",
+            "--exclude",
+            "group",
+        ]
+    monkeypatch.setattr(sys, "argv", [cli.__file__, *args])
+    with warnings.catch_warnings():
+        runpy.run_path(cli.__file__, run_name="__main__")
+    result = json.loads(output.read_text(encoding="utf-8"))
+    if benchmark:
+        assert result["summary"]["cv_splits"] == 2
+        assert json.loads(report.read_text(encoding="utf-8"))["benchmark"] == result
+    else:
+        assert result["meta"]["target"] == "target"
+        assert result["recommendation"]["benchmark_available"] is False
+        assert not report.exists()
+
+
+def test_group_column_is_automatically_excluded(source: Path, tmp_path: Path) -> None:
+    """Keep entity identifiers out of predictors even without explicit exclusions."""
+    frame = pd.read_csv(source)
+    result, output, report_path = run_benchmark(
+        frame,
+        "target",
+        "classification",
+        source_name=source.name,
+        categorical=[],
+        exclude=[],
+        group_column="group",
+        cv_splits=2,
+        tree_estimators=10,
+        output=tmp_path / "benchmark.json",
+        report_output=tmp_path / "report.json",
+    )
+    assert result.summary["n_features"] == 2
+    assert result.summary["cv"] == "GroupKFold"
+    assert json.loads(output.read_text(encoding="utf-8"))["excluded_features"] == ["group"]
+    assert "group" not in json.loads(report_path.read_text(encoding="utf-8"))["meta"]["features"]
+
+
+def test_cli_serve_dispatch(source: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """Pass the generated report and local binding options to the server lifecycle."""
+    from eda_studio import server as dashboard
+
+    report = tmp_path / "report.json"
+    calls: list[tuple[str, int, Path, Path, bool]] = []
+
+    def serve(
+        host: str, port: int, *, report_path: Path, benchmark_path: Path, open_browser: bool
+    ) -> None:
+        """Capture the server boundary without blocking on its event loop."""
+        assert report_path.is_file()
+        calls.append((host, port, report_path, benchmark_path, open_browser))
+
+    monkeypatch.setattr(dashboard, "serve_dashboard", serve)
+    monkeypatch.setattr(
+        sys,
+        "argv",
+        [
+            "eda-studio",
+            "--input",
+            str(source),
+            "--target",
+            "target",
+            "--output",
+            str(report),
+            "--host",
+            "localhost",
+            "--port",
+            "8766",
+            "--serve",
+            "--open-browser",
+        ],
+    )
+    with warnings.catch_warnings():
+        main()
+    assert calls == [("localhost", 8766, report, tmp_path / "benchmark.json", True)]

@@ -46,13 +46,23 @@ _eda_studio_setup() {
   [[ -f .venv/bin/activate ]] || { printf '%s\n' "Expected .venv/bin/activate was not created." >&2; return 1; }
   source .venv/bin/activate || return 1
   printf '[setup] Active interpreter: %s\n' "$(python --version)"
+  if [[ -n "${EDA_STUDIO_CHROMIUM_EXECUTABLE:-}" ]]; then
+    [[ "$EDA_STUDIO_CHROMIUM_EXECUTABLE" = /* && -f "$EDA_STUDIO_CHROMIUM_EXECUTABLE" && -x "$EDA_STUDIO_CHROMIUM_EXECUTABLE" ]] || {
+      printf '%s\n' "EDA_STUDIO_CHROMIUM_EXECUTABLE must be an absolute executable path." >&2
+      return 1
+    }
+    printf '[setup] Using local browser: %s\n' "$EDA_STUDIO_CHROMIUM_EXECUTABLE"
+  else
+    printf '%s\n' "[setup] Installing Chromium for the pinned Playwright version..."
+    python -m playwright install chromium || return 1
+  fi
   python -m pytest -q || return 1
 
   printf '\n%s\n' "[setup] Environment ready."
   printf '%s\n' "Generate diagnostics and launch the dashboard:"
-  printf '%s\n' "  uv run python run_analysis.py --serve --open-browser"
+  printf '%s\n' "  uv run eda-studio --serve --open-browser"
   printf '%s\n' "Run optional baseline CV separately:"
-  printf '%s\n' "  uv run python run_benchmarks.py --target churn --task classification"
+  printf '%s\n' "  uv run eda-studio-benchmark --target churn --task classification"
 }
 
 _eda_studio_setup

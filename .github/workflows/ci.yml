@@ -1,29 +1,125 @@
-name: EDA Studio — Python diagnostics and dashboard checks
-
+name: CI
 on:
   push:
   pull_request:
-
+  schedule:
+    - cron: '20 5 * * 1'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+env:
+  PYTHONWARNINGS: error
+  OMP_NUM_THREADS: '2'
+  OPENBLAS_NUM_THREADS: '2'
+  MKL_NUM_THREADS: '2'
 jobs:
-  tests:
-    runs-on: ubuntu-latest
+  verify:
+    # Keep the validated CI OS stable independently of local browser support.
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
     steps:
-      - uses: actions/checkout@v4
-      - name: Install uv
-        uses: astral-sh/setup-uv@v9
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
-          enable-cache: true
-      - name: Install pinned Python
-        run: uv python install 3.12.1
-      - name: Install Node for embedded JavaScript syntax checks
-        uses: actions/setup-node@v4
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@37802adc94f370d6bfd71619e3f0bf239e1f3b78
         with:
-          node-version: 22
-      - name: Sync project dependencies
-        run: uv sync --all-extras
-      - name: Run tests
-        run: uv run pytest -q
-      - name: Check Python syntax
-        run: uv run python -m compileall -q eda_studio.py reporting.py recommendations.py app_server.py run_analysis.py run_benchmarks.py
-      - name: Check setup shell syntax
-        run: bash -n setup.sh
+          enable-cache: false
+          version: "0.13.10"
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22.16.0'
+      - run: uv python install 3.12.1
+      - run: uv lock --check
+      - run: uv sync --locked --all-extras
+      - run: uv run --locked python -c 'import sys; assert sys.version_info[:3] == (3, 12, 1)'
+      - run: uv run --locked ruff check .
+      - run: uv run --locked ruff format --check .
+      - run: uv run --locked pyright --warnings
+      - run: bash -n setup.sh && node --check src/eda_studio/web/app.js
+      - run: uv run --locked playwright install --with-deps chromium
+      - run: uv run --locked coverage run -m pytest -q
+      - run: uv run --locked coverage json && uv run --locked python scripts/coverage_gate.py
+      - run: uv lock --check && uv build --no-sources --python 3.12.1
+      - name: Wheel smoke test outside checkout
+        run: |
+          set -euo pipefail
+          temp_dir=$(mktemp -d)
+          uv venv --python 3.12.1 "$temp_dir/venv"
+          uv export --locked --no-dev --no-emit-project --format requirements-txt > "$temp_dir/runtime.txt"
+          uv pip sync --strict --require-hashes --python "$temp_dir/venv/bin/python" "$temp_dir/runtime.txt"
+          uv pip install --python "$temp_dir/venv/bin/python" --no-deps dist/*.whl
+          uv pip check --python "$temp_dir/venv/bin/python"
+          cd "$temp_dir"
+          unset PYTHONPATH PYTHONHOME
+          "$temp_dir/venv/bin/eda-studio" --output "$temp_dir/report.json"
+          "$temp_dir/venv/bin/eda-studio-benchmark" --cv-splits 2 --tree-estimators 10 --output "$temp_dir/benchmark.json" --report-output "$temp_dir/report.json"
+          "$temp_dir/venv/bin/python" -I - <<'PY'
+          import json
+          import sys
+          from importlib.metadata import version
+          from pathlib import Path
+          import eda_studio
+          from eda_studio.config import DEMO_DATA, DEMO_REPORT, WEB_DIR
+          assert Path(eda_studio.__file__).is_relative_to(sys.prefix)
+          assert version("eda-studio") == "0.1.0"
+          for path in (DEMO_DATA, DEMO_REPORT, *(WEB_DIR / n for n in ("index.html", "styles.css", "app.js"))):
+              assert path.is_file(), path
+          report = json.loads(Path("report.json").read_text())
+          benchmark = json.loads(Path("benchmark.json").read_text())
+          assert report["benchmark"] == benchmark and benchmark["scores"]
+          assert all(row["Failed Folds"] == 0 for row in benchmark["scores"])
+          PY
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: coverage-and-build
+          path: |
+            coverage.json
+            dist/
+          if-no-files-found: error
+  mutation:
+    needs: verify
+    runs-on: ubuntu-24.04
+    timeout-minutes: 300
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@37802adc94f370d6bfd71619e3f0bf239e1f3b78
+        with:
+          enable-cache: false
+          version: "0.13.10"
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22.16.0'
+      - run: uv python install 3.12.1 && uv lock --check && uv sync --locked --all-extras
+      - name: Capture an independent complete mutation campaign
+        run: |
+          set -euo pipefail
+          workers=$(nproc)
+          if (( workers > 16 )); then workers=16; fi
+          uv run --locked python scripts/run_mutation_campaign.py artifacts/mutation --workers "$workers"
+      - name: Enforce mutation provenance and scores
+        run: |
+          set -euo pipefail
+          destination=artifacts/mutation
+          uv run --locked python scripts/mutation_gate.py \
+            --report "$destination/results.txt" \
+            --metadata "$destination/workspace/mutants" \
+            --manifest "$destination/manifest.json" 2>&1 | tee "$destination/gate.log"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: mutation-results
+          path: |
+            artifacts/mutation/*.json
+            artifacts/mutation/*.log
+            artifacts/mutation/results.txt
+            artifacts/mutation/witnesses/
+            artifacts/mutation/workspace/mutants/mutmut-stats.json
+            artifacts/mutation/workspace/mutants/src/eda_studio/**/*.py
+            artifacts/mutation/workspace/mutants/src/eda_studio/**/*.py.meta
+          if-no-files-found: error

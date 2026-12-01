@@ -1,0 +1,420 @@
+"""Verify degenerate association inputs and diagnostic evidence boundaries."""
+
+from __future__ import annotations
+
+from math import isclose, sqrt
+from typing import Any, cast
+
+import numpy as np
+import pandas as pd
+import pytest
+
+from eda_studio.application import build_analysis_report, diagnose_and_recommend
+from eda_studio.contracts import DiagnosticReport
+from eda_studio.data.schema import column_series
+from eda_studio.diagnostics.associations import cramers_v_bias_corrected, mutual_information_scores
+from eda_studio.diagnostics.distributions import distribution_for_column
+from eda_studio.diagnostics.strategies import diagnose
+from eda_studio.modeling.recommendations import build_model_recommendation, recommend
+
+
+@pytest.mark.parametrize(
+    ("options", "message"),
+    [
+        ({"redundancy_threshold": 1.1}, "redundancy_threshold"),
+        ({"high_cardinality_threshold": 1}, "high_cardinality_threshold"),
+        ({"max_pairwise_features": 1}, "max_pairwise_features"),
+        ({"n_neighbors": 0}, "n_neighbors"),
+    ],
+)
+def test_invalid_diagnostic_options(options: dict[str, Any], message: str) -> None:
+    """Reject impossible diagnostic configurations before computing associations."""
+    frame = pd.DataFrame({"x": range(8), "target": [0, 1] * 4})
+    with pytest.raises(ValueError, match=message):
+        diagnose(frame, ["x"], "target", "classification", **options)
+
+
+def test_undefined_associations_and_empty_distribution() -> None:
+    """Do not report numeric association or histogram evidence without support."""
+    assert np.isnan(cramers_v_bias_corrected(pd.Series(["a"]), pd.Series(["b"])))
+    assert np.isnan(cramers_v_bias_corrected(pd.Series(["a", "b"]), pd.Series(["x", "y"])))
+    tiny = pd.DataFrame({"x": [1, 2, 3]})
+    scores = mutual_information_scores(
+        tiny, pd.Series([0, 1, 0]), ["x"], [], "classification", 3, 42
+    )
+    assert np.isnan(scores["x"])
+    distribution = distribution_for_column(
+        pd.Series([np.nan, np.nan]), is_target=False, task_type="regression"
+    )
+    assert distribution == {"kind": "numeric", "count": 0, "missing": 2, "bins": [], "box": None}
+
+
+def test_mi_preserves_real_missing_label_and_constant_features() -> None:
+    """Distinguish an actual sentinel-like category from missing data."""
+    frame = pd.DataFrame(
+        {
+            "category": ["__MODEL_SELECTION_MISSING__", None, "other"] * 8,
+            "constant": [1.0] * 24,
+            "nominal_constant": ["one"] * 24,
+        }
+    )
+    target = pd.Series([0, 1, 1] * 8)
+    result = mutual_information_scores(
+        frame, target, ["constant"], ["category", "nominal_constant"], "classification", 3, 42
+    )
+    assert result["category"] > 0.5
+    assert np.isnan(result["constant"])
+    assert np.isnan(result["nominal_constant"])
+
+
+def test_pair_limit_and_original_dataset_quality() -> None:
+    """Expose bounded pair scans, missingness and identifiers in report evidence."""
+    frame = pd.DataFrame(
+        {
+            "x": list(range(24)),
+            "missing": [np.nan] * 24,
+            "constant": [1.0] * 24,
+            "id": [f"id-{i}" for i in range(24)],
+            "target": [0] * 22 + [1, 1],
+        }
+    )
+    report = build_analysis_report(frame, "target", "classification", benchmark_path=None)
+    quality = report["overview"]["quality"]
+    assert "constant" in quality["constant_columns"]
+    assert "missing" in quality["all_missing_columns"]
+    assert "id" in quality["identifier_candidates"]
+    evidence = diagnose_and_recommend(
+        frame, ["x", "missing", "constant"], "target", "classification", max_pairwise_features=2
+    )
+    assert evidence.summary["pairwise_truncated"] is True
+    assert evidence.summary["n_pairs_evaluated"] == 1
+    assert "x" in evidence.summary["pairwise_features_evaluated"]
+    assert any(f["code"] == "pairwise_truncated" for f in evidence.summary["findings"])
+    assert any("imbalance" in note.lower() for note in evidence.summary["notes"])
+    assert any("entirely missing" in note for note in evidence.summary["notes"])
+    recommendation = build_model_recommendation(evidence, {"scores": [], "summary": {}})
+    assert recommendation["existing_cv_leader"] is None
+    assert recommendation["benchmark_available"] is True
+    assert any("not exhaustive" in note for note in recommendation["rationale"])
+    assert "missing" in recommendation["high_missing_features"]
+
+
+def test_recommendations_cover_multiclass_and_wide_data() -> None:
+    """Exercise the high-dimensional and class-sensitive shortlist policies."""
+    columns = [f"x{i}" for i in range(1001)]
+    result = recommend("classification", 1000, len(columns), columns, [], [], 3, 10.0)
+    assert "dimensionality" in result.primary_strategy
+    assert any("multiclass" in item for item in result.encoding_guidance)
+    assert any("feature count" in item for item in result.rationale)
+    assert any("largest class" in item for item in result.rationale)
+
+
+def test_empty_evidence_does_not_invent_leading_features() -> None:
+    """Represent absent evidence without manufacturing feature rankings."""
+    frame = pd.DataFrame({"x": range(8), "target": [0, 1] * 4})
+    diagnostic = diagnose_and_recommend(frame, ["x"], "target", "classification")
+    diagnostic.feature_report.drop(index=diagnostic.feature_report.index, inplace=True)
+    recommendation = build_model_recommendation(diagnostic)
+    assert recommendation["top_features_by_mutual_information"] == []
+    assert recommendation["metric_evidence"] == []
+
+
+def test_bounded_scan_with_sufficient_ranked_features_and_datetimes() -> None:
+    """Prefer ranked predictors when they fill the configured pairwise budget."""
+    frame = pd.DataFrame(
+        {
+            "x": range(24),
+            "z": [1, 2, 3] * 8,
+            "date": pd.to_datetime(["2025-01-01", "2025-01-02"] * 12),
+            "target": [0, 1] * 12,
+        }
+    )
+    evidence = diagnose(
+        frame, ["x", "z", "date"], "target", "classification", max_pairwise_features=2
+    )
+    assert evidence.summary["pairwise_truncated"] is True
+    assert len(evidence.summary["pairwise_features_evaluated"]) == 2
+    assert any("Datetime columns" in note for note in evidence.summary["notes"])
+
+
+@pytest.mark.parametrize("feature", ["x", "category"])
+def test_single_type_preprocessing(feature: str) -> None:
+    """Benchmark numeric-only and categorical-only pipelines on real held-out folds."""
+    from eda_studio.modeling.benchmarking import benchmark_candidates
+
+    frame = pd.DataFrame({"x": range(24), "category": ["a", "b"] * 12, "target": [0, 1] * 12})
+    benchmark = benchmark_candidates(
+        frame, [feature], "target", "classification", cv_splits=2, tree_estimators=10
+    )
+    assert benchmark.summary["n_features"] == 1
+    assert benchmark.summary["n_numeric_features"] == int(feature == "x")
+    assert benchmark.summary["n_categorical_features"] == int(feature == "category")
+    assert column_series(benchmark.scores, "Failed Folds").eq(0).all()
+
+
+def test_missing_and_invalid_recommendation_evidence() -> None:
+    """Represent explicitly absent numeric evidence and reject malformed numeric fields."""
+    frame = pd.DataFrame({"x": range(8), "target": [0, 1] * 4})
+    diagnostic = diagnose_and_recommend(frame, ["x"], "target", "classification")
+    diagnostic.feature_report["MI Rank"] = pd.Series([None], dtype=object)
+    result = build_model_recommendation(diagnostic)
+    assert result["metric_evidence"][0]["mi_rank"] is None
+    diagnostic.feature_report["MI Rank"] = pd.Series(["invalid"], dtype=object)
+    with pytest.raises(TypeError, match="numeric association evidence"):
+        build_model_recommendation(diagnostic)
+
+
+def test_pairwise_metrics_follow_semantic_types_and_include_cutoff() -> None:
+    """Check numeric, nominal and mixed associations on an exact balanced fixture."""
+    frame = pd.DataFrame(
+        {
+            "x": [0, 0, 1, 1] * 4,
+            "neg_x": [1, 1, 0, 0] * 4,
+            "label": ["a", "a", "b", "b"] * 4,
+            "subgroup": ["a1", "a2", "b1", "b2"] * 4,
+            "target": [0, 1, 0, 1] * 4,
+        }
+    )
+    report = diagnose(
+        frame,
+        ["x", "neg_x", "label", "subgroup"],
+        "target",
+        "classification",
+        redundancy_threshold=1.0,
+    )
+    records = cast(list[dict[str, str | float | bool]], report.pair_report.to_dict("records"))
+    pairs = {(record["Feature 1"], record["Feature 2"]): record for record in records}
+    numeric = pairs["x", "neg_x"]
+    assert numeric["Relationship"] == "Numeric\u2013numeric"
+    assert isclose(float(numeric["Association"]), 1.0)
+    assert isclose(float(numeric["Pearson |r|"]), 1.0)
+    assert isclose(float(numeric["Spearman |rho|"]), 1.0)
+    mixed = pairs["x", "label"]
+    assert mixed["Metric"] == "Eta"
+    assert isclose(float(mixed["Association"]), 1.0)
+    assert isclose(float(mixed["Eta"]), 1.0)
+    assert bool(mixed["Flagged at threshold"])
+    nominal = pairs["label", "subgroup"]
+    assert nominal["Metric"] == "Bias-corrected Cramer's V"
+    assert isclose(float(nominal["Theil U (Feature 1 | Feature 2)"]), 1.0)
+    assert isclose(float(nominal["Theil U (Feature 2 | Feature 1)"]), 0.5)
+
+
+@pytest.mark.parametrize(("rows", "small"), [(999, True), (1000, False)])
+@pytest.mark.parametrize(("ratio", "imbalanced"), [(9.99, False), (10.0, True)])
+def test_recommendations_respect_support_boundaries(
+    rows: int, small: bool, ratio: float, imbalanced: bool
+) -> None:
+    """Keep shortlist, guidance and evidence aligned across the documented cutoffs."""
+    categories = [f"level_{column}" for column in range(9)]
+    result = recommend("classification", rows, 10, ["age"], categories, categories, 2, ratio)
+    assert result.task_type == "classification"
+    assert result.candidate_models[0].startswith("DummyClassifier")
+    assert result.candidate_models[3].startswith("CatBoost with native")
+    assert ("conservative tree ensemble" in result.primary_strategy) is small
+    assert any("fewer than 1,000" in item for item in result.rationale) is small
+    assert any("largest class" in item for item in result.rationale) is imbalanced
+    cardinality = next(item for item in result.rationale if "High-cardinality" in item)
+    assert "level_0" in cardinality and "level_7" in cardinality and "level_8" not in cardinality
+    guidance = " ".join(result.encoding_guidance)
+    assert "handle_unknown='ignore'" in guidance
+    assert "positive class" in guidance and "macro-F1" not in guidance
+    assert "within each training fold" in guidance
+
+
+def test_numeric_distribution_reconciles_bins_and_finite_summary() -> None:
+    """Check known quartiles, fences and sample deviation on five finite values."""
+    values = pd.Series([0.0, 1, 2, 3, 20, np.inf, -np.inf, np.nan])
+    data = distribution_for_column(values, is_target=True, task_type="regression", bins=2)
+    assert data["kind"] == "numeric"
+    assert data["count"] == 5
+    assert data["missing"] == 1
+    assert [(bucket["left"], bucket["right"], bucket["count"]) for bucket in data["bins"]] == [
+        (0.0, 10.0, 4),
+        (10.0, 20.0, 1),
+    ]
+    box = data["box"]
+    assert [box[key] for key in ("min", "q1", "median", "q3", "max")] == [0, 1, 2, 3, 20]
+    assert box["iqr"] == 2
+    assert (box["lower_iqr_fence"], box["upper_iqr_fence"], box["iqr_outlier_count"]) == (-2, 6, 1)
+    assert isclose(box["mean"], 5.2)
+    assert isclose(box["std"], sqrt(69.7))
+    assert box["skewness"] > 0
+    assert box["kurtosis"] > 0
+
+
+def test_forced_categorical_distribution_preserves_totals_when_plotting_fewer_levels() -> None:
+    """Retain all observed counts while grouping the visualization tail."""
+    values = pd.Series([7, 7, 7, 7, 4, 4, 4, 9, np.nan, np.nan], dtype="Int64")
+    data = distribution_for_column(
+        values, is_target=False, task_type="regression", force_categorical=True, top_categories=2
+    )
+    assert (data["kind"], data["count"], data["missing"], data["unique"]) == (
+        "categorical",
+        8,
+        2,
+        3,
+    )
+    assert data["categories"] == [
+        {"category": "7", "count": 4},
+        {"category": "4", "count": 3},
+        {"category": "(Missing)", "count": 2},
+        {"category": "9", "count": 1},
+    ]
+    assert data["plot_categories"] == [
+        {"category": "7", "count": 4},
+        {"category": "4", "count": 3},
+        {"category": "Other (2 levels)", "count": 3},
+    ]
+
+
+def test_categorical_distribution_keeps_literal_missing_labels_distinct() -> None:
+    """Report user-supplied strings separately from absent observations."""
+    values = pd.Series(["(Missing)", "(Missing)", "(Missing) (2)", None])
+    data = distribution_for_column(values, is_target=False, task_type="classification")
+    assert (data["count"], data["missing"], data["unique"]) == (3, 1, 2)
+    assert {item["category"]: item["count"] for item in data["categories"]} == {
+        "(Missing)": 2,
+        "(Missing) (2)": 1,
+        "(Missing) (3)": 1,
+    }
+
+
+def test_categorical_distribution_keeps_literal_other_label_distinct() -> None:
+    """Generate a unique plotting label for the combined tail."""
+    values = pd.Series(["Other (2 levels)"] * 4 + ["common"] * 3 + ["q", "r"])
+    data = distribution_for_column(
+        values, is_target=False, task_type="classification", top_categories=2
+    )
+    assert data["plot_categories"] == [
+        {"category": "Other (2 levels)", "count": 4},
+        {"category": "common", "count": 3},
+        {"category": "Other (2 levels) (2)", "count": 2},
+    ]
+
+
+@pytest.fixture
+def ranked_regression_report() -> DiagnosticReport:
+    """Create an unsorted diagnostic report with a monotone signal and missingness."""
+    names = [f"f{i}" for i in range(9)]
+    features = pd.DataFrame(
+        {
+            "Feature": [*names, "undefined"],
+            "Type": ["Numeric"] * 10,
+            "Mutual Information (nats)": [i / 10 for i in range(9)] + [np.nan],
+            "MI Rank": [9 - i for i in range(9)] + [np.nan],
+            "Missing Rate": [0.1] * 10,
+            "Pearson r": [0.5] * 8 + [-0.3, np.nan],
+            "Spearman rho": [0.5] * 8 + [-0.9, np.nan],
+        }
+    )
+    pairs = pd.DataFrame(
+        {
+            "Feature 1": ["f8"] * 18,
+            "Feature 2": [f"candidate_{i:02d}" for i in range(18)],
+            "Relationship": ["Numeric pair"] * 18,
+            "Metric": ["Pearson |r|"] * 18,
+            "Association": [0.95] * 18,
+            "Flagged at threshold": [False] + [True] * 17,
+        }
+    )
+    missing = pd.DataFrame({"Feature": ["f7", "f8", "f4"], "Missing Rate": [0.29, 0.30, 0.75]})
+    return DiagnosticReport(
+        feature_report=features,
+        pair_report=pairs,
+        column_report=missing,
+        summary={"target_type": "regression", "pairwise_truncated": True},
+        recommendation=recommend("regression", 1024, 10, names, [], [], None, None),
+    )
+
+
+def test_recommendation_links_ranked_evidence_and_available_benchmark(
+    ranked_regression_report: DiagnosticReport,
+) -> None:
+    """Expose leading evidence and only the first candidate's existing validation results."""
+    diagnostic = ranked_regression_report
+    feature_source = diagnostic.feature_report.copy(deep=True)
+    shortlist = diagnostic.recommendation.candidate_models.copy()
+    benchmark = {
+        "summary": {"primary_metric": "Mean RMSE", "selection_warning": "Use held-out evaluation."},
+        "scores": [
+            {
+                "Model": "Ridge",
+                "Mean RMSE": 0.8,
+                "Train-CV Gap RMSE": 0.1,
+                "Train-CV Gap MAE": None,
+            },
+            {"Model": "Dummy", "Mean RMSE": 2.1, "Train-CV Gap RMSE": 1.1},
+        ],
+    }
+
+    report = build_model_recommendation(diagnostic, benchmark)
+
+    assert report["task_type"] == "regression"
+    assert report["benchmark_available"] is True
+    assert report["benchmark"] == benchmark
+    assert report["existing_cv_leader"] == {
+        "model": "Ridge",
+        "metric": "Mean RMSE",
+        "value": 0.8,
+        "train_cv_gaps": {"RMSE": 0.1, "MAE": None},
+    }
+    assert report["cv_interpretation"] == "Use held-out evaluation."
+    assert "Ridge currently leads on Mean RMSE (0.8)" in report["cv_based_guidance"]
+    top = report["top_features_by_mutual_information"]
+    assert [item["feature"] for item in top] == [f"f{i}" for i in range(8, 0, -1)]
+    assert top[0] == {
+        "feature": "f8",
+        "type": "Numeric",
+        "mutual_information_nats": 0.8,
+        "mi_rank": 1.0,
+        "missing_rate": 0.1,
+    }
+    assert report["metric_evidence"][0]["type_specific_metrics"] == {
+        "Pearson r": -0.3,
+        "Spearman rho": -0.9,
+    }
+    assert report["candidate_models"][2].startswith("Spline / GAM")
+    assert report["high_missing_features"] == ["f8", "f4"]
+    pairs = report["redundant_feature_pairs"]
+    assert [pair["feature_2"] for pair in pairs] == [f"candidate_{i:02d}" for i in range(1, 16)]
+    assert pairs[0] == {
+        "feature_1": "f8",
+        "feature_2": "candidate_01",
+        "relationship": "Numeric pair",
+        "metric": "Pearson |r|",
+        "association": 0.95,
+    }
+    rationale = report["rationale"]
+    assert any("Missingness is at least 30% in: f8, f4." in item for item in rationale)
+    assert any(
+        "Spearman magnitude exceeds Pearson magnitude for: f8." in item for item in rationale
+    )
+    assert any("RMSE=0.1" in item and "MAE=" not in item for item in rationale)
+    assert any("scan is not exhaustive" in item for item in rationale)
+    pd.testing.assert_frame_equal(diagnostic.feature_report, feature_source)
+    assert diagnostic.recommendation.candidate_models == shortlist
+
+
+def test_recommendation_keeps_missing_scores_absent_from_type_specific_metrics(
+    ranked_regression_report: DiagnosticReport,
+) -> None:
+    """Keep missing estimates null while retaining the feature for investigation."""
+    diagnostic = ranked_regression_report
+    diagnostic.feature_report = diagnostic.feature_report.tail(1)
+    report = build_model_recommendation(diagnostic)
+    top = report["top_features_by_mutual_information"]
+    assert top == [
+        {
+            "feature": "undefined",
+            "type": "Numeric",
+            "mutual_information_nats": None,
+            "mi_rank": None,
+            "missing_rate": 0.1,
+        }
+    ]
+    assert report["metric_evidence"][0]["type_specific_metrics"] == {}
+    assert report["benchmark_available"] is False
+    assert report["existing_cv_leader"] is None
+    assert report["benchmark"] is None
+    assert report["candidate_models"] == diagnostic.recommendation.candidate_models

@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#111318">
+  <meta name="description" content="EDA Studio v0.1.0 — Python-powered exploratory data analysis for mixed-type tabular datasets.">
+  <title>EDA Studio v0.1.0</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+<div class="app">
+  <header class="topbar">
+    <div class="brand"><div class="brand-mark">EDA</div><div><h1>EDA Studio</h1><p>v0.1.0 · Python-powered exploratory data analysis</p></div></div>
+    <div class="header-status"><span class="dot"></span><span>LOCAL PYTHON ENGINE</span></div>
+  </header>
+
+  <section class="control-panel" aria-label="Dataset controls">
+    <div class="control file-control"><label for="csvFile">Dataset CSV</label><input id="csvFile" type="file" accept=".csv,text/csv"></div>
+    <div class="control"><label for="targetInput">Target column</label><select id="targetInput" disabled><option value="">Load a dataset first</option></select></div>
+    <div class="control"><label for="taskInput">Prediction task</label><select id="taskInput"><option value="classification" selected>Classification</option><option value="regression">Regression</option></select></div>
+    <div class="control"><label for="categoricalInput">Force categorical (optional)</label><input id="categoricalInput" placeholder="region_code, postal_code"></div>
+    <div class="control"><label for="excludeInput">Exclude from feature metrics (optional)</label><input id="excludeInput" placeholder="customer_id, post_event_field"></div>
+    <div class="control-actions"><button class="btn" id="loadDatasetBtn" disabled>Load dataset</button><button class="btn primary" id="analyzeBtn" disabled>Run Python diagnostics</button><button class="btn" id="benchmarkBtn" disabled>Benchmark</button></div>
+    <div id="statusMessage" class="status-message" role="status">Choose a CSV file, load it, select the target column, and run diagnostics.</div>
+  </section>
+
+  <nav class="tabs" role="tablist" aria-label="Dashboard sections">
+    <button class="tab" role="tab" id="tabOverview" aria-controls="panelOverview" aria-selected="true" data-tab="overview"><span class="num">01</span>Dataset overview</button>
+    <button class="tab" role="tab" id="tabExplore" aria-controls="panelExplore" aria-selected="false" data-tab="explore"><span class="num">02</span>Distributions & associations</button>
+    <button class="tab" role="tab" id="tabRecommend" aria-controls="panelRecommend" aria-selected="false" data-tab="recommend"><span class="num">03</span>Model recommendations</button>
+  </nav>
+
+  <main>
+    <section class="tab-panel active" id="panelOverview" role="tabpanel" aria-labelledby="tabOverview">
+      <div class="page-heading"><div><div class="eyebrow">01 / Dataset intelligence</div><h2>Dataset overview</h2><p>Shape, schema, first five rows, descriptive statistics, and data-quality signals.</p></div><span class="meta-chip" id="overviewMeta">Waiting for report</span></div>
+      <div id="overviewMetrics" class="metric-grid"></div>
+      <div class="section-title"><div><h3 id="schemaTitle">Column schema & missingness</h3><p id="schemaDescription">Every source column, inferred dtype, role, non-null count, unique values, and memory footprint.</p></div></div>
+      <div class="card"><div class="table-wrap" id="schemaTable"></div></div>
+      <div class="section-title"><div><h3>First five rows · head(5)</h3><p>Original input rows, before target filtering or diagnostic preprocessing.</p></div></div>
+      <div class="card"><div class="table-wrap" id="headTable"></div></div>
+      <div class="section-title"><div><h3>Descriptive statistics · describe(include='all')</h3><p>Numeric summaries and categorical count, cardinality, mode, and frequency.</p></div></div>
+      <div class="card"><div class="table-wrap" id="describeTable"></div></div>
+      <div class="section-title"><div><h3>Data-quality review</h3><p>Potential issues to resolve before feature engineering and model development.</p></div></div>
+      <div id="qualityGrid" class="quality-list"></div>
+      <div class="section-title"><div><h3>Target profile</h3><p>Target distribution and valid-row coverage used by the diagnostics.</p></div></div>
+      <div id="targetProfile" class="chart-grid"></div>
+    </section>
+
+    <section class="tab-panel" id="panelExplore" role="tabpanel" aria-labelledby="tabExplore" hidden>
+      <div class="page-heading"><div><div class="eyebrow">02 / Statistical exploration</div><h2>Distributions & associations</h2><p>All column distributions, feature–target metrics, and feature–feature association diagnostics.</p></div><span class="meta-chip" id="associationMeta">—</span></div>
+      <div class="section-title"><div><h3>Column distributions</h3><p>Numeric histograms and box summaries; categorical frequency charts. Axes are labelled with the feature name and count.</p></div></div>
+      <div id="distributionGrid" class="chart-grid"></div>
+      <div class="section-title"><div><h3>Feature ↔ target association</h3><p>Mutual information is shown as an exploratory dependence score; type-specific metrics remain visible in the table.</p></div></div>
+      <div class="association-layout">
+        <div class="chart-card"><h4 class="chart-title">Feature–target mutual information ranking</h4><p class="chart-subtitle">X-axis: mutual information (nats) · Y-axis: feature name</p><div id="targetAssociationChart"></div></div>
+        <div class="card"><h3>Feature–target metrics</h3><p class="sub">Metric availability depends on feature dtype and task type.</p><div class="table-wrap" id="targetAssociationTable"></div></div>
+      </div>
+      <div class="section-title"><div><h3>Feature ↔ feature association & redundancy</h3><p>Numeric–numeric: Pearson and Spearman · categorical–categorical: bias-corrected Cramér’s V and directional Theil’s U · mixed: Eta.</p></div></div>
+      <div class="grid two">
+        <div class="chart-card"><h4 class="chart-title">Feature association heatmap</h4><p class="chart-subtitle">Cell values are the primary pairwise association score for each feature pair.</p><div class="heatmap-wrap" id="pairHeatmap"></div><div class="chart-caption"><span>Y-axis: feature 1</span><span>X-axis: feature 2</span><span>Cell: association strength (0–1)</span></div></div>
+        <div class="card"><h3>Pairwise association ranking</h3><p class="sub">Flags use the configured threshold; review context before dropping predictors.</p><div class="table-wrap" id="pairTable"></div></div>
+      </div>
+    </section>
+
+    <section class="tab-panel" id="panelRecommend" role="tabpanel" aria-labelledby="tabRecommend" hidden>
+      <div class="page-heading"><div><div class="eyebrow">03 / Decision support</div><h2>Model recommendations</h2><p>An explainable starting shortlist based on dataset characteristics and the diagnostics above.</p></div><span class="meta-chip">No experiments in this tab</span></div>
+      <div class="callout"><strong>Recommendation-only workflow</strong><p>This tab does not fit models, split data, tune parameters, or execute cross-validation. It interprets diagnostic evidence and, when available, previously generated CV results from the Python benchmark command.</p></div>
+      <div id="recommendationStatus"></div>
+      <div class="recommendation-grid">
+        <div class="card recommendation-main" id="primaryRecommendation"></div>
+        <div class="card"><h3>Candidate model families</h3><p class="sub">Shortlist to evaluate later; not a performance ranking.</p><div id="candidateList"></div></div>
+      </div>
+      <div class="grid two" style="margin-top:12px">
+        <div class="card"><h3>Why these candidates?</h3><p class="sub">Dataset and statistical evidence informing the shortlist.</p><ul class="list" id="rationaleList"></ul></div>
+        <div class="card"><h3>Encoding & preprocessing guidance</h3><p class="sub">Keep learned transformations inside the validation pipeline.</p><ul class="list" id="encodingList"></ul></div>
+      </div>
+      <div class="section-title"><div><h3>Benchmark results</h3><p>Explicit baseline cross-validation results for the currently loaded dataset and selected target.</p></div></div>
+      <div id="benchmarkResults"></div>
+      <div class="grid two" style="margin-top:12px">
+        <div class="card"><h3>Strongest univariate feature signals</h3><p class="sub">Ranked by mutual information; not a causal or leakage-safe feature selection.</p><div class="table-wrap" id="topSignalsTable"></div></div>
+        <div class="card"><h3>Potentially redundant feature pairs</h3><p class="sub">Pair flags identify association, not automatic deletion candidates.</p><div class="table-wrap" id="redundantPairsTable"></div></div>
+      </div>
+      <div class="section-title"><div><h3>Recommended next steps</h3><p>Move from exploratory diagnostics to leakage-aware model development.</p></div></div>
+      <div class="card"><ol class="list" id="nextSteps"></ol></div>
+      <div class="section-title"><div><h3>Interpretation caveats</h3><p>What these diagnostics can and cannot tell you.</p></div></div>
+      <div class="card"><ul class="list" id="caveatList"></ul></div>
+    </section>
+  </main>
+  <footer class="footer"><span>EDA Studio v0.1.0 · Python diagnostics + local HTML report viewer</span><span>Prepared by Jonatan Cordoba</span></footer>
+</div>
+<script src="/app.js"></script>
+</body>
+</html>

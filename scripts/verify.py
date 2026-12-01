@@ -1,0 +1,157 @@
+"""Gate local SARIF findings and provide a synthetic OpenAPI DAST description."""
+
+from __future__ import annotations
+
+import argparse
+import json
+from pathlib import Path
+from typing import cast
+from urllib.parse import urlsplit
+
+from lock_audit import check_audit_report, export_audit_requirements
+from verify_support import load_json, require_object
+
+
+def sarif_gate(directory: Path) -> None:
+    """Require actual CodeQL SARIF 2.1.0 result sets free of findings."""
+    files = sorted(directory.rglob("*.sarif"))
+    if not files:
+        raise ValueError("CodeQL SARIF report missing")
+    for file in files:
+        data = load_json(file)
+        runs = data.get("runs")
+        if data.get("version") != "2.1.0" or not isinstance(runs, list) or not runs:
+            raise ValueError(f"Invalid or empty CodeQL SARIF report: {file}")
+        for value in cast(list[object], runs):
+            _check_codeql_run(require_object(value), file)
+
+
+def _check_codeql_run(run: dict[str, object], path: Path) -> None:
+    """Validate scanner identity, any reported invocation status and required results."""
+    tool = require_object(require_object(run.get("tool")).get("driver"))
+    if tool.get("name") != "CodeQL":
+        raise ValueError(f"Unexpected SARIF tool: {path}")
+    invocations = run.get("invocations", [])
+    if not isinstance(invocations, list) or any(
+        require_object(invocation).get("executionSuccessful") is not True
+        for invocation in cast(list[object], invocations)
+    ):
+        raise ValueError(f"Unsuccessful CodeQL invocation: {path}")
+    results = run.get("results")
+    if not isinstance(results, list):
+        raise ValueError(f"Missing CodeQL results: {path}")
+    if results:
+        raise ValueError(f"Unresolved CodeQL results: {path}")
+
+
+def zap_gate(report: Path) -> None:
+    """Check a ZAP result file identifies the authorized loopback site and has no alerts."""
+    data = load_json(report)
+    version = data.get("@version")
+    sites = data.get("site")
+    if (
+        not isinstance(version, str)
+        or not version.strip()
+        or not isinstance(sites, list)
+        or not sites
+    ):
+        raise ValueError("Missing ZAP scanner identity or site results")
+    paths: set[str] = set()
+    for value in cast(list[object], sites):
+        site = require_object(value)
+        name = site.get("@name")
+        if not isinstance(name, str) or name in paths:
+            raise ValueError("Missing or duplicate ZAP site identity")
+        paths.add(name)
+        if urlsplit(name).netloc != "127.0.0.1:8765" or urlsplit(name).scheme != "http":
+            raise ValueError(f"Unexpected site in ZAP report: {name}")
+        alerts = site.get("alerts")
+        if not isinstance(alerts, list):
+            raise ValueError("Missing ZAP alerts list")
+        if alerts:
+            raise ValueError(f"Unresolved ZAP alerts: {name}")
+
+
+def openapi(path: Path) -> None:
+    """Describe only disposable local API endpoints for ZAP; use bounded synthetic examples."""
+    payload = {
+        "csv": "x,target\n1,0\n2,1\n3,0\n4,1\n5,0\n6,1\n7,0\n8,1\n",
+        "target": "target",
+        "task_type": "classification",
+        "filename": "synthetic.csv",
+        "cv_splits": 2,
+        "tree_estimators": 10,
+    }
+    schema = {
+        "type": "object",
+        "required": ["csv", "target", "task_type"],
+        "properties": {
+            "csv": {"type": "string", "example": payload["csv"]},
+            "target": {"type": "string", "example": "target"},
+            "task_type": {"type": "string", "enum": ["classification", "regression"]},
+            "filename": {"type": "string", "example": "synthetic.csv"},
+            "cv_splits": {"type": "integer", "minimum": 2, "maximum": 2, "example": 2},
+            "tree_estimators": {"type": "integer", "minimum": 10, "maximum": 10, "example": 10},
+        },
+    }
+    response = {"200": {"description": "Success"}, "400": {"description": "Invalid request"}}
+    paths: dict[str, object] = {
+        route: {"get": {"responses": response}}
+        for route in ("/", "/api/health", "/api/report", "/app.js", "/styles.css")
+    }
+    for route in ("/api/analyze", "/api/benchmark"):
+        paths[route] = {
+            "post": {
+                "requestBody": {
+                    "required": True,
+                    "content": {"application/json": {"schema": schema, "example": payload}},
+                },
+                "responses": response,
+            }
+        }
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(
+        json.dumps(
+            {
+                "openapi": "3.0.3",
+                "info": {"title": "EDA Studio local disposable scan", "version": "0.1.0"},
+                "servers": [{"url": "http://127.0.0.1:8765"}],
+                "paths": paths,
+            }
+        ),
+        encoding="utf-8",
+    )
+
+
+def main() -> None:
+    """Run the chosen evidence gate or create the scanner description."""
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument(
+        "operation", choices=["sarif", "openapi", "zap-report", "audit-input", "audit-report"]
+    )
+    parser.add_argument("path", type=Path)
+    parser.add_argument("--lock", type=Path, default=Path("uv.lock"))
+    args = parser.parse_args()
+    operation = cast(str, args.operation)
+    path = cast(Path, args.path)
+    lock = cast(Path, args.lock)
+    try:
+        match operation:
+            case "sarif":
+                sarif_gate(path)
+            case "openapi":
+                openapi(path)
+            case "zap-report":
+                zap_gate(path)
+            case "audit-input":
+                export_audit_requirements(lock, path)
+            case "audit-report":
+                check_audit_report(lock, path)
+            case _:
+                raise ValueError(f"Unknown verification operation: {operation}")
+    except (OSError, ValueError) as exc:
+        parser.exit(1, f"{exc}\n")
+
+
+if __name__ == "__main__":
+    main()

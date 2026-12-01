@@ -1,6 +1,0 @@
-app_server
-eda_studio
-recommendations
-reporting
-run_analysis
-run_benchmarks

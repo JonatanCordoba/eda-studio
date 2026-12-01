@@ -1,0 +1,97 @@
+"""Reporting storage for EDA Studio."""
+
+from __future__ import annotations
+
+import json
+import math
+from collections.abc import Sequence
+from pathlib import Path
+from tempfile import TemporaryDirectory
+from typing import Any, cast
+
+
+def load_matching_benchmark(
+    path: Path | None,
+    signature: str,
+    target: str,
+    task_type: str,
+    categorical_features: Sequence[str] | None,
+    excluded_features: Sequence[str] | None,
+) -> dict[str, Any] | None:
+    """Load prior scores only when dataset and requested configuration match."""
+    if path is None or not path.is_file():
+        return None
+    try:
+        decoded: object = json.loads(
+            path.read_text(encoding="utf-8"),
+            parse_constant=_reject_constant,
+            parse_float=_parse_finite,
+        )
+    except (OSError, ValueError):
+        return None
+    if not isinstance(decoded, dict):
+        return None
+    payload = cast(dict[str, Any], decoded)
+    if not _benchmark_payload_is_valid(payload):
+        return None
+    expected_categoricals = sorted(categorical_features or [])
+    saved_categoricals = sorted(payload.get("categorical_features", []))
+    expected_excluded = sorted(excluded_features or [])
+    saved_excluded = sorted(payload.get("excluded_features", []))
+    if (
+        payload.get("data_signature") != signature
+        or payload.get("target") != target
+        or payload.get("target_type") != task_type
+        or saved_categoricals != expected_categoricals
+        or saved_excluded != expected_excluded
+    ):
+        return None
+    return payload
+
+
+def _reject_constant(value: str) -> None:
+    """Reject nonstandard NaN and Infinity tokens in cached JSON."""
+    raise ValueError(f"Unsupported JSON constant: {value}")
+
+
+def _parse_finite(value: str) -> float:
+    """Reject JSON numbers that overflow the local floating-point representation."""
+    number = float(value)
+    if not math.isfinite(number):
+        raise ValueError("Nonfinite JSON number")
+    return number
+
+
+def _benchmark_payload_is_valid(payload: dict[str, Any]) -> bool:
+    """Check the container types consumed by identity matching and recommendations."""
+    for field in ("categorical_features", "excluded_features"):
+        features: object = payload.get(field, [])
+        if not isinstance(features, list) or not all(
+            isinstance(feature, str) for feature in cast(list[object], features)
+        ):
+            return False
+    scores: object = payload.get("scores")
+    summary: object = payload.get("summary")
+    if not isinstance(summary, dict):
+        return False
+    metadata = cast(dict[str, object], summary)
+    metric = metadata.get("primary_metric")
+    if metric is not None and not isinstance(metric, str):
+        return False
+    return (
+        isinstance(scores, list)
+        and bool(cast(list[object], scores))
+        and all(isinstance(score, dict) for score in cast(list[object], scores))
+    )
+
+
+def write_report(report: dict[str, Any], output_path: str | Path) -> Path:
+    """Atomically persist strict JSON without replacing the previous file on failure."""
+    destination = Path(output_path)
+    payload = json.dumps(report, indent=2, ensure_ascii=False, allow_nan=False)
+    destination.parent.mkdir(parents=True, exist_ok=True)
+    with TemporaryDirectory(prefix=".eda-report-", dir=destination.parent) as directory:
+        staged = Path(directory) / "report.json"
+        staged.write_text(payload, encoding="utf-8")
+        staged.replace(destination)
+    return destination

@@ -1,0 +1,103 @@
+"""Analytical regression oracles for categorical association invariants."""
+
+import math
+
+import numpy as np
+import pandas as pd
+import pytest
+
+from eda_studio.diagnostics.associations import (
+    correlation_ratio,
+    cramers_v_bias_corrected,
+    safe_corr,
+    theils_u,
+)
+
+
+def test_theils_u_constant_target_and_constant_predictor() -> None:
+    """A constant target is undefined, but a constant predictor explains nothing."""
+    varying = pd.Series(["a", "a", "b", "b"])
+    constant = pd.Series(["fixed"] * 4)
+    assert math.isnan(theils_u(varying, constant))
+    assert theils_u(constant, varying) == 0.0
+    assert math.isclose(theils_u(varying, varying), 1.0)
+
+
+def test_theils_u_insufficient_paired_observations() -> None:
+    """Disjoint missing values leave no observations for entropy estimation."""
+    assert math.isnan(theils_u(pd.Series(["a", None]), pd.Series([None, "b"])))
+    assert math.isnan(theils_u(pd.Series(["a"]), pd.Series(["b"])))
+
+
+def test_categorical_contingency_uses_only_retained_pairs() -> None:
+    """Missing rows and unused levels do not contribute to nominal associations."""
+    x = pd.Series(pd.Categorical(["a", "a", "b", "b", None, "c"], categories=["a", "b", "c"]))
+    y = pd.Series(pd.Categorical(["x", "x", "y", "y", "z", None], categories=["x", "y", "z"]))
+    assert math.isclose(cramers_v_bias_corrected(x, y), 1.0)
+    assert math.isclose(theils_u(x, y), 1.0)
+
+
+def test_correlation_ratio_ignores_unused_groups() -> None:
+    """An unobserved categorical level cannot contribute to between-group variance."""
+    groups = pd.Series(pd.Categorical(["a", "a", "b", "b"], categories=["a", "b", "unused"]))
+    values = pd.Series([1.0, 2.0, 5.0, 6.0])
+    assert math.isclose(correlation_ratio(groups, values), math.sqrt(16 / 17))
+    assert correlation_ratio(pd.Series(["a"] * 4), values) == 0.0
+    assert math.isnan(correlation_ratio(groups, pd.Series([np.nan, np.inf, 1.0, np.nan])))
+
+
+@pytest.mark.parametrize(
+    ("counts", "expected"),
+    [
+        ([[8, 2], [2, 8]], math.sqrt(73 / 225)),
+        ([[5, 1, 4], [1, 5, 4]], math.sqrt(23 / 135)),
+        ([[4, 4], [4, 4]], 0.0),
+    ],
+)
+def test_cramers_v_corrects_finite_sample_bias(counts: list[list[int]], expected: float) -> None:
+    """Check hand-computed bias corrections for square and rectangular tables."""
+    pairs = [
+        (row, column)
+        for row, levels in enumerate(counts)
+        for column, count in enumerate(levels)
+        for _ in range(count)
+    ]
+    x = pd.Series([left for left, _ in pairs])
+    y = pd.Series([right for _, right in pairs])
+    assert math.isclose(cramers_v_bias_corrected(x, y), expected)
+    assert math.isclose(cramers_v_bias_corrected(y, x), expected)
+
+
+def test_theils_u_normalizes_by_the_predicted_variables_entropy() -> None:
+    """For the joint counts [[2, 0], [1, 1]], H(Y|X) is half a bit."""
+    x = pd.Series(["a", "a", "b", "b"])
+    y = pd.Series(["major", "major", "major", "minor"])
+    entropy_x = math.log(2)
+    entropy_y = math.log(4) - 0.75 * math.log(3)
+    information = entropy_y - entropy_x / 2
+    assert math.isclose(theils_u(x, y), information / entropy_y)
+    assert math.isclose(theils_u(y, x), information / entropy_x)
+
+
+def test_correlations_use_the_same_finite_pairs_in_both_methods() -> None:
+    """Drop invalid pairs, align by row label and distinguish linear from rank fit."""
+    x = pd.Series([0, 1, 2, "invalid", np.inf, 5], index=pd.Index(list("abcdef")))
+    y = pd.Series([np.inf, 26, 4, 0, 15, 1], index=pd.Index(list("fecadb")))
+    assert math.isclose(safe_corr(x, y, "pearson"), math.sqrt(12 / 13))
+    assert math.isclose(safe_corr(x, y, "spearman"), 1.0)
+
+
+@pytest.mark.parametrize(
+    "values",
+    [
+        [1e12 + i / 8192 for i in range(5)],
+        [float(np.finfo(float).max) * fraction for fraction in (-1.0, -0.5, 0.0, 0.5, 1.0)],
+        [i * float.fromhex("0x0.0000000000001p-1022") for i in range(5)],
+    ],
+    ids=["near-constant", "near-overflow", "subnormal"],
+)
+def test_pearson_is_stable_across_finite_scales(values: list[float]) -> None:
+    """Calculate the same signed coefficient for exactly affine finite measurements."""
+    target = pd.Series([4.0, 3.0, 2.0, 1.0, 0.0])
+    x = pd.Series(values)
+    assert math.isclose(safe_corr(x, target, "pearson"), -1.0, rel_tol=1e-14)
