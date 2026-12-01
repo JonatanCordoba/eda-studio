@@ -4,12 +4,13 @@ from __future__ import annotations
 
 from abc import abstractmethod
 from collections.abc import Callable
+from dataclasses import dataclass
 from typing import Any, Literal, Protocol, cast
 
 import numpy as np
 import pandas as pd
 from numpy.typing import NDArray
-from scipy.stats import chi2_contingency, pearsonr, spearmanr
+from scipy.stats import pearsonr, spearmanr
 
 from eda_studio.contracts import TargetType
 from eda_studio.data.schema import column_names, column_series, numeric_series
@@ -27,25 +28,45 @@ class _CorrelationResult(Protocol):
 _ScalarCorrelation = Callable[[NDArray[np.float64], NDArray[np.float64]], _CorrelationResult]
 
 
+@dataclass(frozen=True)
+class _NominalCounts:
+    """Marginals and counts for observed cells, without allocating a dense table."""
+
+    left: NDArray[np.intp]
+    right: NDArray[np.intp]
+    observed: NDArray[np.intp]
+    expected: NDArray[np.float64]
+    total: int
+
+
+def _nominal_counts(x: pd.Series[Any], y: pd.Series[Any]) -> _NominalCounts | None:
+    """Count complete pairs using storage proportional to the observed rows."""
+    valid = pd.DataFrame({"x": x, "y": y}).dropna()
+    if len(valid) < 2:
+        return None
+    x_codes, _ = pd.factorize(column_series(valid, "x").astype(object), sort=False)
+    y_codes, _ = pd.factorize(column_series(valid, "y").astype(object), sort=False)
+    left, right = np.bincount(x_codes), np.bincount(y_codes)
+    cells, observed = np.unique(np.column_stack((x_codes, y_codes)), return_counts=True, axis=0)
+    expected = left[cells[:, 0]].astype(np.float64) * right[cells[:, 1]] / len(valid)
+    return _NominalCounts(left, right, observed, expected, len(valid))
+
+
 def cramers_v_bias_corrected(x: pd.Series[Any], y: pd.Series[Any]) -> float:
     """Bias-corrected Cramér's V for two nominal variables.
 
     Uses the finite-sample correction described by Bergsma (2013). Returns NaN
     when there are fewer than two observed levels in either variable.
     """
-    valid = pd.DataFrame({"x": x, "y": y}).dropna()
-    if len(valid) < 2:
+    counts = _nominal_counts(x, y)
+    if counts is None or min(counts.left.size, counts.right.size) < 2:
         return float("nan")
-    x_codes, _ = pd.factorize(column_series(valid, "x").astype(object), sort=False)
-    y_codes, _ = pd.factorize(column_series(valid, "y").astype(object), sort=False)
-    table = pd.crosstab(x_codes, y_codes)
-    if min(table.shape) < 2:
-        return float("nan")
-    # Each retained pair contributes exactly one count; len(valid) >= 2.
-    n = float(len(valid))
-    chi2 = float(chi2_contingency(table.to_numpy(), correction=False).statistic)
+    n = counts.total
+    # Expanding sum((O - E)² / E) gives sum(O² / E) - n. Empty cells
+    # contribute nothing to O² / E and are still accounted for in the total.
+    chi2 = float(np.sum(counts.observed * (counts.observed / counts.expected))) - n
 
-    r, k = table.shape
+    r, k = counts.left.size, counts.right.size
     phi2 = chi2 / n
     phi2_corrected = max(0.0, phi2 - ((k - 1) * (r - 1)) / (n - 1))
     r_corrected = r - ((r - 1) ** 2) / (n - 1)
@@ -64,25 +85,14 @@ def theils_u(x: pd.Series[Any], y: pd.Series[Any]) -> float:
     by the entropy of the target-side variable. It can be optimistic for
     high-cardinality predictors on small samples, so treat it descriptively.
     """
-    valid = pd.DataFrame({"x": x, "y": y}).dropna()
-    if len(valid) < 2:
+    counts = _nominal_counts(x, y)
+    if counts is None or counts.right.size < 2:
         return float("nan")
-    x_codes, _ = pd.factorize(column_series(valid, "x").astype(object), sort=False)
-    y_codes, _ = pd.factorize(column_series(valid, "y").astype(object), sort=False)
-    table = pd.crosstab(x_codes, y_codes).to_numpy(dtype=float)
-    # The table counts every retained pair, so its total is positive.
-    total = float(len(valid))
-    joint = table / total
-    px = joint.sum(axis=1, keepdims=True)
-    py = joint.sum(axis=0, keepdims=True)
-    expected = px @ py
-    mask = joint > 0
-    mutual_information = float(np.sum(joint[mask] * np.log(joint[mask] / expected[mask])))
-    p_y = py.ravel()
-    entropy_y = float(-np.sum(p_y[p_y > 0] * np.log(p_y[p_y > 0])))
-    # A constant target has zero entropy, including after categorical encoding.
-    if entropy_y <= 0:
-        return float("nan")
+    # Empty cells contribute zero by continuity. Marginals contain only observed levels.
+    joint = counts.observed / counts.total
+    mutual_information = float(np.sum(joint * np.log(counts.observed / counts.expected)))
+    p_y = counts.right / counts.total
+    entropy_y = float(-np.sum(p_y * np.log(p_y)))
     return float(np.clip(mutual_information / entropy_y, 0.0, 1.0))
 
 

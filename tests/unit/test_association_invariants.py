@@ -103,6 +103,24 @@ def test_theils_u_normalizes_by_the_predicted_variables_entropy() -> None:
     assert math.isclose(theils_u(y, x), information / entropy_x)
 
 
+def test_nominal_associations_preserve_expected_mass_of_empty_cells() -> None:
+    """Check Cramér's V and Theil's U against the joint counts [[3, 1], [0, 4]]."""
+    x = pd.Series(["a"] * 4 + ["b"] * 4)
+    y = pd.Series(["x"] * 3 + ["y"] * 5)
+    assert math.isclose(cramers_v_bias_corrected(x, y), math.sqrt(8 / 15))
+    entropy = -(3 / 8 * math.log(3 / 8) + 5 / 8 * math.log(5 / 8))
+    conditional = -(3 / 4 * math.log(3 / 4) + 1 / 4 * math.log(1 / 4)) / 2
+    assert math.isclose(theils_u(x, y), 1 - conditional / entropy)
+
+
+def test_nominal_associations_handle_high_cardinality_with_sparse_pairs() -> None:
+    """Two copies of each diagonal observation give a perfect nominal association."""
+    left = pd.Series(np.repeat(np.arange(8192), 2))
+    right = pd.Series(-left.to_numpy())
+    assert math.isclose(cramers_v_bias_corrected(left, right), 1.0, rel_tol=1e-14)
+    assert math.isclose(theils_u(left, right), 1.0, rel_tol=1e-14)
+
+
 def test_correlations_use_the_same_finite_pairs_in_both_methods() -> None:
     """Drop invalid pairs, align by row label and distinguish linear from rank fit."""
     x = pd.Series([0, 1, 2, "invalid", np.inf, 5], index=pd.Index(list("abcdef")))
