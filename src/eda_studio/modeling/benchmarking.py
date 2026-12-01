@@ -77,6 +77,7 @@ def benchmark_candidates(
     cv, cv_indices = materialize_cv(
         df, X, y, target, target_type, valid_positions, cv_splits, random_state, cv, groups
     )
+    undefined = _undefined_r2(y, cv_indices) if target_type == "regression" else {}
 
     preprocessor = make_preprocessor(
         numeric_cols,
@@ -114,7 +115,7 @@ def benchmark_candidates(
             n_jobs=None,
             error_score="raise",
         )
-        row = summarize_scores(model_name, result, scoring)
+        row = summarize_scores(model_name, result, scoring, undefined=undefined)
         rows.append(row)
 
     scores = pd.DataFrame(rows)
@@ -146,12 +147,34 @@ def benchmark_candidates(
             ]
             if len(cv_indices) < cv_splits
             else []
-        ),
+        )
+        + [
+            {
+                "code": "constant_r2_target",
+                "scope": partition,
+                "severity": "info",
+                "support": int(mask.sum()),
+                "folds": (np.flatnonzero(mask) + 1).tolist(),
+                "reason": "R² is undefined for a constant target within the fold partition",
+            }
+            for partition, mask in undefined.items()
+            if mask.any()
+        ],
         "identical_splits_for_all_models": True,
         "primary_metric": primary_metric,
         "selection_warning": "Baseline comparison only. Do not treat the top row as an unbiased final performance estimate if you use these same CV results to choose/tune a model.",
     }
     return BenchmarkReport(scores=scores, summary=summary)
+
+
+def _undefined_r2(
+    y: pd.Series[Any], folds: Sequence[tuple[NDArray[np.intp], NDArray[np.intp]]]
+) -> dict[str, NDArray[np.bool_]]:
+    """Identify partitions where scikit-learn's finite R² fallback must be discarded."""
+    return {
+        "train_r2": np.array([y.take(train).nunique() == 1 for train, _ in folds], dtype=bool),
+        "test_r2": np.array([y.take(test).nunique() == 1 for _, test in folds], dtype=bool),
+    }
 
 
 def _validate_options(

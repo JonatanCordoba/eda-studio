@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from collections.abc import Mapping
 from typing import Any
 
 import numpy as np
@@ -32,12 +33,22 @@ def _finite_scores(values: NDArray[np.float64]) -> NDArray[np.float64]:
 
 
 def summarize_scores(
-    model_name: str, result: dict[str, NDArray[np.float64]], scoring: dict[str, str]
+    model_name: str,
+    result: dict[str, NDArray[np.float64]],
+    scoring: dict[str, str],
+    *,
+    undefined: Mapping[str, NDArray[np.bool_]] | None = None,
 ) -> dict[str, Any]:
-    """Summarize held-out and training scores using the existing metric names."""
+    """Aggregate defined scores and count unexpected failures on held-out folds."""
     row: dict[str, Any] = {"Model": model_name}
+    declared_undefined = undefined or {}
+    failed = np.zeros_like(result["fit_time"], dtype=bool)
     for metric in scoring:
-        values = _finite_scores(result[f"test_{metric}"])
+        test_key = f"test_{metric}"
+        test_undefined = declared_undefined.get(test_key, False)
+        values = _finite_scores(result[test_key])
+        failed |= ~np.isfinite(values) & np.logical_not(test_undefined)
+        values = np.where(test_undefined, np.nan, values)
         # sklearn's regression loss scorers are negated; report familiar,
         # positive MAE/RMSE values to users.
         if metric in ("neg_mae", "neg_rmse"):
@@ -52,7 +63,9 @@ def summarize_scores(
             float(np.nanstd(values, ddof=1)) if np.isfinite(values).sum() > 1 else np.nan
         )
 
-        train_values = _finite_scores(result[f"train_{metric}"])
+        train_key = f"train_{metric}"
+        train_values = _finite_scores(result[train_key])
+        train_values = np.where(declared_undefined.get(train_key, False), np.nan, train_values)
         if metric in ("neg_mae", "neg_rmse"):
             train_values = -train_values
         train_mean = float(np.nanmean(train_values)) if np.isfinite(train_values).any() else np.nan
@@ -74,9 +87,5 @@ def summarize_scores(
         row[f"Train-CV Gap {output_name}"] = float(gap) if np.isfinite(gap) else np.nan
     row["Mean Fit Time (s)"] = float(np.nanmean(result["fit_time"]))
     row["Mean Score Time (s)"] = float(np.nanmean(result["score_time"]))
-    row["Failed Folds"] = int(
-        np.count_nonzero(
-            ~np.isfinite(np.asarray(result[f"test_{next(iter(scoring))}"], dtype=float))
-        )
-    )
+    row["Failed Folds"] = int(np.count_nonzero(failed))
     return row

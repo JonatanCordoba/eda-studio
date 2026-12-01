@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from collections.abc import Iterable, Iterator
 from io import StringIO
+from math import isclose, sqrt
 from re import escape
 from typing import Any, cast
 
@@ -14,7 +15,7 @@ from numpy.typing import NDArray
 from sklearn.model_selection import GroupKFold, TimeSeriesSplit
 
 from eda_studio.contracts import TargetType
-from eda_studio.data.schema import prepare_analysis_frame, validate_inputs
+from eda_studio.data.schema import prepare_analysis_frame, require_series, validate_inputs
 from eda_studio.data.sources import read_csv_stream
 from eda_studio.modeling.benchmarking import benchmark_candidates
 from eda_studio.modeling.metrics import scoring, summarize_scores
@@ -312,6 +313,33 @@ def test_classification_respects_the_configured_feasible_fold_count(frame: pd.Da
     _, folds = materialize_cv(frame, X, y, "target", "classification", positions, 2, 42, None, None)
     assert len(folds) == 2
     np.testing.assert_array_equal(np.sort(np.concatenate([test for _, test in folds])), positions)
+
+
+def test_constant_fold_targets_have_undefined_r2_and_defined_losses() -> None:
+    """Exclude the library fallback from R² while retaining both held-out RMSE values."""
+    frame = pd.DataFrame({"x": [0, 1, 2, 3], "target": [-1.0, 1.0, 5.0, 5.0]})
+    varying = np.array([0, 1], dtype=np.intp)
+    constant = np.array([2, 3], dtype=np.intp)
+    report = benchmark_candidates(
+        frame,
+        ["x"],
+        "target",
+        "regression",
+        cv=FixedSplitter([(varying, constant), (constant, varying)]),
+        cv_splits=2,
+        tree_estimators=10,
+    )
+    dummy = require_series(report.scores.set_index("Model").loc["DummyRegressor"])
+    assert dummy["Mean R2"] == -25.0
+    assert dummy["Mean Train R2"] == 0.0
+    assert pd.isna(dummy["Std R2"])
+    assert isclose(float(dummy["Mean RMSE"]), (5 + sqrt(26)) / 2)
+    assert dummy["Failed Folds"] == 0
+    assert {
+        row["scope"]: (row["folds"], row["support"])
+        for row in report.summary["findings"]
+        if row["code"] == "constant_r2_target"
+    } == {"train_r2": ([2], 1), "test_r2": ([1], 1)}
 
 
 def test_regression_preparation_retains_positions_and_only_valid_targets() -> None:

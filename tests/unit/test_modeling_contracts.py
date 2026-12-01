@@ -246,6 +246,28 @@ def test_undefined_score_summary(test: list[float], train: list[float]) -> None:
     assert row["Failed Folds"] == sum(not math.isfinite(value) for value in test)
 
 
+def test_score_summary_counts_secondary_metric_failures_once_per_fold() -> None:
+    """A defined first metric does not hide a failed score from another metric."""
+    defined = np.array([0.25, 0.75], dtype=np.float64)
+    incomplete = np.array([np.nan, 0.75], dtype=np.float64)
+    result = {
+        "fit_time": defined,
+        "score_time": defined,
+        "test_balanced_accuracy": defined,
+        "train_balanced_accuracy": defined,
+        "test_f1_macro": incomplete,
+        "train_f1_macro": defined,
+        "test_roc_auc": incomplete,
+        "train_roc_auc": defined,
+    }
+    metrics = {name: name for name in ("balanced_accuracy", "f1_macro", "roc_auc")}
+    row = summarize_scores("example", result, metrics)
+    assert row["Failed Folds"] == 1
+    assert row["Mean Balanced Accuracy"] == 0.5
+    assert row["Mean F1 Macro"] == 0.75
+    assert math.isnan(row["Std F1 Macro"])
+
+
 class DenseTransformer(Protocol):
     """Public fit and transform interface for dense preprocessing output."""
 
