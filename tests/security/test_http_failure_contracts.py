@@ -295,7 +295,7 @@ def test_non_loopback_binding_is_rejected(tmp_path: Path, monkeypatch: pytest.Mo
         """Fail immediately if the host check ever permits a listener."""
         raise AssertionError("attempted to bind a non-loopback listener")
 
-    monkeypatch.setattr(dashboard, "ThreadingHTTPServer", reject_bind)
+    monkeypatch.setattr(dashboard, "DashboardHTTPServer", reject_bind)
     with pytest.raises(ValueError, match="loopback binding"):
         dashboard.serve_dashboard("0.0.0.0", report_path=tmp_path / "report.json")  # noqa: S104 - rejected input only
 
