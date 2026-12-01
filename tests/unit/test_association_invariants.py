@@ -47,6 +47,29 @@ def test_correlation_ratio_ignores_unused_groups() -> None:
     assert math.isnan(correlation_ratio(groups, pd.Series([np.nan, np.inf, 1.0, np.nan])))
 
 
+@pytest.mark.parametrize("values", [[1.0, 4.0], [1.0, 4.0, -np.inf]])
+def test_correlation_ratio_accepts_two_finite_pairs(values: list[float]) -> None:
+    """Two exact observations in separate groups explain all observed variation."""
+    groups = pd.Series(["first", "second", "excluded"][: len(values)])
+    assert correlation_ratio(groups, pd.Series(values)) == 1.0
+
+
+@pytest.mark.parametrize(
+    "values",
+    [
+        [1e300 * i for i in (-3, -1, 1, 3)],
+        [5e307 * i for i in (-3, -1, 1, 3)],
+        [1e-300 * i for i in (-3, -1, 1, 3)],
+        [1e12 + i / 8192 for i in (-3, -1, 1, 3)],
+    ],
+    ids=["large", "opposite-extremes", "small", "close"],
+)
+def test_correlation_ratio_is_stable_at_finite_scales(values: list[float]) -> None:
+    """For [-3, -1, 1, 3], the group means explain 16 of 20 squared units."""
+    groups = pd.Series(["left", "left", "right", "right"])
+    assert math.isclose(correlation_ratio(groups, pd.Series(values)), math.sqrt(4 / 5))
+
+
 @pytest.mark.parametrize(
     ("counts", "expected"),
     [

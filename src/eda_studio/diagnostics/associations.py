@@ -87,7 +87,11 @@ def theils_u(x: pd.Series[Any], y: pd.Series[Any]) -> float:
 
 
 def correlation_ratio(categories: pd.Series[Any], values: pd.Series[Any]) -> float:
-    """Correlation ratio (eta) for categorical groups and numeric values."""
+    """Return sqrt(between-group SS / total SS) over finite paired observations.
+
+    Fewer than two observations or a constant numeric response make eta
+    undefined. A single group with a varying response explains zero variance.
+    """
     valid = pd.DataFrame({"category": categories, "value": values}).dropna()
     if len(valid) < 2:
         return float("nan")
@@ -98,10 +102,15 @@ def correlation_ratio(categories: pd.Series[Any], values: pd.Series[Any]) -> flo
     finite = np.isfinite(vals)
     valid = valid.take(np.flatnonzero(finite))
     vals = vals[finite]
-    if len(vals) < 2 or np.var(vals) == 0:
+    if len(vals) < 2:
         return float("nan")
 
+    # Eta is affine invariant. Center and scale before squaring differences.
+    vals = _normalize_for_centering(vals)
     grand_mean = float(np.mean(vals, axis=None, dtype=np.float64))
+    total = float(np.sum((vals - grand_mean) ** 2, axis=None, dtype=np.float64))
+    if total == 0.0:
+        return float("nan")
     between = 0.0
     group_codes, _ = pd.factorize(column_series(valid, "category").astype(object), sort=False)
     grouped_values = pd.DataFrame({"group_code": group_codes, "value": vals})
@@ -112,12 +121,11 @@ def correlation_ratio(categories: pd.Series[Any], values: pd.Series[Any]) -> flo
         # Integer factor codes produce only observed, nonempty groups.
         group_mean = float(np.mean(group_vals, axis=None, dtype=np.float64))
         between += len(group_vals) * (group_mean - grand_mean) ** 2
-    total = float(np.sum((vals - grand_mean) ** 2, axis=None, dtype=np.float64))
-    return float(np.sqrt(np.clip(between / total, 0.0, 1.0))) if total > 0 else float("nan")
+    return float(np.sqrt(np.clip(between / total, 0.0, 1.0)))
 
 
-def _normalize_for_pearson(values: NDArray[np.float64]) -> NDArray[np.float64]:
-    """Translate and scale finite, varying input without overflowing."""
+def _normalize_for_centering(values: NDArray[np.float64]) -> NDArray[np.float64]:
+    """Translate and scale a nonempty finite sample without overflowing."""
     # Rescale by a power of two before subtracting an observed value. This
     # preserves close float64 differences and puts opposite extremes in range.
     _, exponent = np.frexp(np.max(np.abs(values)))
@@ -145,8 +153,8 @@ def safe_corr(
     if len(x_values) < 3 or np.unique(x_values).size < 2 or np.unique(y_values).size < 2:
         return float("nan")
     if method == "pearson":
-        x_values = _normalize_for_pearson(x_values)
-        y_values = _normalize_for_pearson(y_values)
+        x_values = _normalize_for_centering(x_values)
+        y_values = _normalize_for_centering(y_values)
     # SciPy's general result type also supports multidimensional arrays.
     # These two one-dimensional float64 vectors produce one real statistic.
     correlate = cast(_ScalarCorrelation, pearsonr if method == "pearson" else spearmanr)
