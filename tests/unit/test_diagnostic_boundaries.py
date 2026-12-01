@@ -518,6 +518,70 @@ def test_recommendations_respect_support_boundaries(
     assert "within each training fold" in guidance
 
 
+def test_numeric_regression_shortlist_at_the_dimensionality_boundary() -> None:
+    """Cover a full-width design and retain interpretable regression baselines."""
+    features = [f"numeric_{index}" for index in range(1000)]
+    result = recommend("regression", 1000, len(features), features, [], [], None, None)
+    assert result.candidate_models == [
+        "DummyRegressor (sanity baseline)",
+        "Ridge / ElasticNet",
+        "ExtraTreesRegressor / RandomForestRegressor",
+        "Gradient-boosted trees (CatBoost, LightGBM, or XGBoost)",
+    ]
+    assert result.primary_strategy.startswith("Start with regularized linear models")
+    assert "dimensionality and leakage" in result.primary_strategy
+    assert any("feature count is at least as large" in item for item in result.rationale)
+    assert any(item.startswith("Scale numeric predictors") for item in result.encoding_guidance)
+    assert any(
+        item.startswith("For regression, report MAE/RMSE and R²")
+        for item in result.encoding_guidance
+    )
+    assert any("univariate" in item and "interactions" in item for item in result.caveats)
+    assert any(
+        "MI is reported in nats" in item and "no universal" in item for item in result.caveats
+    )
+    assert any("Cramér's V and eta" in item and "causality" in item for item in result.caveats)
+
+
+@pytest.mark.parametrize("high_cardinality", [False, True])
+def test_classification_shortlist_distinguishes_nominal_support(high_cardinality: bool) -> None:
+    """Recommend native category handling when cardinality warrants it."""
+    categories = ["region"]
+    cardinality = categories if high_cardinality else []
+    result = recommend("classification", 1000, 2, ["numeric"], categories, cardinality, 2, 4.0)
+    short_list = [
+        "DummyClassifier (sanity baseline)",
+        "Regularized Logistic Regression",
+        "ExtraTreesClassifier / RandomForestClassifier",
+        "Gradient-boosted trees (CatBoost, LightGBM, or XGBoost)",
+    ]
+    native = "CatBoost with native categorical handling (candidate to benchmark)"
+    if high_cardinality:
+        short_list.insert(3, native)
+        assert "against CatBoost" in result.primary_strategy
+    else:
+        assert "gradient-boosted/tree-ensemble baseline" in result.primary_strategy
+    assert result.candidate_models == short_list
+    guidance = result.encoding_guidance
+    assert any(item.startswith("Linear models: use OneHotEncoder") for item in guidance)
+    assert any(item.startswith("CatBoost: pass categorical columns") for item in guidance)
+    assert any(
+        item.startswith("LightGBM: categorical columns") and "int32" in item for item in guidance
+    )
+    assert any(
+        item.startswith("XGBoost: use pandas category dtype") and "enable_categorical=True" in item
+        for item in guidance
+    )
+    assert any(
+        item.startswith("For binary classification") and "PR-AUC" in item for item in guidance
+    )
+    assert any(
+        item.startswith("Keep imputation, encoding, scaling, and feature selection")
+        and "training fold" in item
+        for item in guidance
+    )
+
+
 def test_column_profile_preserves_summary_values_and_sort_order() -> None:
     """Check numerical and nominal report fields with exact support and tie ordering."""
     frame = pd.DataFrame(
