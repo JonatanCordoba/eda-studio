@@ -1,6 +1,7 @@
 """Analytical regression oracles for association invariants."""
 
 import math
+from types import SimpleNamespace
 from typing import Literal
 
 import numpy as np
@@ -138,6 +139,28 @@ def test_correlation_ratio_accepts_two_finite_pairs(values: list[float]) -> None
     """Two exact observations in separate groups explain all observed variation."""
     groups = pd.Series(["first", "second", "excluded"][: len(values)])
     assert correlation_ratio(groups, pd.Series(values)) == 1.0
+
+
+def test_correlation_ratio_stays_bounded_when_each_group_has_one_observation() -> None:
+    """Fully informative groups explain one unit of variance even with floating-point rounding."""
+    groups = pd.Series(range(300))
+    values = pd.Series([1.1 * index for index in range(300)])
+    eta = correlation_ratio(groups, values)
+    assert math.isclose(eta, 1.0, rel_tol=1e-12)
+    assert eta <= 1.0
+
+
+def test_correlation_discloses_nonfinite_estimator_result(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Keep an unavailable coefficient distinct from a real zero correlation."""
+
+    def undefined(*_args: object) -> SimpleNamespace:
+        """Represent a library result that exposes a statistic without valid support."""
+        return SimpleNamespace(statistic=float("inf"))
+
+    monkeypatch.setattr("eda_studio.diagnostics.associations.pearsonr", undefined)
+    first = pd.Series([0.0, 1.0, 4.0, 9.0])
+    second = pd.Series([1.0, 2.0, 3.0, 4.0])
+    assert math.isnan(safe_corr(first, second, "pearson"))
 
 
 @pytest.mark.parametrize(
