@@ -1,18 +1,17 @@
 """Run the installed dashboard in a real Chromium browser."""
 
 import os
-from http.server import ThreadingHTTPServer
 from pathlib import Path
 from threading import Thread
 
-from playwright.sync_api import expect, sync_playwright
+from playwright.sync_api import Route, expect, sync_playwright
 
-from eda_studio.server import make_handler
+from eda_studio.server import DashboardHTTPServer, make_handler
 
 
 def test_browser_upload_diagnostics(tmp_path: Path) -> None:
-    """Use real upload controls and verify the Python-generated report renders."""
-    server = ThreadingHTTPServer(
+    """Exercise diagnostics, benchmark retry and stale responses in Chromium."""
+    server = DashboardHTTPServer(
         ("127.0.0.1", 0), make_handler(tmp_path / "report.json", tmp_path / "benchmark.json")
     )
     thread = Thread(target=server.serve_forever, daemon=True)
@@ -45,6 +44,48 @@ def test_browser_upload_diagnostics(tmp_path: Path) -> None:
                 assert pending.value.json()["report"]["meta"]["target"] == "target"
                 assert (tmp_path / "report.json").is_file()
                 assert not (tmp_path / "benchmark.json").exists()
+
+                def reject_benchmark(route: Route) -> None:
+                    """Return the same recoverable status as a busy local server."""
+                    route.fulfill(status=503, json={"error": "Benchmark is busy."})
+
+                page.route("**/api/benchmark", reject_benchmark)
+                page.locator("#benchmarkBtn").click()
+                expect(page.locator("#statusMessage")).to_have_text(
+                    "Benchmark failed: Benchmark is busy."
+                )
+                assert not (tmp_path / "benchmark.json").exists()
+                page.unroute("**/api/benchmark", reject_benchmark)
+
+                with page.expect_response(
+                    lambda response: response.url.endswith("/api/benchmark")
+                ) as result:
+                    page.locator("#benchmarkBtn").click()
+                assert result.value.ok
+                assert (
+                    result.value.json()["report"]["meta"]["benchmark_match"] == "exact_experiment"
+                )
+                expect(page.locator("#statusMessage")).to_contain_text(
+                    "Baseline benchmark complete"
+                )
+                assert (tmp_path / "benchmark.json").is_file()
+
+                def revise_selection(route: Route) -> None:
+                    """Change the selection after dispatch and allow the old response to arrive."""
+                    page.locator("#categoricalInput").fill("x")
+                    route.continue_()
+
+                page.route("**/api/analyze", revise_selection)
+                with page.expect_response(
+                    lambda response: response.url.endswith("/api/analyze")
+                ) as stale:
+                    page.locator("#analyzeBtn").click()
+                assert stale.value.ok
+                expect(page.locator("#analyzeBtn")).to_be_enabled()
+                expect(page.locator("#benchmarkBtn")).to_be_disabled()
+                expect(page.locator("#statusMessage")).to_have_text(
+                    "Run Python diagnostics for the current selection."
+                )
             finally:
                 browser.close()
     finally:

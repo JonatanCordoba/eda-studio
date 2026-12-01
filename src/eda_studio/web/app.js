@@ -1,8 +1,10 @@
 
 'use strict';
-let currentReport = null;
 let loadedDataset = null;
 let taskWasManuallySet = false;
+let selectionRevision = 0;
+let analyzedRevision = null;
+let requestPending = false;
 const $ = (id) => document.getElementById(id);
 const esc = (value) => String(value ?? '—').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
 const fmt = (value, digits=3) => value === null || value === undefined || !Number.isFinite(Number(value)) ? '—' : Number(value).toLocaleString(undefined,{maximumFractionDigits:digits});
@@ -76,7 +78,21 @@ function populateTargetOptions(columns, selected='') {
   select.innerHTML='<option value="">Select the prediction target…</option>'+columns.map(name=>`<option value="${esc(name)}">${esc(name)}</option>`).join('');
   select.value=columns.includes(selected)?selected:'';
   select.disabled=!columns.length;
-  $('analyzeBtn').disabled=!loadedDataset||!select.value;
+  updateRunButtons();
+}
+/** Enable benchmarking only for the selection that completed diagnostics. */
+function updateRunButtons() {
+  const ready=Boolean(loadedDataset&&$('targetInput').value);
+  $('analyzeBtn').disabled=requestPending||!ready;
+  $('benchmarkBtn').disabled=requestPending||!ready||analyzedRevision!==selectionRevision;
+}
+/** Invalidate displayed evidence and any outstanding response for an earlier selection. */
+function invalidateSelection() {
+  selectionRevision++;
+  analyzedRevision=null;
+  clearDiagnosticPanels();
+  updateRunButtons();
+  setStatus('Run Python diagnostics for the current selection.');
 }
 function clearDiagnosticPanels() {
   $('describeTable').innerHTML='<div class="empty">Run Python diagnostics to calculate descriptive statistics.</div>';
@@ -198,10 +214,10 @@ function renderRecommend(report) {
   $('caveatList').innerHTML=(r.caveats||[]).map(x=>`<li>${esc(x)}</li>`).join('');$('nextSteps').innerHTML=(r.next_steps||[]).map(x=>`<li>${esc(x)}</li>`).join('');
   $('topSignalsTable').innerHTML=makeTable(r.metric_evidence||[],[{key:'feature',label:'Feature'},{key:'type',label:'Type'},{key:'mutual_information_nats',label:'MI (nats)',numeric:true},{key:'type_specific_metrics',label:'Type-specific metrics',render:v=>esc(Object.entries(v||{}).map(([k,x])=>`${k}: ${fmt(x,3)}`).join(' · ')||'—')},{key:'mi_rank',label:'Rank',numeric:true},{key:'missing_rate',label:'Missing rate',numeric:true,render:v=>pct(Number(v)*100)}]);
   $('redundantPairsTable').innerHTML=makeTable(r.redundant_feature_pairs||[],[{key:'feature_1',label:'Feature 1'},{key:'feature_2',label:'Feature 2'},{key:'metric',label:'Metric'},{key:'association',label:'Score',numeric:true}]);
-  if(r.benchmark_available&&r.benchmark){$('recommendationStatus').innerHTML='<div class="callout"><strong>Baseline benchmark results attached</strong><p>These explicitly requested cross-validation results match the current dataset signature, target, task, categorical overrides and excluded-feature set. The recommendation tab displays the results; it does not start experiments by itself.</p></div>';const b=r.benchmark;$('benchmarkResults').innerHTML=`<div class="card"><div class="grid three">${metric('CV strategy',b.summary.cv,`${b.summary.cv_splits} folds`)}${metric('Primary metric',b.summary.primary_metric,'See per-model table')}${metric('Rows evaluated',fmt(b.summary.n_rows,0),'Predictors '+b.summary.n_features)}</div><div class="chart-card" style="margin:12px 0"><h4 class="chart-title">Fold-training vs cross-validation · ${esc(b.summary.primary_metric)}</h4><p class="chart-subtitle">Compare fit-fold scores against held-out fold scores. These are not independent test-set estimates.</p>${renderTrainCvChart(b.scores,b.summary.primary_metric)}</div><div class="table-wrap">${makeTable(b.scores,Object.keys(b.scores[0]||{}).map(k=>({key:k,label:k,numeric:k!=='Model'})))}</div><p class="sub" style="margin-top:9px">${esc(r.cv_interpretation)}</p></div>`;}else{$('recommendationStatus').innerHTML='<div class="callout warning"><strong>No matching training / CV metrics are available</strong><p>No model was trained, and no cross-validation results were inferred from feature correlations. The current shortlist is exploratory. Use the <strong>Benchmark</strong> button above to run baseline cross-validation, or invoke <code>eda-studio-benchmark</code> from your terminal.</p></div>';$('benchmarkResults').innerHTML='<div class="empty">No CV benchmark is attached to this report. This is expected for diagnostics-only runs.</div>';}
+  const benchmarkTitle=report.meta.benchmark_match==='exact_experiment'?'Benchmark results for this experiment':'Compatible benchmark history';
+  if(r.benchmark_available&&r.benchmark){$('recommendationStatus').innerHTML=`<div class="callout"><strong>${benchmarkTitle}</strong><p>These explicitly requested cross-validation results match the current dataset signature, target, task, categorical overrides and excluded-feature set. The recommendation tab displays the results; it does not start experiments by itself.</p></div>`;const b=r.benchmark;$('benchmarkResults').innerHTML=`<div class="card"><div class="grid three">${metric('CV strategy',b.summary.cv,`${b.summary.cv_splits} folds`)}${metric('Primary metric',b.summary.primary_metric,'See per-model table')}${metric('Rows evaluated',fmt(b.summary.n_rows,0),'Predictors '+b.summary.n_features)}</div><div class="chart-card" style="margin:12px 0"><h4 class="chart-title">Fold-training vs cross-validation · ${esc(b.summary.primary_metric)}</h4><p class="chart-subtitle">Compare fit-fold scores against held-out fold scores. These are not independent test-set estimates.</p>${renderTrainCvChart(b.scores,b.summary.primary_metric)}</div><div class="table-wrap">${makeTable(b.scores,Object.keys(b.scores[0]||{}).map(k=>({key:k,label:k,numeric:k!=='Model'})))}</div><p class="sub" style="margin-top:9px">${esc(r.cv_interpretation)}</p></div>`;}else{$('recommendationStatus').innerHTML='<div class="callout warning"><strong>No matching training / CV metrics are available</strong><p>No model was trained, and no cross-validation results were inferred from feature correlations. The current shortlist is exploratory. Use the <strong>Benchmark</strong> button above to run baseline cross-validation, or invoke <code>eda-studio-benchmark</code> from your terminal.</p></div>';$('benchmarkResults').innerHTML='<div class="empty">No CV benchmark is attached to this report. This is expected for diagnostics-only runs.</div>';}
 }
 function renderReport(report) {
-  currentReport=report;
   const reportColumns=(report.overview?.schema||[]).map(column=>column.feature);
   if(reportColumns.length)populateTargetOptions(reportColumns,report.meta.target);
   $('taskInput').value=report.meta.task_type;
@@ -217,11 +233,12 @@ function activateTab(name) {
 }
 document.querySelectorAll('.tab').forEach(btn=>btn.addEventListener('click',()=>activateTab(btn.dataset.tab)));
 $('csvFile').addEventListener('change',()=>{
-  loadedDataset=null;currentReport=null;
+  loadedDataset=null;
   taskWasManuallySet=false;
   $('loadDatasetBtn').disabled=!$('csvFile').files[0];
+  $('loadDatasetBtn').textContent='Load dataset';
   $('targetInput').innerHTML='<option value="">Load a dataset first</option>';$('targetInput').disabled=true;
-  $('analyzeBtn').disabled=true;$('benchmarkBtn').disabled=true;
+  invalidateSelection();
   if($('csvFile').files[0])setStatus(`${$('csvFile').files[0].name} selected. Click Load dataset to preview its columns and choose the target.`);
 });
 $('loadDatasetBtn').addEventListener('click',async()=>{
@@ -229,6 +246,7 @@ $('loadDatasetBtn').addEventListener('click',async()=>{
   $('loadDatasetBtn').disabled=true;$('loadDatasetBtn').innerHTML='<span class="loading"></span>Loading…';
   try{
     const csvText=await file.text();
+    if(file!==$('csvFile').files[0])return;
     const preview=parseCsvPreview(csvText);
     loadedDataset={file,csvText,headers:preview.headers,rowCount:preview.rowCount,sample:preview.sample,targetProfiles:{}};
     populateTargetOptions(preview.headers);
@@ -238,14 +256,14 @@ $('loadDatasetBtn').addEventListener('click',async()=>{
     $('overviewMetrics').innerHTML=[metric('Rows',fmt(preview.rowCount,0),'CSV data records'),metric('Columns',fmt(preview.headers.length,0),'Detected CSV fields'),metric('File size',bytes(file.size),'Selected local file'),metric('Target','Not selected','Choose a target column below')].join('');
     $('schemaTable').innerHTML=makeTable(preview.headers.map((feature,index)=>({feature,position:index+1})),[{key:'position',label:'#',numeric:true},{key:'feature',label:'CSV column'}]);
     $('headTable').innerHTML=makeTable(preview.sample,preview.headers.map(name=>({key:name,label:name})),'The CSV contains a header but no data rows.');
-    clearDiagnosticPanels();
-    $('benchmarkBtn').disabled=true;
+    invalidateSelection();
     activateTab('overview');
     setStatus(`Loaded ${file.name}: ${fmt(preview.rowCount,0)} rows × ${fmt(preview.headers.length,0)} columns. Select the target column, then run Python diagnostics.`, 'success');
-  }catch(error){loadedDataset=null;$('targetInput').disabled=true;$('analyzeBtn').disabled=true;setStatus(error.message,'error');}
-  finally{$('loadDatasetBtn').disabled=!$('csvFile').files[0];$('loadDatasetBtn').textContent='Load dataset';}
+  }catch(error){if(file===$('csvFile').files[0]){loadedDataset=null;$('targetInput').disabled=true;updateRunButtons();setStatus(error.message,'error');}}
+  finally{if(file===$('csvFile').files[0]){$('loadDatasetBtn').disabled=false;$('loadDatasetBtn').textContent='Load dataset';}}
 });
 $('targetInput').addEventListener('change',()=>{
+  invalidateSelection();
   const selectedTarget=$('targetInput').value;
   if(loadedDataset&&selectedTarget&&!taskWasManuallySet){
     const targetIndex=loadedDataset.headers.indexOf(selectedTarget);
@@ -255,44 +273,54 @@ $('targetInput').addEventListener('change',()=>{
       setStatus(`Target "${selectedTarget}" looks continuous (${fmt(profile.uniqueCount,0)} unique numeric values across ${fmt(profile.validCount,0)} non-missing rows). Prediction task set to Regression. Change it manually if this is actually a classification target.`, 'success');
     }
   }
-  $('analyzeBtn').disabled=!loadedDataset||!$('targetInput').value;
   if(loadedDataset)$('overviewMetrics').innerHTML=[metric('Rows',fmt(loadedDataset.rowCount,0),'CSV data records'),metric('Columns',fmt(loadedDataset.headers.length,0),'Detected CSV fields'),metric('File size',bytes(loadedDataset.file.size),'Selected local file'),metric('Target',$('targetInput').value||'Not selected','Selected prediction label')].join('');
 });
-$('taskInput').addEventListener('change',()=>{taskWasManuallySet=true;});
+$('taskInput').addEventListener('change',()=>{taskWasManuallySet=true;invalidateSelection();});
+for(const id of ['categoricalInput','excludeInput'])$(id).addEventListener('input',invalidateSelection);
 $('analyzeBtn').addEventListener('click',async()=>{
+  if(requestPending)return;
   if(!loadedDataset){setStatus('Load a dataset before running diagnostics.','error');return;}
   const target=$('targetInput').value,task_type=$('taskInput').value,categorical_features=$('categoricalInput').value.split(',').map(v=>v.trim()).filter(Boolean);
   if(!target){setStatus('Select the target column before running diagnostics.','error');return;}
-  $('analyzeBtn').disabled=true;$('analyzeBtn').innerHTML='<span class="loading"></span>Analysing in Python…';$('benchmarkBtn').disabled=true;
+  const revision=selectionRevision;
+  analyzedRevision=null;
+  requestPending=true;updateRunButtons();
+  $('analyzeBtn').innerHTML='<span class="loading"></span>Analysing in Python…';
   setStatus(`Uploading ${loadedDataset.file.name} to the local Python process…`);
   try{
     const excluded_features=$('excludeInput').value.split(',').map(v=>v.trim()).filter(Boolean);
     const response=await fetch('/api/analyze',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({csv:loadedDataset.csvText,filename:loadedDataset.file.name,target,task_type,categorical_features,excluded_features})});
-    const payload=await response.json();if(!response.ok)throw new Error(payload.error||'Analysis failed');
-    renderReport(payload.report);activateTab('overview');$('benchmarkBtn').disabled=false;
-  }catch(error){setStatus(error.message,'error');$('benchmarkBtn').disabled=true;}
-  finally{$('analyzeBtn').disabled=!loadedDataset||!$('targetInput').value;$('analyzeBtn').textContent='Run Python diagnostics';}
+    const payload=await response.json();
+    if(revision!==selectionRevision)return;
+    if(!response.ok)throw new Error(payload.error||'Analysis failed');
+    renderReport(payload.report);activateTab('overview');analyzedRevision=revision;
+  }catch(error){if(revision===selectionRevision)setStatus(error.message,'error');}
+  finally{requestPending=false;updateRunButtons();$('analyzeBtn').textContent='Run Python diagnostics';}
 });
 $('benchmarkBtn').addEventListener('click',async()=>{
-  if(!loadedDataset||!currentReport){setStatus('Load a dataset and run diagnostics before benchmarking.','error');return;}
+  if(requestPending)return;
+  if(!loadedDataset||analyzedRevision!==selectionRevision){setStatus('Load a dataset and run diagnostics before benchmarking.','error');return;}
+  const revision=selectionRevision;
   const target=$('targetInput').value,task_type=$('taskInput').value;
   const categorical_features=$('categoricalInput').value.split(',').map(v=>v.trim()).filter(Boolean);
   const excluded_features=$('excludeInput').value.split(',').map(v=>v.trim()).filter(Boolean);
-  $('benchmarkBtn').disabled=true;$('benchmarkBtn').innerHTML='<span class="loading"></span>Benchmarking…';
+  requestPending=true;updateRunButtons();
+  $('benchmarkBtn').innerHTML='<span class="loading"></span>Benchmarking…';
   setStatus('Requesting explicit baseline cross-validation from the local Python server…');
   try{
     const response=await fetch('/api/benchmark',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({csv:loadedDataset.csvText,filename:loadedDataset.file.name,target,task_type,categorical_features,excluded_features})});
     const payload=await response.json().catch(()=>({}));
+    if(revision!==selectionRevision)return;
     if(!response.ok)throw new Error(payload.error||`Benchmark request failed (${response.status}).`);
-    let report=payload.report||payload;
-    if(!report.recommendation){const refreshed=await fetch('/api/report');if(!refreshed.ok)throw new Error('Benchmark finished, but the updated report could not be loaded.');report=await refreshed.json();}
+    const report=payload.report;
+    if(!report?.recommendation?.benchmark_available||report.meta?.benchmark_match!=='exact_experiment')throw new Error('The server response did not include matching benchmark results.');
     renderReport(report);activateTab('recommend');
-    if(!report.recommendation?.benchmark_available)throw new Error('The server response did not include matching benchmark results.');
     setStatus('Baseline benchmark complete. Results are displayed in Tab 3.','success');
   }catch(error){
+    if(revision!==selectionRevision)return;
     $('benchmarkResults').innerHTML=`<div class="callout warning"><strong>Benchmark execution failed</strong><p>${esc(error.message)}</p><p>Check the terminal running EDA Studio for the full Python benchmark log. Correct the reported issue and try again.</p></div>`;
     activateTab('recommend');setStatus(`Benchmark failed: ${error.message}`,'error');
-  }finally{$('benchmarkBtn').disabled=!loadedDataset||!currentReport;$('benchmarkBtn').textContent='Benchmark';}
+  }finally{requestPending=false;updateRunButtons();$('benchmarkBtn').textContent='Benchmark';}
 });
-async function loadCurrentReport(){try{const response=await fetch('/api/report');if(!response.ok)throw new Error((await response.json()).error||'Could not load report');renderReport(await response.json());}catch(error){setStatus(`${error.message}. Start the app with: eda-studio --serve`, 'error');}}
+async function loadCurrentReport(){const revision=selectionRevision;try{const response=await fetch('/api/report');const report=await response.json();if(revision!==selectionRevision)return;if(!response.ok)throw new Error(report.error||'Could not load report');renderReport(report);}catch(error){if(revision===selectionRevision)setStatus(`${error.message}. Start the app with: eda-studio --serve`, 'error');}}
 loadCurrentReport();
