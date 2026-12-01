@@ -182,26 +182,23 @@ def run_benchmark(
     """Run one explicitly requested benchmark and refresh its report."""
     if target not in frame:
         raise ValueError(f"Target {target!r} does not exist in {source_name}.")
+    if output.resolve() == report_output.resolve():
+        raise ValueError("Benchmark and analysis report outputs must be different paths.")
     excluded = list(exclude)
-    unknown_excluded = [column for column in excluded if column not in frame.columns]
-    if unknown_excluded:
-        raise ValueError(f"Excluded columns not found: {unknown_excluded}")
     if target in excluded:
         raise ValueError("The target column cannot be excluded.")
-    features = [
-        column for column in column_names(frame) if column != target and column not in excluded
-    ]
     groups: list[object] | None = None
     cv = None
-    if group_column:
+    if group_column is not None:
+        if group_column == target:
+            raise ValueError("The target column cannot also be the group column.")
         if group_column not in frame.columns:
             raise ValueError(f"Group column {group_column!r} not found.")
         groups = list(cast(Sequence[object], column_series(frame, group_column).tolist()))
-        if group_column in features:
-            features.remove(group_column)
         if group_column not in excluded:
             excluded.append(group_column)
         cv = GroupKFold(n_splits=cv_splits)
+    features, excluded = _report_features(frame, target, task, categorical, excluded)
 
     try:
         result = benchmark_candidates(
@@ -209,7 +206,7 @@ def run_benchmark(
             features,
             target,
             task,
-            categorical_features=[col for col in categorical if col in features],
+            categorical_features=categorical,
             cv_splits=cv_splits,
             tree_estimators=tree_estimators,
             cv=cv,
@@ -221,7 +218,7 @@ def run_benchmark(
         "data_signature": dataframe_signature(frame),
         "target": target,
         "target_type": task,
-        "categorical_features": sorted(col for col in categorical if col in features),
+        "categorical_features": sorted(categorical),
         "excluded_features": sorted(excluded),
         "scores": _score_records(result.scores),
         "summary": result.summary,
@@ -232,7 +229,7 @@ def run_benchmark(
         frame,
         target,
         task,
-        categorical_features=[col for col in categorical if col in features],
+        categorical_features=categorical,
         excluded_features=excluded,
         source_name=source_name,
         benchmark_path=destination,
@@ -261,9 +258,7 @@ def _report_features(
         raise ValueError(f"Target {target!r} not found. Available columns: {list(df.columns)}")
     parse_task_type(task_type)
 
-    excluded = list(excluded_features or [])
-    if len(excluded) != len(set(excluded)):
-        raise ValueError("excluded_features contains duplicate column names.")
+    excluded = _unique_report_columns(excluded_features, "excluded_features")
     unknown_excluded = [column for column in excluded if column not in df.columns]
     if unknown_excluded:
         raise ValueError(f"Excluded columns not found in the dataset: {unknown_excluded}")
@@ -274,14 +269,21 @@ def _report_features(
     ]
     if not features:
         raise ValueError("At least one predictor must remain after exclusions.")
-    invalid_categoricals = [
-        column for column in (categorical_features or []) if column not in features
-    ]
+    categorical = _unique_report_columns(categorical_features, "categorical_features")
+    invalid_categoricals = [column for column in categorical if column not in features]
     if invalid_categoricals:
         raise ValueError(
             f"Categorical overrides must be included predictors; invalid: {invalid_categoricals}"
         )
     return features, excluded
+
+
+def _unique_report_columns(columns: Sequence[str] | None, field: str) -> list[str]:
+    """Validate each report selection as a list of unique column names."""
+    result = list(columns or [])
+    if len(result) != len(set(result)):
+        raise ValueError(f"{field} contains duplicate column names.")
+    return result
 
 
 def _score_records(scores: pd.DataFrame) -> list[dict[str, Any]]:

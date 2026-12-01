@@ -12,6 +12,7 @@ from typing import Any
 import pandas as pd
 import pytest
 
+from eda_studio import application as app
 from eda_studio import cli
 from eda_studio.application import (
     build_analysis_report,
@@ -179,6 +180,53 @@ def test_benchmark_application_rejects_invalid_selection(
         )
     assert not output.exists()
     assert not report.exists()
+
+
+@pytest.mark.parametrize(
+    ("group", "categorical", "exclude", "same_output", "message"),
+    [
+        ("target", [], [], False, "target column cannot also be the group"),
+        ("group", ["group"], [], False, "Categorical overrides"),
+        (None, ["bad"], [], False, "Categorical overrides"),
+        (None, ["x"], ["x"], False, "Categorical overrides"),
+        (None, ["x", "x"], [], False, "duplicate column"),
+        (None, [], ["x", "x"], False, "duplicate column"),
+        (None, [], [], True, "different paths"),
+    ],
+)
+def test_benchmark_configuration_is_checked_before_fitting(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    group: str | None,
+    categorical: list[str],
+    exclude: list[str],
+    same_output: bool,
+    message: str,
+) -> None:
+    """Invalid selections and conflicting output paths cannot start a benchmark."""
+
+    def fail_if_started(*args: object, **kwargs: object) -> None:
+        """Fail the regression if application validation delegates to fitting."""
+        pytest.fail("Benchmark execution was reached for an invalid request")
+
+    monkeypatch.setattr(app, "benchmark_candidates", fail_if_started)
+    frame = pd.DataFrame({"x": range(8), "group": [0, 0, 1, 1] * 2, "target": [0, 1] * 4})
+    benchmark_path = tmp_path / "benchmark.json"
+    with pytest.raises(ValueError, match=message):
+        run_benchmark(
+            frame,
+            "target",
+            "classification",
+            source_name="test.csv",
+            categorical=categorical,
+            exclude=exclude,
+            group_column=group,
+            cv_splits=2,
+            tree_estimators=10,
+            output=benchmark_path,
+            report_output=benchmark_path if same_output else tmp_path / "report.json",
+        )
+    assert not benchmark_path.exists()
 
 
 def test_print_report_with_and_without_pairs(capsys: pytest.CaptureFixture[str]) -> None:

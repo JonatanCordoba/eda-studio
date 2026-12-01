@@ -34,6 +34,7 @@ CRITICAL_FUNCTIONS = {
         "build_analysis_report": "Validate inputs and associate report with matching benchmark",
         "run_benchmark": "Explicit execution, group and feature selection, identity and persistence",
         "_report_features": "Exclude target and prevent invalid or contradictory semantic roles",
+        "_unique_report_columns": "Reject ambiguous duplicate feature selections",
         "_score_records": "Serialize benchmark values and preserve undefined results",
     },
 }
