@@ -246,8 +246,9 @@ def test_undefined_score_summary(test: list[float], train: list[float]) -> None:
     assert row["Failed Folds"] == sum(not math.isfinite(value) for value in test)
 
 
-def test_score_summary_counts_secondary_metric_failures_once_per_fold() -> None:
-    """A defined first metric does not hide a failed score from another metric."""
+@pytest.mark.parametrize("distinct_loss", [False, True])
+def test_score_summary_counts_secondary_metric_failures_once_per_fold(distinct_loss: bool) -> None:
+    """Count the union of failing folds across the secondary scores."""
     defined = np.array([0.25, 0.75], dtype=np.float64)
     incomplete = np.array([np.nan, 0.75], dtype=np.float64)
     result = {
@@ -257,15 +258,40 @@ def test_score_summary_counts_secondary_metric_failures_once_per_fold() -> None:
         "train_balanced_accuracy": defined,
         "test_f1_macro": incomplete,
         "train_f1_macro": defined,
-        "test_roc_auc": incomplete,
+        "test_roc_auc": np.array([0.25, np.nan]) if distinct_loss else incomplete,
         "train_roc_auc": defined,
     }
     metrics = {name: name for name in ("balanced_accuracy", "f1_macro", "roc_auc")}
     row = summarize_scores("example", result, metrics)
-    assert row["Failed Folds"] == 1
+    assert row["Failed Folds"] == (2 if distinct_loss else 1)
     assert row["Mean Balanced Accuracy"] == 0.5
     assert row["Mean F1 Macro"] == 0.75
     assert math.isnan(row["Std F1 Macro"])
+
+
+def test_expected_undefined_metric_is_distinct_from_a_failed_fold() -> None:
+    """Ignore known undefined R² while still recording an unavailable secondary loss."""
+    timing = np.array([0.1, 0.2, 0.3])
+    row = summarize_scores(
+        "example",
+        {
+            "fit_time": timing,
+            "score_time": timing,
+            "test_r2": np.array([np.nan, -2.0, -1.0]),
+            "train_r2": np.array([1.0, 0.5, 0.5]),
+            "test_neg_mae": np.array([-1.0, np.nan, -3.0]),
+            "train_neg_mae": np.array([-0.5, -0.5, -0.5]),
+        },
+        {"r2": "r2", "neg_mae": "neg_mean_absolute_error"},
+        undefined={
+            "test_r2": np.array([True, False, False]),
+            "train_r2": np.array([True, False, False]),
+        },
+    )
+    assert row["Failed Folds"] == 1
+    assert row["Mean R2"] == -1.5
+    assert row["Mean Train R2"] == 0.5
+    assert row["Mean MAE"] == 2.0
 
 
 class DenseTransformer(Protocol):

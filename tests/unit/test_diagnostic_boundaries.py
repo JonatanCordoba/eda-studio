@@ -14,6 +14,7 @@ from eda_studio.contracts import DiagnosticReport
 from eda_studio.data.schema import column_series
 from eda_studio.diagnostics.associations import cramers_v_bias_corrected, mutual_information_scores
 from eda_studio.diagnostics.distributions import distribution_for_column
+from eda_studio.diagnostics.profiling import column_profile
 from eda_studio.diagnostics.strategies import diagnose
 from eda_studio.modeling.recommendations import build_model_recommendation, recommend
 
@@ -220,6 +221,91 @@ def test_recommendations_respect_support_boundaries(
     assert "handle_unknown='ignore'" in guidance
     assert "positive class" in guidance and "macro-F1" not in guidance
     assert "within each training fold" in guidance
+
+
+def test_column_profile_preserves_summary_values_and_sort_order() -> None:
+    """Check numerical and nominal report fields with exact support and tie ordering."""
+    frame = pd.DataFrame(
+        {
+            "steady": ["only"] * 5,
+            "wide": [0.0, 1.0, 3.0, 8.0, 10.0],
+            "sparse": [1.0, 5.0, np.nan, np.nan, np.nan],
+            "one_level": ["z", None, "z", "z", "z"],
+            "labels": ["blue", "blue", None, "red", "blue"],
+            "missing": [np.nan] * 5,
+        }
+    )
+    columns = [
+        "Feature",
+        "Type",
+        "Missing Count",
+        "Missing Rate",
+        "Unique Values",
+        "Unique Ratio",
+        "Mean",
+        "Std",
+        "Min",
+        "P25",
+        "Median",
+        "P75",
+        "Max",
+        "Most Frequent",
+        "Most Frequent Count",
+    ]
+    expected = pd.DataFrame(
+        [
+            ["missing", "Numeric", 5, 1.0, 0, 0.0, *([np.nan] * 9)],
+            [
+                "sparse",
+                "Numeric",
+                3,
+                0.6,
+                2,
+                0.4,
+                3.0,
+                sqrt(8),
+                1.0,
+                2.0,
+                3.0,
+                4.0,
+                5.0,
+                np.nan,
+                np.nan,
+            ],
+            ["labels", "Categorical", 1, 0.2, 2, 0.4, *([np.nan] * 7), "blue", 3.0],
+            ["one_level", "Categorical", 1, 0.2, 1, 0.2, *([np.nan] * 7), "z", 4.0],
+            [
+                "wide",
+                "Numeric",
+                0,
+                0.0,
+                5,
+                1.0,
+                4.4,
+                sqrt(19.3),
+                0.0,
+                1.0,
+                3.0,
+                8.0,
+                10.0,
+                np.nan,
+                np.nan,
+            ],
+            ["steady", "Categorical", 0, 0.0, 1, 0.2, *([np.nan] * 7), "only", 5.0],
+        ],
+        columns=pd.Index(columns),
+    )
+    actual = column_profile(frame, list(frame.columns), ["wide", "sparse", "missing"])
+    pd.testing.assert_frame_equal(actual, expected, check_exact=False, rtol=1e-14, atol=0.0)
+
+
+def test_column_profile_for_one_observed_value() -> None:
+    """A singleton fills its observed fraction and has undefined sample deviation."""
+    frame = pd.DataFrame({"value": [7.0], "category": [None]})
+    result = column_profile(frame, ["value", "category"], ["value"])
+    assert column_series(result, "Unique Ratio").tolist() == [0.0, 1.0]
+    assert column_series(result, "Std").isna().all()
+    assert column_series(result, "Most Frequent Count").iloc[0] == 0
 
 
 def test_numeric_distribution_reconciles_bins_and_finite_summary() -> None:
