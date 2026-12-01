@@ -6,6 +6,7 @@ import json
 import runpy
 import sys
 import warnings
+from hashlib import sha256
 from pathlib import Path
 from typing import Any
 
@@ -82,11 +83,55 @@ def test_analysis_and_benchmark_cli(
     saved = json.loads(benchmark.read_text(encoding="utf-8"))
     assert after["meta"]["features"] == ["x", "category"]
     assert after["recommendation"]["benchmark_available"] is True
+    assert after["meta"]["benchmark_match"] == "exact_experiment"
     assert saved["summary"]["cv"] == "GroupKFold"
     assert saved["summary"]["cv_splits"] == 2
     assert saved["scores"]
     assert all(row["Failed Folds"] == 0 for row in saved["scores"])
     assert after["benchmark"] == saved
+    identity = saved["experiment"]
+    assert identity["features"] == ["x", "category"]
+    assert identity["group_column"] == "group"
+    assert identity["design"]["requested_cv_splits"] == 2
+    assert identity["design"]["fold_sizes"] == [[12, 12], [12, 12]]
+    assert identity["design"]["tree_estimators"] == 10
+    assert identity["design"]["random_state"] == 42
+    assert identity["design"]["software"]["python"] == "3.12.1"
+    assert app.__file__ is not None
+    metrics_path = Path(app.__file__).with_name("modeling") / "metrics.py"
+    assert (
+        identity["design"]["software"]["source_sha256"]["modeling/metrics.py"]
+        == sha256(metrics_path.read_bytes()).hexdigest()
+    )
+    assert set(identity["design"]["pipelines"]) == {row["Model"] for row in saved["scores"]}
+    cache_scope: tuple[Path, str, str, str, list[str], list[str]] = (
+        benchmark,
+        saved["data_signature"],
+        "target",
+        "classification",
+        [],
+        ["group"],
+    )
+    assert load_matching_benchmark(*cache_scope, expected_experiment_id="different") is None
+    assert load_matching_benchmark(*cache_scope, typed_data_signature="different-data") is None
+    assert load_matching_benchmark(*cache_scope) == saved
+    invalid_payload = dict(saved)
+    invalid_payload["experiment"] = {**identity, "group_column": "different"}
+    benchmark.write_text(json.dumps(invalid_payload), encoding="utf-8")
+    assert load_matching_benchmark(*cache_scope) is None
+    invalid_payload["experiment"] = []
+    benchmark.write_text(json.dumps(invalid_payload), encoding="utf-8")
+    assert load_matching_benchmark(*cache_scope) is None
+    invalid_payload["experiment"] = {
+        k: v for k, v in identity.items() if k != "typed_data_signature"
+    }
+    benchmark.write_text(json.dumps(invalid_payload), encoding="utf-8")
+    assert load_matching_benchmark(*cache_scope) is None
+    legacy = {k: v for k, v in saved.items() if k not in {"experiment", "experiment_id"}}
+    benchmark.write_text(json.dumps(legacy), encoding="utf-8")
+    assert (
+        load_matching_benchmark(*cache_scope, expected_experiment_id=saved["experiment_id"]) is None
+    )
 
 
 def test_cli_rejects_invalid_invocations(source: Path, monkeypatch: pytest.MonkeyPatch) -> None:

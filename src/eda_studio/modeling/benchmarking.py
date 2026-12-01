@@ -2,12 +2,18 @@
 
 from __future__ import annotations
 
+import hashlib
+import math
 from collections.abc import Sequence
-from typing import Any
+from importlib.metadata import version
+from pathlib import Path
+from platform import python_version
+from typing import Any, cast
 
 import numpy as np
 import pandas as pd
 from numpy.typing import NDArray
+from sklearn.base import BaseEstimator
 from sklearn.model_selection import cross_validate
 from sklearn.pipeline import Pipeline
 
@@ -92,6 +98,7 @@ def benchmark_candidates(
     scoring = metric_scoring(target_type, y)
 
     rows: list[dict[str, Any]] = []
+    pipelines: dict[str, object] = {}
     for model_name, estimator in model_specs.items():
         model_preprocessor = preprocessor
         if model_name.startswith("HistGradientBoosting"):
@@ -105,6 +112,7 @@ def benchmark_candidates(
                 ("model", estimator),
             ]
         )
+        pipelines[model_name] = _parameter_value(pipeline)
         result = cross_validate(
             pipeline,
             X,
@@ -135,6 +143,18 @@ def benchmark_candidates(
         "cv": type(cv).__name__,
         "cv_splits": len(cv_indices),
         "requested_cv_splits": cv_splits,
+        "experiment_design": {
+            "splitter": f"{type(cv).__module__}.{type(cv).__qualname__}",
+            "folds_sha256": _fold_signature(valid_positions, cv_indices),
+            "fold_sizes": [[len(train), len(test)] for train, test in cv_indices],
+            "requested_cv_splits": cv_splits,
+            "random_state": random_state,
+            "tree_estimators": tree_estimators,
+            "min_frequency": min_frequency,
+            "max_categories": max_categories,
+            "pipelines": pipelines,
+            "software": _benchmark_software(),
+        },
         "findings": (
             [
                 {
@@ -165,6 +185,59 @@ def benchmark_candidates(
         "selection_warning": "Baseline comparison only. Do not treat the top row as an unbiased final performance estimate if you use these same CV results to choose/tune a model.",
     }
     return BenchmarkReport(scores=scores, summary=summary)
+
+
+def _benchmark_software() -> dict[str, str | dict[str, str]]:
+    """Identify the installed runtime and EDA Studio code used for evaluation."""
+    package = Path(__file__).resolve().parents[1]
+    sources = (
+        "data/schema.py",
+        "modeling/benchmarking.py",
+        "modeling/estimators.py",
+        "modeling/metrics.py",
+        "modeling/preprocessing.py",
+        "modeling/validation.py",
+    )
+    return (
+        {"python": python_version()}
+        | {
+            name: version(name)
+            for name in ("eda-studio", "numpy", "pandas", "scikit-learn", "scipy", "joblib")
+        }
+        | {
+            "source_sha256": {
+                name: hashlib.sha256((package / name).read_bytes()).hexdigest() for name in sources
+            }
+        }
+    )
+
+
+def _fold_signature(
+    valid_positions: NDArray[np.intp], folds: Sequence[tuple[NDArray[np.intp], NDArray[np.intp]]]
+) -> str:
+    """Fingerprint ordered train and test positions in the original dataset."""
+    digest = hashlib.sha256()
+    for train, test in folds:
+        for partition in (train, test):
+            digest.update(len(partition).to_bytes(8, "little"))
+            digest.update(valid_positions[partition].astype("<i8", copy=False).tobytes())
+    return digest.hexdigest()
+
+
+def _parameter_value(value: object) -> object:
+    """Encode constructor configuration for the fixed scikit-learn pipelines."""
+    if isinstance(value, BaseEstimator):
+        return {
+            "class": f"{type(value).__module__}.{type(value).__qualname__}",
+            "parameters": {k: _parameter_value(v) for k, v in value.get_params(deep=False).items()},
+        }
+    if isinstance(value, list | tuple):
+        return [_parameter_value(item) for item in cast(Sequence[object], value)]
+    if isinstance(value, type):
+        return {"type": f"{value.__module__}.{value.__qualname__}"}
+    if isinstance(value, float) and not math.isfinite(value):
+        return {"float": str(value)}
+    return value
 
 
 def _undefined_r2(

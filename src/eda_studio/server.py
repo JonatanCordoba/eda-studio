@@ -29,7 +29,7 @@ from eda_studio.config import (
     WEB_DIR,
 )
 from eda_studio.contracts import TargetType
-from eda_studio.data.schema import dataframe_signature, parse_task_type
+from eda_studio.data.schema import dataframe_signature, parse_task_type, typed_dataframe_signature
 from eda_studio.data.sources import read_csv_stream
 from eda_studio.reporting.storage import decode_json, load_matching_benchmark, write_report
 
@@ -369,13 +369,15 @@ class DashboardHandler(BaseHTTPRequestHandler):
                     "Benchmark command finished but did not create the dashboard report."
                 )
             report = json.loads(report_path.read_text(encoding="utf-8"))
+            signature = dataframe_signature(frame)
             benchmark = load_matching_benchmark(
                 benchmark_path,
-                dataframe_signature(frame),
+                signature,
                 request.target,
                 request.task_type,
                 request.categorical,
                 request.excluded,
+                typed_data_signature=typed_dataframe_signature(frame, signature),
             )
             if (
                 benchmark is None

@@ -22,6 +22,7 @@ from eda_studio.data.schema import (
     require_frame,
     require_series,
     string_values,
+    typed_dataframe_signature,
 )
 from eda_studio.data.sources import read_csv_stream, read_dataset
 from eda_studio.diagnostics.associations import (
@@ -231,3 +232,11 @@ def test_dataframe_signature_identifies_values_labels_types_and_index() -> None:
         require_frame(frame[["value", "code"]]),
     ):
         assert dataframe_signature(require_frame(other)) != original
+
+
+def test_typed_signature_keeps_object_label_types_and_positions_distinct() -> None:
+    """Text and numeric values with the same display label have distinct identities."""
+    variants = ([1, 1], ["1", "1"], [1, "1"], ["1", 1])
+    frames = [pd.DataFrame({"label": pd.Series(values, dtype=object)}) for values in variants]
+    signatures = {typed_dataframe_signature(frame, dataframe_signature(frame)) for frame in frames}
+    assert len(signatures) == len(variants)

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import hashlib
+import json
 from collections.abc import Iterable, Sequence
 from typing import Any, cast
 
@@ -111,12 +112,27 @@ def prepare_analysis_frame(
 
 
 def dataframe_signature(df: pd.DataFrame) -> str:
-    """Stable content signature used to prevent stale CV results being reused."""
+    """Stable content signature used by existing compatible-history reports."""
     hasher = hashlib.sha256()
     hasher.update("\x1f".join(map(str, df.columns)).encode("utf-8"))
     hasher.update("\x1f".join(map(str, df.dtypes)).encode("utf-8"))
     row_hashes = hash_pandas_object(df, index=True, categorize=True)
     hasher.update(row_hashes.to_numpy(dtype="uint64").tobytes())
+    return hasher.hexdigest()
+
+
+def typed_dataframe_signature(df: pd.DataFrame, signature: str) -> str:
+    """Bind a content signature to structured schema and object scalar types."""
+    hasher = hashlib.sha256()
+    hasher.update(b"eda-studio-dataframe-v2\x00")
+    hasher.update(signature.encode("ascii"))
+    hasher.update(json.dumps([list(map(str, df.columns)), list(map(str, df.dtypes))]).encode())
+    # Pandas' object value hashes can coincide for text and numeric representations
+    # of the same label. Bind the ordered scalar-type stream as well.
+    for _, column in df.select_dtypes(include="object").items():
+        types = column.map(lambda value: f"{type(value).__module__}.{type(value).__qualname__}")
+        type_hashes = hash_pandas_object(types, index=False)
+        hasher.update(type_hashes.to_numpy(dtype="<u8").tobytes())
     return hasher.hexdigest()
 
 

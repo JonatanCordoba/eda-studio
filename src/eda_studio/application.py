@@ -18,13 +18,18 @@ from eda_studio.data.schema import (
     parse_task_type,
     require_series,
     string_values,
+    typed_dataframe_signature,
 )
 from eda_studio.diagnostics.profiling import overview
 from eda_studio.diagnostics.strategies import diagnose
 from eda_studio.modeling.benchmarking import benchmark_candidates
 from eda_studio.modeling.recommendations import build_model_recommendation, recommend
 from eda_studio.reporting.builders import assemble_report
-from eda_studio.reporting.storage import load_matching_benchmark, write_report
+from eda_studio.reporting.storage import (
+    benchmark_experiment_id,
+    load_matching_benchmark,
+    write_report,
+)
 
 
 def diagnose_and_recommend(
@@ -95,6 +100,7 @@ def build_analysis_report(
     redundancy_threshold: float = 0.85,
     high_cardinality_threshold: int = 30,
     benchmark_path: str | Path | None = "reports/latest/benchmark.json",
+    expected_experiment_id: str | None = None,
 ) -> dict[str, Any]:
     """Create an end-to-end EDA report; no predictive model is trained here."""
     features, excluded = _report_features(
@@ -119,9 +125,11 @@ def build_analysis_report(
         task_type,
         categorical_features,
         excluded,
+        typed_data_signature=typed_dataframe_signature(df, signature),
+        expected_experiment_id=expected_experiment_id,
     )
     recommendation = build_model_recommendation(diagnostic, benchmark)
-    return assemble_report(
+    report = assemble_report(
         df,
         target,
         task_type,
@@ -135,6 +143,12 @@ def build_analysis_report(
         recommendation,
         overview(df, target, task_type, categorical_features, excluded, diagnostic),
     )
+    report["meta"]["benchmark_match"] = (
+        ("exact_experiment" if expected_experiment_id else "compatible_history")
+        if benchmark is not None
+        else None
+    )
+    return report
 
 
 def print_report(report: DiagnosticReport) -> None:
@@ -199,6 +213,7 @@ def run_benchmark(
             excluded.append(group_column)
         cv = GroupKFold(n_splits=cv_splits)
     features, excluded = _report_features(frame, target, task, categorical, excluded)
+    signature = dataframe_signature(frame)
 
     try:
         result = benchmark_candidates(
@@ -214,14 +229,29 @@ def run_benchmark(
         )
     except ValueError as exc:
         raise ValueError(f"Benchmark could not be run: {exc}") from None
-    payload = {
-        "data_signature": dataframe_signature(frame),
+    dataset_identity = {
+        "data_signature": signature,
         "target": target,
         "target_type": task,
         "categorical_features": sorted(categorical),
         "excluded_features": sorted(excluded),
+    }
+    summary = dict(result.summary)
+    experiment: dict[str, object] = {
+        **dataset_identity,
+        "schema": 1,
+        "typed_data_signature": typed_dataframe_signature(frame, signature),
+        "features": features,
+        "group_column": group_column,
+        "design": summary.pop("experiment_design"),
+    }
+    experiment_id = benchmark_experiment_id(experiment)
+    payload = {
+        **dataset_identity,
+        "experiment": experiment,
+        "experiment_id": experiment_id,
         "scores": _score_records(result.scores),
-        "summary": result.summary,
+        "summary": summary,
     }
     destination = Path(output)
     write_report(payload, destination)
@@ -233,6 +263,7 @@ def run_benchmark(
         excluded_features=excluded,
         source_name=source_name,
         benchmark_path=destination,
+        expected_experiment_id=experiment_id,
     )
     report_path = write_report(report, report_output)
     return result, destination, report_path

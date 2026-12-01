@@ -3,9 +3,11 @@
 from __future__ import annotations
 
 from collections.abc import Iterable, Iterator
+from hashlib import sha256
 from io import StringIO
 from math import isclose, sqrt
 from re import escape
+from struct import pack
 from typing import Any, cast
 
 import numpy as np
@@ -305,6 +307,15 @@ def test_benchmark_passes_the_same_validated_folds_to_every_estimator(
     assert len(captured) == len(report.scores) >= 2
     assert all(split is captured[0] for split in captured)
     assert report.summary["cv_splits"] == 2
+    expected_positions = b"".join(
+        pack(f"<Q{len(partition)}q", len(partition), *partition.tolist())
+        for fold in folds
+        for partition in fold
+    )
+    assert (
+        report.summary["experiment_design"]["folds_sha256"]
+        == sha256(expected_positions).hexdigest()
+    )
 
 
 def test_classification_respects_the_configured_feasible_fold_count(frame: pd.DataFrame) -> None:

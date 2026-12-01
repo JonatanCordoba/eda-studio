@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 import math
 from collections.abc import Sequence
+from hashlib import sha256
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from typing import Any, cast
@@ -17,8 +18,11 @@ def load_matching_benchmark(
     task_type: str,
     categorical_features: Sequence[str] | None,
     excluded_features: Sequence[str] | None,
+    *,
+    typed_data_signature: str | None = None,
+    expected_experiment_id: str | None = None,
 ) -> dict[str, Any] | None:
-    """Load prior scores only when dataset and requested configuration match."""
+    """Load compatible history or require the identity of a specific experiment."""
     if path is None or not path.is_file():
         return None
     try:
@@ -28,7 +32,9 @@ def load_matching_benchmark(
     if not isinstance(decoded, dict):
         return None
     payload = cast(dict[str, Any], decoded)
-    if not _benchmark_payload_is_valid(payload):
+    if not _benchmark_payload_is_valid(payload) or not _experiment_matches(
+        payload, typed_data_signature, expected_experiment_id
+    ):
         return None
     expected_categoricals = sorted(categorical_features or [])
     saved_categoricals = sorted(payload.get("categorical_features", []))
@@ -43,6 +49,43 @@ def load_matching_benchmark(
     ):
         return None
     return payload
+
+
+def benchmark_experiment_id(identity: dict[str, object]) -> str:
+    """Hash the canonical JSON representation of all experiment inputs."""
+    encoded = json.dumps(identity, sort_keys=True, separators=(",", ":"), allow_nan=False)
+    return sha256(encoded.encode("utf-8")).hexdigest()
+
+
+def _experiment_matches(
+    payload: dict[str, Any], typed_data_signature: str | None, expected: str | None
+) -> bool:
+    """Validate versioned provenance and distinguish it from legacy compatible history."""
+    if "experiment" not in payload and "experiment_id" not in payload:
+        return expected is None
+    experiment: object = payload.get("experiment")
+    actual: object = payload.get("experiment_id")
+    if not isinstance(experiment, dict) or not isinstance(actual, str):
+        return False
+    identity = cast(dict[str, object], experiment)
+    dataset = identity.get("typed_data_signature")
+    return (
+        identity.get("schema") == 1
+        and isinstance(dataset, str)
+        and (typed_data_signature is None or dataset == typed_data_signature)
+        and all(
+            identity.get(key) == payload.get(key)
+            for key in (
+                "data_signature",
+                "target",
+                "target_type",
+                "categorical_features",
+                "excluded_features",
+            )
+        )
+        and actual == benchmark_experiment_id(identity)
+        and (expected is None or expected == actual)
+    )
 
 
 def decode_json(text: str) -> object:

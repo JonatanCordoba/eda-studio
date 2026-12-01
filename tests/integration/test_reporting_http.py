@@ -70,6 +70,7 @@ def test_benchmark_is_attached_only_when_signature_target_and_task_match(tmp_pat
     path.write_text(json.dumps(benchmark), encoding="utf-8")
     matched = build_analysis_report(frame, "churn", "classification", benchmark_path=path)
     assert matched["recommendation"]["benchmark_available"] is True
+    assert matched["meta"]["benchmark_match"] == "compatible_history"
     assert matched["recommendation"]["existing_cv_leader"]["model"] == "LogisticRegression"
     stale = build_analysis_report(frame, "revenue", "regression", benchmark_path=path)
     assert stale["recommendation"]["benchmark_available"] is False
