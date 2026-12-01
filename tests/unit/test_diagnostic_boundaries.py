@@ -182,11 +182,13 @@ def test_analysis_overview_describes_original_data_and_roles() -> None:
         ],
     }
     assert [row["Feature"] for row in overview["describe"]] == list(frame.columns)
+    assert all(next(iter(row)) == "Feature" and "index" not in row for row in overview["describe"])
     numeric = overview["describe"][0]
     assert (numeric["count"], numeric["50%"], numeric["max"]) == (40, 18.5, 38)
     assert isclose(numeric["mean"], 18.55)
     assert numeric["top"] is None
     distributions = report["distributions"]
+    assert [row["dtype"] for row in distributions] == [str(dtype) for dtype in frame.dtypes]
     assert [
         (row["feature"], row["role"], row["kind"], row["count"], row["missing"])
         for row in distributions
@@ -267,22 +269,42 @@ def test_diagnostic_feature_evidence_with_tied_ranks(
     """Report task-specific associations, tied ranks, and undefined support."""
     frame = pd.DataFrame(
         {
-            "squared": [0, -1, -4, -9, -16, -25, -36, -49],
-            "kind": ["a"] * 3 + ["b"] * 5,
-            "aux": [0, 1, 2, 3, 4, 5, 6, np.nan],
-            "unknown": [np.nan] * 8,
-            "target": list(range(8)) if task == "regression" else [0] * 4 + [1] * 4,
+            "squared": [0, -1, -4, -9, -16, -25, -36, -49, 100],
+            "kind": ["a"] * 3 + ["b"] * 5 + ["unlabeled"],
+            "aux": [0, 1, 2, 3, 4, 5, 6, np.nan, 100],
+            "unknown": [np.nan] * 8 + [100],
+            "target": [*(range(8) if task == "regression" else [0] * 4 + [1] * 4), np.nan],
         }
     )
     original = frame.copy(deep=True)
 
-    def known_mi(*_arguments: object) -> dict[str, float]:
+    def known_mi(
+        features: pd.DataFrame,
+        target: pd.Series[Any],
+        numeric: list[str],
+        categorical: list[str],
+        task_type: TargetType,
+        neighbors: int,
+        seed: int,
+    ) -> dict[str, float]:
         """Supply tied MI estimates and an omitted estimate deterministically."""
+        assert features.shape == (8, 4) and len(target) == 8
+        assert features.index.tolist() == target.index.tolist() == list(range(8))
+        assert numeric == ["squared", "aux", "unknown"] and categorical == ["kind"]
+        assert (task_type, neighbors, seed) == (task, 2, 19)
         return {"squared": 0.1, "kind": 0.4, "aux": 0.4}
 
     monkeypatch.setattr("eda_studio.diagnostics.strategies.mutual_information_scores", known_mi)
     evidence = diagnose(
-        frame, ["squared", "kind", "aux", "unknown"], "target", task, max_pairwise_features=2
+        frame,
+        ["squared", "kind", "aux", "unknown"],
+        "target",
+        task,
+        max_pairwise_features=2,
+        high_cardinality_threshold=2,
+        redundancy_threshold=0.9,
+        n_neighbors=2,
+        random_state=19,
     )
     regression = task == "regression"
     conditional_entropy = -(log(1 / 5) / 5 + 4 * log(4 / 5) / 5) * 5 / 8
@@ -317,7 +339,31 @@ def test_diagnostic_feature_evidence_with_tied_ranks(
         }
     )
     pd.testing.assert_frame_equal(evidence.feature_report, expected, rtol=1e-12, atol=1e-12)
-    assert evidence.summary["pairwise_features_evaluated"] == ["aux", "kind"]
+    summary = {key: value for key, value in evidence.summary.items() if key != "findings"}
+    assert summary == {
+        "target": "target",
+        "target_type": task,
+        "n_rows_used": 8,
+        "n_rows_dropped_for_target": 1,
+        "n_features": 4,
+        "n_numeric_features": 3,
+        "n_categorical_features": 1,
+        "categorical_share": 0.25,
+        "high_cardinality_threshold": 2,
+        "high_cardinality_features": ["kind"],
+        "class_count": None if regression else 2,
+        "class_imbalance_ratio": None if regression else 1.0,
+        "redundancy_threshold": 0.9,
+        "n_pairs_evaluated": 1,
+        "pairwise_truncated": True,
+        "pairwise_features_evaluated": ["aux", "kind"],
+        "n_pairs_flagged": 0,
+        "notes": [
+            "Small sample: association estimates and MI rankings may be unstable.",
+            "One or more predictors are entirely missing.",
+            "Pairwise report is truncated to the MI-ranked feature subset; it is not exhaustive.",
+        ],
+    }
     assert evidence.summary["findings"] == [
         {
             "code": "pairwise_truncated",
@@ -386,6 +432,7 @@ def test_pairwise_metrics_follow_semantic_types_and_include_cutoff() -> None:
     pairs = {(record["Feature 1"], record["Feature 2"]): record for record in records}
     numeric = pairs["x", "neg_x"]
     assert numeric["Relationship"] == "Numeric\u2013numeric"
+    assert numeric["Metric"] == "Pearson |r|"
     assert isclose(float(numeric["Association"]), 1.0)
     assert isclose(float(numeric["Pearson |r|"]), 1.0)
     assert isclose(float(numeric["Spearman |rho|"]), 1.0)
@@ -398,6 +445,55 @@ def test_pairwise_metrics_follow_semantic_types_and_include_cutoff() -> None:
     assert nominal["Metric"] == "Bias-corrected Cramer's V"
     assert isclose(float(nominal["Theil U (Feature 1 | Feature 2)"]), 1.0)
     assert isclose(float(nominal["Theil U (Feature 2 | Feature 1)"]), 0.5)
+
+
+def test_pairwise_evidence_orders_defined_scores_and_retains_undefined_pairs() -> None:
+    """Rank pair evidence by association and leave inapplicable metrics unavailable."""
+    frame = pd.DataFrame(
+        {
+            "x": range(8),
+            "curve": [0, -1, -4, -9, -16, -25, -36, -49],
+            "label": ["a"] * 4 + ["b"] * 4,
+            "constant": [1.0] * 8,
+            "target": [0, 1] * 4,
+        }
+    )
+    report = diagnose(
+        frame,
+        ["x", "curve", "label", "constant"],
+        "target",
+        "classification",
+        redundancy_threshold=0.9,
+    )
+    pairs = report.pair_report
+    defined = pairs.iloc[:3].reset_index(drop=True)
+    expected = pd.DataFrame(
+        {
+            "Feature 1": ["x", "x", "curve"],
+            "Feature 2": ["curve", "label", "label"],
+            "Relationship": [
+                "Numeric\u2013numeric",
+                "Categorical\u2013numeric",
+                "Categorical\u2013numeric",
+            ],
+            "Metric": ["Spearman |rho|", "Eta", "Eta"],
+            "Association": [1.0, sqrt(32 / 42), sqrt(1568 / 2226)],
+            "Pearson |r|": [294 / sqrt(42 * 2226), np.nan, np.nan],
+            "Spearman |rho|": [1.0, np.nan, np.nan],
+            "Eta": [np.nan, sqrt(32 / 42), sqrt(1568 / 2226)],
+            "Bias-corrected Cramer's V": [np.nan] * 3,
+            "Theil U (Feature 2 | Feature 1)": [np.nan] * 3,
+            "Theil U (Feature 1 | Feature 2)": [np.nan] * 3,
+            "Flagged at threshold": [True, False, False],
+        }
+    )
+    pd.testing.assert_frame_equal(defined, expected, atol=1e-12, rtol=1e-12)
+    undefined = pairs.iloc[3:]
+    assert set(column_series(undefined, "Feature 1")) == {"x", "curve", "label"}
+    assert column_series(undefined, "Feature 2").tolist() == ["constant"] * 3
+    assert column_series(undefined, "Association").isna().all()
+    assert not column_series(undefined, "Flagged at threshold").any()
+    assert report.summary["n_pairs_flagged"] == 1
 
 
 @pytest.mark.parametrize(("rows", "small"), [(999, True), (1000, False)])
@@ -545,6 +641,16 @@ def test_numeric_distribution_moments_keep_scale_and_shape(scale: float) -> None
     assert box["skewness"] == 0.0
     assert isclose(box["kurtosis"], 1.5, rel_tol=1e-12)
     assert (box["min"], box["median"], box["max"]) == (-scale, 0.0, scale)
+
+
+@pytest.mark.parametrize(("values", "skewness"), [([0.0, 1.0], None), ([0.0, 1.0, 2.0], 0.0)])
+def test_numeric_distribution_requires_support_for_shape_statistics(
+    values: list[float], skewness: float | None
+) -> None:
+    """Expose skewness after three observations and kurtosis only after four."""
+    summary = distribution_for_column(pd.Series(values), is_target=False, task_type="regression")
+    assert summary["box"]["skewness"] == skewness
+    assert summary["box"]["kurtosis"] is None
 
 
 def test_forced_categorical_distribution_preserves_totals_when_plotting_fewer_levels() -> None:
@@ -792,3 +898,18 @@ def test_recommendation_distinguishes_zero_scores_from_unusable_gaps(
     assert "Ridge currently leads on Mean RMSE (0)" in report["cv_based_guidance"]
     gap_note = next(note for note in report["rationale"] if "held-out-fold gaps" in note)
     assert "RMSE=0" in gap_note and "MAE=" not in gap_note and "R2=" not in gap_note
+
+
+@pytest.mark.parametrize(
+    ("rows", "metric"),
+    [([], "Mean RMSE"), ([{"Model": "Ridge", "": 0}], "")],
+)
+def test_recommendation_requires_candidates_and_a_named_primary_metric(
+    ranked_regression_report: DiagnosticReport, rows: list[dict[str, object]], metric: str
+) -> None:
+    """Avoid reporting a leader from empty score rows or an unnamed metric."""
+    artifact = {"scores": rows, "summary": {"primary_metric": metric}}
+    recommendation = build_model_recommendation(ranked_regression_report, artifact)
+    assert recommendation["benchmark"] == artifact
+    assert recommendation["existing_cv_leader"] is None
+    assert "no empirical ranking" in recommendation["cv_based_guidance"]
