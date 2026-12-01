@@ -22,6 +22,9 @@ from eda_studio.application import (
     run_benchmark,
 )
 from eda_studio.cli import benchmark_main, main
+from eda_studio.config import DEMO_DATA, OUTPUT_DIR
+from eda_studio.contracts import BenchmarkReport, TargetType
+from eda_studio.data.sources import read_dataset
 from eda_studio.reporting.storage import benchmark_experiment_id, load_matching_benchmark
 
 
@@ -132,6 +135,77 @@ def test_analysis_and_benchmark_cli(
     assert (
         load_matching_benchmark(*cache_scope, expected_experiment_id=saved["experiment_id"]) is None
     )
+
+
+@pytest.mark.parametrize("explicit", [False, True])
+def test_benchmark_cli_forwards_default_and_selected_experiment(
+    source: Path,
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+    explicit: bool,
+) -> None:
+    """Keep the installed benchmark command and its application request in agreement."""
+    output = tmp_path / "baseline scores.json" if explicit else OUTPUT_DIR / "benchmark.json"
+    report_output = tmp_path / "analysis report.json" if explicit else OUTPUT_DIR / "report.json"
+    input_path = source if explicit else DEMO_DATA
+    seen: list[tuple[str, TargetType, dict[str, object]]] = []
+    scores = pd.DataFrame({"Model": ["Demo"], "Mean RMSE": [1.5]})
+
+    def run(
+        frame: pd.DataFrame, target: str, task: TargetType, **options: object
+    ) -> tuple[BenchmarkReport, Path, Path]:
+        """Capture one complete explicit experiment request without repeating estimator fits."""
+        pd.testing.assert_frame_equal(frame, read_dataset(input_path))
+        seen.append((target, task, options))
+        return BenchmarkReport(scores, {}), output, report_output
+
+    monkeypatch.setattr(app, "run_benchmark", run)
+    flags = [
+        "--input",
+        str(source),
+        "--source-name",
+        "selected data.csv",
+        "--target",
+        "target",
+        "--task",
+        "regression",
+        "--categorical",
+        "category",
+        "--exclude",
+        "x",
+        "--group-column",
+        "group",
+        "--cv-splits",
+        "3",
+        "--tree-estimators",
+        "27",
+        "--output",
+        str(output),
+        "--report-output",
+        str(report_output),
+    ]
+    monkeypatch.setattr(sys, "argv", ["eda-studio-benchmark", *(flags if explicit else [])])
+    with warnings.catch_warnings():
+        benchmark_main()
+    expected = {
+        "source_name": "selected data.csv" if explicit else str(DEMO_DATA),
+        "categorical": ["category"] if explicit else [],
+        "exclude": ["x"] if explicit else [],
+        "group_column": "group" if explicit else None,
+        "cv_splits": 3 if explicit else 5,
+        "tree_estimators": 27 if explicit else 200,
+        "output": output,
+        "report_output": report_output,
+    }
+    target, task = ("target", "regression") if explicit else ("churn", "classification")
+    assert seen == [(target, task, expected)]
+    console = capsys.readouterr()
+    assert console.err == ""
+    lines = console.out.splitlines()
+    assert lines[0].startswith("Baseline CV complete.")
+    assert lines[1:3] == scores.to_string(index=False).splitlines()
+    assert lines[-2:] == [f"Saved: {output}", f"Refreshed dashboard report: {report_output}"]
 
 
 def test_cli_rejects_invalid_invocations(source: Path, monkeypatch: pytest.MonkeyPatch) -> None:
