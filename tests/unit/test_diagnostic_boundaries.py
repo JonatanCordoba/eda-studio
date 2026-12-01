@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from math import isclose, sqrt
+from math import isclose, log, sqrt
 from typing import Any, cast
 
 import numpy as np
@@ -10,7 +10,7 @@ import pandas as pd
 import pytest
 
 from eda_studio.application import build_analysis_report, diagnose_and_recommend
-from eda_studio.contracts import DiagnosticReport
+from eda_studio.contracts import DiagnosticReport, TargetType
 from eda_studio.data.schema import column_series
 from eda_studio.diagnostics.associations import cramers_v_bias_corrected, mutual_information_scores
 from eda_studio.diagnostics.distributions import distribution_for_column
@@ -136,6 +136,83 @@ def test_bounded_scan_with_sufficient_ranked_features_and_datetimes() -> None:
     assert evidence.summary["pairwise_truncated"] is True
     assert len(evidence.summary["pairwise_features_evaluated"]) == 2
     assert any("Datetime columns" in note for note in evidence.summary["notes"])
+
+
+@pytest.mark.parametrize("task", ["regression", "classification"])
+def test_diagnostic_feature_evidence_with_tied_ranks(
+    task: TargetType, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Report task-specific associations, tied ranks, and undefined support."""
+    frame = pd.DataFrame(
+        {
+            "squared": [0, -1, -4, -9, -16, -25, -36, -49],
+            "kind": ["a"] * 3 + ["b"] * 5,
+            "aux": [0, 1, 2, 3, 4, 5, 6, np.nan],
+            "unknown": [np.nan] * 8,
+            "target": list(range(8)) if task == "regression" else [0] * 4 + [1] * 4,
+        }
+    )
+    original = frame.copy(deep=True)
+
+    def known_mi(*_arguments: object) -> dict[str, float]:
+        """Supply tied MI estimates and an omitted estimate deterministically."""
+        return {"squared": 0.1, "kind": 0.4, "aux": 0.4}
+
+    monkeypatch.setattr("eda_studio.diagnostics.strategies.mutual_information_scores", known_mi)
+    evidence = diagnose(
+        frame, ["squared", "kind", "aux", "unknown"], "target", task, max_pairwise_features=2
+    )
+    regression = task == "regression"
+    conditional_entropy = -(log(1 / 5) / 5 + 4 * log(4 / 5) / 5) * 5 / 8
+    expected = pd.DataFrame(
+        {
+            "Feature": ["aux", "kind", "squared", "unknown"],
+            "Type": ["Numeric", "Categorical", "Numeric", "Numeric"],
+            "Missing Rate": [1 / 8, 0, 0, 1],
+            "Cardinality": [7, 2, 8, 0],
+            "Pearson r": [1, np.nan, -294 / sqrt(42 * 2226), np.nan]
+            if regression
+            else [np.nan] * 4,
+            "Spearman rho": [1, np.nan, -1, np.nan] if regression else [np.nan] * 4,
+            "Eta": [np.nan, sqrt(5 / 7), np.nan, np.nan]
+            if regression
+            else [sqrt(3 / 4), np.nan, sqrt(1568 / 2226), np.nan],
+            "Bias-corrected Cramer's V": [
+                np.nan,
+                np.nan if regression else sqrt(8 / 15),
+                np.nan,
+                np.nan,
+            ],
+            "Theil's U (target | feature)": [
+                np.nan,
+                np.nan if regression else 1 - conditional_entropy / log(2),
+                np.nan,
+                np.nan,
+            ],
+            "Mutual Information (nats)": [0.4, 0.4, 0.1, np.nan],
+            "MI Rank": [1, 1, 3, np.nan],
+            "MI Percentile": [5 / 6, 5 / 6, 1 / 3, np.nan],
+        }
+    )
+    pd.testing.assert_frame_equal(evidence.feature_report, expected, rtol=1e-12, atol=1e-12)
+    assert evidence.summary["pairwise_features_evaluated"] == ["aux", "kind"]
+    assert evidence.summary["findings"] == [
+        {
+            "code": "pairwise_truncated",
+            "scope": "feature_pairs",
+            "severity": "info",
+            "support": 2,
+            "reason": "Configured pairwise feature limit",
+        },
+        {
+            "code": "undefined_mi",
+            "scope": "unknown",
+            "severity": "info",
+            "support": 0,
+            "reason": "Insufficient usable feature variation or support",
+        },
+    ]
+    pd.testing.assert_frame_equal(frame, original)
 
 
 @pytest.mark.parametrize("feature", ["x", "category"])
