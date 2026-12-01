@@ -52,6 +52,24 @@ def test_regression_report_and_json_round_trip(tmp_path: Path) -> None:
     assert loaded["meta"]["target"] == "revenue"
 
 
+def test_compatible_benchmark_without_scores_has_no_cv_leader(tmp_path: Path) -> None:
+    """Preserve an attached failed-fold artifact without claiming model performance."""
+    frame = read_dataset(DEMO_DATA)
+    benchmark = {
+        "data_signature": dataframe_signature(frame),
+        "target": "revenue",
+        "target_type": "regression",
+        "scores": [{"Model": "Ridge", "Mean RMSE": None, "Failed Folds": 5}],
+        "summary": {"primary_metric": "Mean RMSE", "cv_splits": 5},
+    }
+    path = write_report(benchmark, tmp_path / "benchmark.json")
+    report = build_analysis_report(frame, "revenue", "regression", benchmark_path=path)
+    assert report["meta"]["benchmark_match"] == "compatible_history"
+    assert report["benchmark"] == benchmark
+    assert report["recommendation"]["benchmark_available"] is True
+    assert report["recommendation"]["existing_cv_leader"] is None
+
+
 def test_benchmark_is_attached_only_when_signature_target_and_task_match(tmp_path: Path) -> None:
     """Check benchmark is attached only when signature target and task match."""
     frame = read_dataset(DEMO_DATA)

@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from math import isnan
+from math import isfinite, isnan
 from typing import Any, SupportsFloat, SupportsIndex, cast
 
 import pandas as pd
@@ -279,40 +279,60 @@ def _benchmark_evidence(
     benchmark: dict[str, Any] | None,
 ) -> tuple[dict[str, Any] | None, str, dict[str, Any] | None, str]:
     """Summarize an existing benchmark without executing training."""
-    best_cv_model = None
-    cv_warning = "No matching cross-validation results are attached. No predictive models were trained for this recommendation."
-    benchmark_view = None
-    cv_based_guidance = "No prior CV metrics are attached; this is an EDA-based shortlist, not an empirical ranking."
-    if benchmark is not None:
-        score_rows = benchmark.get("scores", [])
-        metric = benchmark.get("summary", {}).get("primary_metric")
-        if score_rows and metric:
-            leader_row = score_rows[0]
-            gap_fields = {
-                key.replace("Train-CV Gap ", ""): value
-                for key, value in leader_row.items()
-                if key.startswith("Train-CV Gap ")
-            }
+    if benchmark is None:
+        return (
+            None,
+            "No matching cross-validation results are attached. No predictive models were trained for this recommendation.",
+            None,
+            "No prior CV metrics are attached; this is an EDA-based shortlist, not an empirical ranking.",
+        )
+
+    summary = benchmark.get("summary", {})
+    score_rows = benchmark.get("scores", [])
+    benchmark_view = {"summary": summary, "scores": score_rows}
+    metric = summary.get("primary_metric")
+    if score_rows and isinstance(metric, str) and metric:
+        leader_row = score_rows[0]
+        model = leader_row.get("Model")
+        score = _cv_score(leader_row.get(metric))
+        if isinstance(model, str) and model and score is not None:
             best_cv_model = {
-                "model": leader_row.get("Model"),
+                "model": model,
                 "metric": metric,
-                "value": leader_row.get(metric),
-                "train_cv_gaps": gap_fields,
+                "value": score,
+                "train_cv_gaps": {
+                    key.removeprefix("Train-CV Gap "): _cv_score(value)
+                    for key, value in leader_row.items()
+                    if key.startswith("Train-CV Gap ")
+                },
             }
-            cv_warning = benchmark.get("summary", {}).get(
+            cv_warning = summary.get(
                 "selection_warning",
                 "Previously generated baseline CV results are descriptive; confirm finalists on untouched validation data.",
             )
             cv_based_guidance = (
-                f"Among the previously evaluated fixed baselines, {best_cv_model['model']} "
-                f"currently leads on {best_cv_model['metric']} ({best_cv_model['value']}). "
+                f"Among the previously evaluated fixed baselines, {model} "
+                f"currently leads on {metric} ({score}). "
                 "Review training-to-CV gaps, fold variability and an untouched test set before selecting it."
             )
-        benchmark_view = {
-            "summary": benchmark.get("summary", {}),
-            "scores": score_rows,
-        }
-    return best_cv_model, cv_warning, benchmark_view, cv_based_guidance
+            return best_cv_model, cv_warning, benchmark_view, cv_based_guidance
+    return (
+        None,
+        "The attached cross-validation results contain no usable leading score.",
+        benchmark_view,
+        "Use the feature evidence to shortlist candidates. The attached results provide no empirical ranking.",
+    )
+
+
+def _cv_score(value: object) -> int | float | None:
+    """Return a usable JSON score while keeping zero distinct from missing evidence."""
+    if isinstance(value, bool):
+        return None
+    if isinstance(value, int):
+        return value
+    if isinstance(value, float) and isfinite(value):
+        return value
+    return None
 
 
 def _shape_candidates(summary: dict[str, Any], metric_evidence: list[dict[str, Any]]) -> list[str]:

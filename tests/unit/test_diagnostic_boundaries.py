@@ -717,3 +717,60 @@ def test_recommendation_keeps_missing_scores_absent_from_type_specific_metrics(
     assert report["existing_cv_leader"] is None
     assert report["benchmark"] is None
     assert report["candidate_models"] == diagnostic.recommendation.candidate_models
+
+
+@pytest.mark.parametrize(
+    ("model", "score"),
+    [
+        ("Ridge", None),
+        ("Ridge", True),
+        ("Ridge", "0.5"),
+        ("Ridge", float("inf")),
+        ("Ridge", float("nan")),
+        ("", 0.5),
+        (None, 0.5),
+    ],
+)
+def test_recommendation_withholds_unusable_cv_leader(
+    ranked_regression_report: DiagnosticReport, model: object, score: object
+) -> None:
+    """Keep the attached evidence visible when it cannot substantiate a leader."""
+    benchmark = {
+        "scores": [{"Model": model, "Mean RMSE": score, "Failed Folds": 5}],
+        "summary": {"primary_metric": "Mean RMSE"},
+    }
+    report = build_model_recommendation(ranked_regression_report, benchmark)
+    assert report["benchmark_available"] is True
+    assert report["benchmark"] == benchmark
+    assert report["existing_cv_leader"] is None
+    assert "no usable leading score" in report["cv_interpretation"]
+    assert "no empirical ranking" in report["cv_based_guidance"]
+
+
+def test_recommendation_distinguishes_zero_scores_from_unusable_gaps(
+    ranked_regression_report: DiagnosticReport,
+) -> None:
+    """Report a perfect validation score without formatting malformed gap values."""
+    benchmark = {
+        "scores": [
+            {
+                "Model": "Ridge",
+                "Mean RMSE": 0,
+                "Train-CV Gap RMSE": 0.0,
+                "Train-CV Gap MAE": "unavailable",
+                "Train-CV Gap R2": None,
+            }
+        ],
+        "summary": {"primary_metric": "Mean RMSE"},
+    }
+    report = build_model_recommendation(ranked_regression_report, benchmark)
+    assert report["benchmark"] == benchmark
+    assert report["existing_cv_leader"] == {
+        "model": "Ridge",
+        "metric": "Mean RMSE",
+        "value": 0,
+        "train_cv_gaps": {"RMSE": 0.0, "MAE": None, "R2": None},
+    }
+    assert "Ridge currently leads on Mean RMSE (0)" in report["cv_based_guidance"]
+    gap_note = next(note for note in report["rationale"] if "held-out-fold gaps" in note)
+    assert "RMSE=0" in gap_note and "MAE=" not in gap_note and "R2=" not in gap_note
