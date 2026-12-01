@@ -4,24 +4,30 @@ from __future__ import annotations
 
 import json
 import runpy
+import socket
 import subprocess
 import warnings
 from collections.abc import Iterator
+from concurrent.futures import ThreadPoolExecutor
 from http.client import HTTPConnection, HTTPMessage
 from http.server import ThreadingHTTPServer
+from io import BytesIO, StringIO
 from pathlib import Path
-from threading import Thread
-from typing import Any
+from threading import Event, Thread
+from typing import Any, TextIO
 
+import pandas as pd
 import pytest
 
 from eda_studio import server as dashboard
+from eda_studio.data.schema import dataframe_signature
+from eda_studio.reporting.storage import decode_json
 
 
 @pytest.fixture
 def endpoint(tmp_path: Path) -> Iterator[int]:
     """Start an isolated real HTTP listener with private artifact paths."""
-    server = ThreadingHTTPServer(
+    server = dashboard.DashboardHTTPServer(
         ("127.0.0.1", 0),
         dashboard.make_handler(tmp_path / "report.json", tmp_path / "benchmark.json"),
     )
@@ -145,8 +151,77 @@ def test_benchmark_resource_limits(endpoint: int, tmp_path: Path, value: object)
     assert not (tmp_path / "benchmark.json").exists()
 
 
+def test_upload_slot_is_acquired_before_body_parsing(
+    endpoint: int, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """A busy analysis rejects a second upload and leaves health checks available."""
+    entered = Event()
+    resume = Event()
+    parse = dashboard.read_csv_stream
+
+    def pause(stream: TextIO) -> pd.DataFrame:
+        """Pause the first ordinary upload at the parser boundary."""
+        assert not entered.is_set()
+        entered.set()
+        assert resume.wait(8)
+        return parse(stream)
+
+    monkeypatch.setattr(dashboard, "read_csv_stream", pause)
+    body = json.dumps(upload())
+    headers = {"Content-Type": "application/json"}
+    with ThreadPoolExecutor(max_workers=1) as pool:
+        first = pool.submit(request, endpoint, "POST", "/api/analyze", body, headers)
+        try:
+            assert entered.wait(5)
+            assert request(endpoint, "POST", "/api/analyze", body, headers)[0] == 503
+            assert request(endpoint, "GET", "/api/health")[0] == 200
+        finally:
+            resume.set()
+        assert first.result(timeout=10)[0] == 200
+    monkeypatch.setattr(dashboard, "read_csv_stream", parse)
+    assert request(endpoint, "POST", "/api/analyze", body, headers)[0] == 200
+
+
 @pytest.mark.parametrize(
-    ("outcome", "expected"), [("timeout", 504), ("failed", 422), ("missing", 500), ("stale", 500)]
+    ("lengths", "body", "message"),
+    [
+        ([], b"", "Content-Length"),
+        (["1", "1"], b" ", "Content-Length"),
+        (["\uff15"], b" ", "Content-Length"),
+        (["unknown"], b" ", "Content-Length"),
+        (["4"], b"{}", "Incomplete"),
+    ],
+)
+def test_upload_reader_requires_one_complete_body(
+    lengths: list[str], body: bytes, message: str
+) -> None:
+    """Validate upload framing at the handler boundary without opening a socket."""
+    handler = object.__new__(dashboard.DashboardHandler)
+    handler.headers = HTTPMessage()
+    for length in lengths:
+        handler.headers["Content-Length"] = length
+    handler.rfile = BytesIO(body)
+    with pytest.raises(ValueError, match=message):
+        handler._read_upload()  # pyright: ignore[reportPrivateUsage]  # Test the framing boundary.
+
+
+def test_json_decoder_rejects_duplicate_nested_names() -> None:
+    """A repeated field has no unique interpretation for the request or cache."""
+    with pytest.raises(ValueError, match="Duplicate JSON object key"):
+        decode_json('{"options":{"target":"first","target":"second"}}')
+
+
+@pytest.mark.parametrize(
+    ("outcome", "expected"),
+    [
+        ("timeout", 504),
+        ("failed", 422),
+        ("missing", 500),
+        ("stale", 500),
+        ("wrong-dataset", 500),
+        ("mismatched", 500),
+        ("unavailable", 500),
+    ],
 )
 def test_benchmark_worker_failure(
     endpoint: int, tmp_path: Path, monkeypatch: pytest.MonkeyPatch, outcome: str, expected: int
@@ -154,7 +229,7 @@ def test_benchmark_worker_failure(
     """Test transport handling of worker failures without actually waiting for a timeout."""
     report = tmp_path / "report.json"
     if outcome == "stale":
-        report.write_text('{"recommendation":{"benchmark_available":false}}', encoding="utf-8")
+        report.write_text('{"recommendation":{"benchmark_available":true}}', encoding="utf-8")
     before = report.read_bytes() if report.exists() else None
 
     calls: list[tuple[list[str], dict[str, object]]] = []
@@ -164,6 +239,30 @@ def test_benchmark_worker_failure(
         calls.append((command, options))
         if outcome == "timeout":
             raise subprocess.TimeoutExpired(command, dashboard.BENCHMARK_TIMEOUT_SECONDS)
+        if outcome in {"wrong-dataset", "mismatched", "unavailable"}:
+            paths = dict(
+                arg.split("=", 1) for arg in command if arg.startswith("--") and "=" in arg
+            )
+            data = dashboard.read_csv_stream(StringIO(str(upload()["csv"])))
+            benchmark = {
+                "data_signature": "stale"
+                if outcome == "wrong-dataset"
+                else dataframe_signature(data),
+                "target": "target",
+                "target_type": "classification",
+                "scores": [{"Model": "DummyClassifier", "Mean Balanced Accuracy": 0.5}],
+                "summary": {"primary_metric": "Mean Balanced Accuracy"},
+            }
+            Path(paths["--output"]).write_text(json.dumps(benchmark), encoding="utf-8")
+            Path(paths["--report-output"]).write_text(
+                json.dumps(
+                    {
+                        "benchmark": {} if outcome == "mismatched" else benchmark,
+                        "recommendation": {"benchmark_available": outcome != "unavailable"},
+                    }
+                ),
+                encoding="utf-8",
+            )
         return subprocess.CompletedProcess(
             command, 1 if outcome == "failed" else 0, "", "private traceback"
         )
@@ -199,6 +298,60 @@ def test_non_loopback_binding_is_rejected(tmp_path: Path, monkeypatch: pytest.Mo
     monkeypatch.setattr(dashboard, "ThreadingHTTPServer", reject_bind)
     with pytest.raises(ValueError, match="loopback binding"):
         dashboard.serve_dashboard("0.0.0.0", report_path=tmp_path / "report.json")  # noqa: S104 - rejected input only
+
+
+def test_dashboard_rejects_shared_report_path(tmp_path: Path) -> None:
+    """Prevent an analysis report from overwriting its associated benchmark."""
+    path = tmp_path / "report.json"
+    with pytest.raises(ValueError, match="different paths"):
+        dashboard.make_handler(path, path)
+
+
+def test_connection_budget_releases_slots_after_dispatch_failure(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """A failed thread start frees capacity and excess connections stay out of dispatch."""
+    monkeypatch.setattr(dashboard, "MAX_HTTP_CONNECTIONS", 1)
+    accepted: list[socket.socket] = []
+
+    def dispatch(
+        server: ThreadingHTTPServer, connection: socket.socket, address: tuple[str, int]
+    ) -> None:
+        """Hold a connection at dispatch and simulate one failed thread start."""
+        accepted.append(connection)
+        if len(accepted) == 1:
+            raise RuntimeError("thread start failed")
+
+    def failed_cleanup(
+        server: ThreadingHTTPServer, connection: socket.socket, address: tuple[str, int]
+    ) -> None:
+        """Exercise the fallback cleanup after the parent thread handler fails."""
+        raise OSError("connection cleanup failed")
+
+    monkeypatch.setattr(ThreadingHTTPServer, "process_request", dispatch)
+    monkeypatch.setattr(ThreadingHTTPServer, "process_request_thread", failed_cleanup)
+    handler = dashboard.make_handler(tmp_path / "report.json", tmp_path / "benchmark.json")
+    with dashboard.DashboardHTTPServer(("127.0.0.1", 0), handler) as server:
+        failed, peer_a = socket.socketpair()
+        active, peer_b = socket.socketpair()
+        extra, peer_c = socket.socketpair()
+        with failed, peer_a, active, peer_b, extra, peer_c:
+            address = ("127.0.0.1", 0)
+            with pytest.raises(RuntimeError, match="thread start failed"):
+                server.process_request(failed, address)
+            server.process_request(active, address)
+            with ThreadPoolExecutor(max_workers=1) as pool:
+                future = pool.submit(server.process_request, extra, address)
+                try:
+                    future.result(timeout=1)
+                    assert accepted == [failed, active]
+                    assert extra.fileno() == -1
+                finally:
+                    server.process_request_thread(active, address)
+            assert active.fileno() == -1
+            server.process_request(failed, address)
+            assert accepted == [failed, active, failed]
+            server.process_request_thread(failed, address)
 
 
 def test_dashboard_closes_listener_on_interrupt(

@@ -11,8 +11,9 @@ from dataclasses import dataclass
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from io import StringIO
 from pathlib import Path
+from socket import socket
 from tempfile import TemporaryDirectory
-from threading import Lock, Thread
+from threading import BoundedSemaphore, Lock, Thread
 from typing import Any, cast
 from urllib.parse import urlparse
 
@@ -20,11 +21,17 @@ import pandas as pd
 
 from eda_studio import __version__
 from eda_studio.application import build_analysis_report
-from eda_studio.config import BENCHMARK_TIMEOUT_SECONDS, DEMO_REPORT, MAX_UPLOAD_BYTES, WEB_DIR
+from eda_studio.config import (
+    BENCHMARK_TIMEOUT_SECONDS,
+    DEMO_REPORT,
+    MAX_HTTP_CONNECTIONS,
+    MAX_UPLOAD_BYTES,
+    WEB_DIR,
+)
 from eda_studio.contracts import TargetType
-from eda_studio.data.schema import parse_task_type
+from eda_studio.data.schema import dataframe_signature, parse_task_type
 from eda_studio.data.sources import read_csv_stream
-from eda_studio.reporting.storage import write_report
+from eda_studio.reporting.storage import decode_json, load_matching_benchmark, write_report
 
 
 @dataclass(frozen=True)
@@ -39,6 +46,43 @@ class UploadRequest:
     filename: str
     cv_splits: object
     tree_estimators: object
+
+
+class DashboardHTTPServer(ThreadingHTTPServer):
+    """Limit accepted connections before allocating handler threads."""
+
+    def __init__(
+        self, server_address: tuple[str, int], handler: type[BaseHTTPRequestHandler]
+    ) -> None:
+        """Create the listener and its connection budget."""
+        self._connection_slots = BoundedSemaphore(MAX_HTTP_CONNECTIONS)
+        super().__init__(server_address, handler)
+
+    def process_request(
+        self, request: socket | tuple[bytes, socket], client_address: tuple[str, int]
+    ) -> None:
+        """Close excess connections without creating a thread or waiting for a slot."""
+        if not self._connection_slots.acquire(blocking=False):
+            self.shutdown_request(request)
+            return
+        try:
+            super().process_request(request, client_address)
+        except BaseException:
+            self._connection_slots.release()
+            raise
+
+    def process_request_thread(
+        self, request: socket | tuple[bytes, socket], client_address: tuple[str, int]
+    ) -> None:
+        """Return the connection slot after normal handling or a handler failure."""
+        try:
+            super().process_request_thread(request, client_address)
+        except Exception:
+            # The parent handles handler errors, but cleanup itself can fail.
+            self.handle_error(request, client_address)
+            self.shutdown_request(request)
+        finally:
+            self._connection_slots.release()
 
 
 def _column_list(value: object, name: str) -> list[str]:
@@ -218,7 +262,7 @@ class DashboardHandler(BaseHTTPRequestHandler):
         if not self._local_request():
             self._json(403, {"error": "Non-local request rejected."})
             return
-        if self.headers.get_content_type() != "application/json" or self.headers.get(
+        if self.headers.get_content_type() != "application/json" or self.headers.get_all(
             "Transfer-Encoding"
         ):
             self._json(415, {"error": "Expected a JSON request with Content-Length."})
@@ -227,15 +271,14 @@ class DashboardHandler(BaseHTTPRequestHandler):
         if path not in {"/api/analyze", "/api/benchmark"}:
             self._json(404, {"error": "Unknown API endpoint."})
             return
+        if not self.benchmark_lock.acquire(blocking=False):
+            self._json(503, {"error": "An analysis or benchmark is already in progress."})
+            return
         operation = "benchmark" if path == "/api/benchmark" else "analysis"
         try:
-            length = int(self.headers.get("Content-Length", "0"))
-            if length <= 0:
-                raise ValueError("Request body is empty.")
-            if length > MAX_UPLOAD_BYTES:
-                self._json(413, {"error": "CSV upload exceeds the 50 MB limit."})
+            request = self._read_upload()
+            if request is None:
                 return
-            request = _parse_upload(json.loads(self.rfile.read(length).decode("utf-8")))
             frame = read_csv_stream(StringIO(request.csv_text.lstrip("\ufeff")))
             if request.target not in frame.columns:
                 raise ValueError(
@@ -244,44 +287,65 @@ class DashboardHandler(BaseHTTPRequestHandler):
             if operation == "analysis":
                 self._analyze(frame, request)
             else:
-                self._benchmark(request)
+                self._benchmark(frame, request)
         except (
             UnicodeDecodeError,
             json.JSONDecodeError,
             pd.errors.ParserError,
             ValueError,
             TypeError,
+            RecursionError,
         ) as exc:
             self._json(400, {"error": str(exc)})
         except Exception:  # transport boundary: fail operation, do not disclose internals
             self._json(
                 500, {"error": f"{operation.capitalize()} failed. Run the CLI locally for details."}
             )
+        finally:
+            self.benchmark_lock.release()
+
+    def _read_upload(self) -> UploadRequest | None:
+        """Read one bounded JSON body after the operation has acquired its slot."""
+        lengths = self.headers.get_all("Content-Length") or []
+        if len(lengths) != 1 or not lengths[0].isascii() or not lengths[0].isdecimal():
+            raise ValueError("Expected one decimal Content-Length header.")
+        length = int(lengths[0])
+        if length == 0:
+            raise ValueError("Request body is empty.")
+        if length > MAX_UPLOAD_BYTES:
+            self._json(413, {"error": "CSV upload exceeds the 50 MB limit."})
+            return None
+        body = self.rfile.read(length)
+        if len(body) != length:
+            raise ValueError("Incomplete request body.")
+        return _parse_upload(decode_json(body.decode("utf-8")))
 
     def _analyze(self, frame: pd.DataFrame, request: UploadRequest) -> None:
-        """Run descriptive diagnostics and serialize writes to shared storage."""
-        with self.benchmark_lock:
-            report = build_analysis_report(
-                frame,
-                request.target,
-                request.task_type,
-                categorical_features=request.categorical,
-                excluded_features=request.excluded,
-                source_name=request.filename,
-                benchmark_path=self.benchmark_path,
-            )
-            write_report(report, self.report_path)
+        """Run descriptive diagnostics inside the admitted upload operation."""
+        report = build_analysis_report(
+            frame,
+            request.target,
+            request.task_type,
+            categorical_features=request.categorical,
+            excluded_features=request.excluded,
+            source_name=request.filename,
+            benchmark_path=self.benchmark_path,
+        )
+        write_report(report, self.report_path)
         self._json(200, {"status": "ok", "report": report})
 
-    def _benchmark(self, request: UploadRequest) -> None:
-        """Invoke the bounded benchmark worker with a fixed executable and no shell."""
+    def _benchmark(self, frame: pd.DataFrame, request: UploadRequest) -> None:
+        """Publish only an admitted worker's fresh and matching pair of artifacts."""
         cv_splits = _bounded_integer(request.cv_splits, "cv_splits", 2, 10)
         tree_estimators = _bounded_integer(request.tree_estimators, "tree_estimators", 10, 1000)
-        with self.benchmark_lock, TemporaryDirectory(prefix="eda-studio-benchmark-") as temp_dir:
-            csv_path = Path(temp_dir) / "uploaded.csv"
+        with TemporaryDirectory(prefix="eda-studio-benchmark-") as temp_dir:
+            directory = Path(temp_dir)
+            csv_path = directory / "uploaded.csv"
+            report_path = directory / "report.json"
+            benchmark_path = directory / "benchmark.json"
             csv_path.write_text(request.csv_text, encoding="utf-8")
             command = _benchmark_command(
-                request, csv_path, self.report_path, self.benchmark_path, cv_splits, tree_estimators
+                request, csv_path, report_path, benchmark_path, cv_splits, tree_estimators
             )
             try:
                 # Fixed current interpreter and module; validated values are passed as argv, never shell code.
@@ -300,15 +364,29 @@ class DashboardHandler(BaseHTTPRequestHandler):
                     422, {"error": "Benchmark execution failed; run the CLI locally for details."}
                 )
                 return
-            if not self.report_path.is_file():
+            if not report_path.is_file():
                 raise RuntimeError(
                     "Benchmark command finished but did not create the dashboard report."
                 )
-            report = json.loads(self.report_path.read_text(encoding="utf-8"))
-            if not report.get("recommendation", {}).get("benchmark_available"):
+            report = json.loads(report_path.read_text(encoding="utf-8"))
+            benchmark = load_matching_benchmark(
+                benchmark_path,
+                dataframe_signature(frame),
+                request.target,
+                request.task_type,
+                request.categorical,
+                request.excluded,
+            )
+            if (
+                benchmark is None
+                or report.get("benchmark") != benchmark
+                or not report.get("recommendation", {}).get("benchmark_available")
+            ):
                 raise RuntimeError(
                     "Benchmark completed, but the results did not match the uploaded dataset configuration."
                 )
+            write_report(benchmark, self.benchmark_path)
+            write_report(report, self.report_path)
         self._json(200, {"status": "ok", "report": report})
 
     def log_message(self, format: str, *args: object) -> None:
@@ -320,6 +398,8 @@ def make_handler(report_path: Path, benchmark_path: Path) -> type[BaseHTTPReques
     """Compose an isolated handler class with its own artifact paths and lock."""
     report = report_path.resolve()
     benchmark = benchmark_path.resolve()
+    if report == benchmark:
+        raise ValueError("Benchmark and analysis report outputs must be different paths.")
 
     class ConfiguredHandler(DashboardHandler):
         """Bind this server instance's storage and synchronization."""
@@ -345,7 +425,7 @@ def serve_dashboard(
     warnings.simplefilter("error")
     report = Path(report_path).resolve()
     benchmark = Path(benchmark_path).resolve()
-    server = ThreadingHTTPServer((host, port), make_handler(report, benchmark))
+    server = DashboardHTTPServer((host, port), make_handler(report, benchmark))
     url = f"http://{host}:{port}/"
     print(f"Dashboard running at {url}")
     print(

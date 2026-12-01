@@ -22,12 +22,8 @@ def load_matching_benchmark(
     if path is None or not path.is_file():
         return None
     try:
-        decoded: object = json.loads(
-            path.read_text(encoding="utf-8"),
-            parse_constant=_reject_constant,
-            parse_float=_parse_finite,
-        )
-    except (OSError, ValueError):
+        decoded = decode_json(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError, RecursionError):
         return None
     if not isinstance(decoded, dict):
         return None
@@ -47,6 +43,24 @@ def load_matching_benchmark(
     ):
         return None
     return payload
+
+
+def decode_json(text: str) -> object:
+    """Decode JSON without ambiguous names or nonfinite numeric values."""
+    return json.loads(
+        text,
+        object_pairs_hook=_unique_json_object,
+        parse_constant=_reject_constant,
+        parse_float=_parse_finite,
+    )
+
+
+def _unique_json_object(pairs: list[tuple[str, object]]) -> dict[str, object]:
+    """Reject duplicate keys at any object nesting level."""
+    values = dict(pairs)
+    if len(values) != len(pairs):
+        raise ValueError("Duplicate JSON object key")
+    return values
 
 
 def _reject_constant(value: str) -> None:
