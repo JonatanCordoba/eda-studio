@@ -14,7 +14,7 @@ import numpy as np
 import pandas as pd
 import pytest
 from numpy.typing import NDArray
-from sklearn.model_selection import GroupKFold, TimeSeriesSplit
+from sklearn.model_selection import GroupKFold, KFold, StratifiedKFold, TimeSeriesSplit
 
 from eda_studio.contracts import TargetType
 from eda_studio.data.schema import (
@@ -231,8 +231,83 @@ def test_rare_numeric_classes_include_task_hint() -> None:
     """Explain why continuous labels cannot support stratified classification."""
     frame = pd.DataFrame({"x": list(range(6)), "target": list(range(6))})
     X, y, positions = prepare_analysis_frame(frame, ["x"], "target", "classification")
-    with pytest.raises(ValueError, match="continuous target"):
+    with pytest.raises(ValueError, match="continuous target") as error:
         materialize_cv(frame, X, y, "target", "classification", positions, 2, 42, None, None)
+    assert "6 unique values among 6 valid rows (100.0%)" in str(error.value)
+    assert "--task regression to the CLI" in str(error.value)
+
+
+def test_class_support_summary_lists_at_most_five_unsupported_classes() -> None:
+    """Report informative examples without listing eligible groups or every rare label."""
+    unsupported = [f"rare-{i}" for i in range(7)]
+    target = [*unsupported, "eligible", "eligible", *(["common"] * 12)]
+    frame = pd.DataFrame({"x": range(len(target)), "target": target})
+    X, y, positions = prepare_analysis_frame(frame, ["x"], "target", "classification")
+    with pytest.raises(ValueError, match=r"^Stratified classification CV cannot run") as error:
+        materialize_cv(frame, X, y, "target", "classification", positions, 2, 42, None, None)
+    message = str(error.value)
+    examples = message.split("(rarest classes: ", 1)[1].split(").", 1)[0].split(", ")
+    assert len(set(examples)) == len(examples) == 5
+    assert set(examples) <= {f"{label!r}: 1" for label in unsupported}
+    assert "Every class needs at least 2 observations" in message
+    assert "only when they are semantically equivalent" in message
+    assert message.endswith("or collect more observations.")
+
+
+def test_numeric_classes_at_the_unique_share_boundary_keep_classification_guidance() -> None:
+    """A numeric label with 50% distinct values does not trigger the regression hint."""
+    frame = pd.DataFrame({"x": range(8), "target": [0, 0, 0, 0, 1, 1, 2, 3]})
+    X, y, positions = prepare_analysis_frame(frame, ["x"], "target", "classification")
+    with pytest.raises(ValueError, match="fewer than 2") as error:
+        materialize_cv(frame, X, y, "target", "classification", positions, 2, 42, None, None)
+    assert "continuous target" not in str(error.value)
+
+
+@pytest.mark.parametrize("task", ["classification", "regression"])
+@pytest.mark.parametrize("seed", [7, 41])
+def test_default_cv_uses_requested_seed_and_fold_count(
+    frame: pd.DataFrame, task: TargetType, seed: int
+) -> None:
+    """Compare materialized folds with the configured scikit-learn splitter."""
+    X, y, positions = prepare_analysis_frame(frame, ["x"], "target", task)
+    _, folds = materialize_cv(frame, X, y, "target", task, positions, 2, seed, None, None)
+    splitter = StratifiedKFold if task == "classification" else KFold
+    expected = splitter(n_splits=2, shuffle=True, random_state=seed).split(X, y)
+    assert len(folds) == 2
+    for (train, holdout), (expected_train, expected_holdout) in zip(folds, expected, strict=True):
+        np.testing.assert_array_equal(train, expected_train)
+        np.testing.assert_array_equal(holdout, expected_holdout)
+
+
+def test_group_alignment_preserves_mixed_type_labels(frame: pd.DataFrame) -> None:
+    """An explicit splitter can distinguish a numeric group from its text rendering."""
+
+    class TypedLabelSplitter:
+        """Split the two distinct group labels without fitting a model."""
+
+        def split(
+            self, X: pd.DataFrame, y: pd.Series[Any], groups: NDArray[np.object_] | None = None, /
+        ) -> Iterable[tuple[NDArray[np.intp], NDArray[np.intp]]]:
+            """Verify the original label types reach the group-aware boundary."""
+            assert groups is not None
+            assert groups.tolist() == [1] * 6 + ["1"] * 6
+            left, right = np.arange(6, dtype=np.intp), np.arange(6, 12, dtype=np.intp)
+            return [(left, right), (right, left)]
+
+    X, y, positions = prepare_analysis_frame(frame, ["x"], "target", "classification")
+    _, folds = materialize_cv(
+        frame,
+        X,
+        y,
+        "target",
+        "classification",
+        positions,
+        2,
+        42,
+        TypedLabelSplitter(),
+        [1] * 6 + ["1"] * 6,
+    )
+    assert len(folds) == 2
 
 
 def test_multiclass_and_undefined_metrics() -> None:

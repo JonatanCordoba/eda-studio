@@ -22,7 +22,7 @@ from eda_studio.application import (
     run_benchmark,
 )
 from eda_studio.cli import benchmark_main, main
-from eda_studio.reporting.storage import load_matching_benchmark
+from eda_studio.reporting.storage import benchmark_experiment_id, load_matching_benchmark
 
 
 @pytest.fixture
@@ -328,6 +328,64 @@ def test_invalid_cached_benchmark_shape(tmp_path: Path, invalid: dict[str, objec
     assert load_matching_benchmark(path, "signature", "target", "classification", [], []) is None
     path.write_text(json.dumps(valid), encoding="utf-8")
     assert load_matching_benchmark(path, "signature", "target", "classification", [], []) == valid
+
+
+@pytest.mark.parametrize(
+    ("key", "different"),
+    [
+        ("data_signature", "another dataset"),
+        ("target", "another target"),
+        ("target_type", "regression"),
+        ("categorical_features", ["another predictor"]),
+        ("excluded_features", ["another exclusion"]),
+    ],
+)
+def test_cache_rejects_conflicting_identity_even_with_matching_digest(
+    tmp_path: Path, key: str, different: object
+) -> None:
+    """An internally valid digest cannot override conflicting outer report metadata."""
+    path = tmp_path / "benchmark.json"
+    identity: dict[str, object] = {
+        "data_signature": "sample",
+        "target": "target",
+        "target_type": "classification",
+        "categorical_features": ["kind"],
+        "excluded_features": ["group"],
+    }
+    experiment = identity | {"schema": 1, "typed_data_signature": "typed-sample"}
+    report = identity | {
+        "summary": {"primary_metric": "Mean F1 Macro"},
+        "scores": [{"Model": "classic", "Mean F1 Macro": 0.5}],
+        "experiment": experiment,
+        "experiment_id": benchmark_experiment_id(experiment),
+    }
+    path.write_text(json.dumps(report), encoding="utf-8")
+    assert load_matching_benchmark(path, "sample", "target", "classification", ["kind"], ["group"])
+
+    inconsistent = experiment | {key: different}
+    report.update(experiment=inconsistent, experiment_id=benchmark_experiment_id(inconsistent))
+    path.write_text(json.dumps(report), encoding="utf-8")
+    assert (
+        load_matching_benchmark(path, "sample", "target", "classification", ["kind"], ["group"])
+        is None
+    )
+
+
+@pytest.mark.parametrize("metadata", [{"experiment": {}}, {"experiment_id": "incomplete"}])
+def test_cache_rejects_half_of_a_versioned_identity(
+    tmp_path: Path, metadata: dict[str, object]
+) -> None:
+    """A partially written identity cannot be read as an older compatible benchmark."""
+    path = tmp_path / "benchmark.json"
+    report = {
+        "data_signature": "sample",
+        "target": "target",
+        "target_type": "classification",
+        "summary": {"primary_metric": "Mean F1 Macro"},
+        "scores": [{"Model": "classic", "Mean F1 Macro": 0.5}],
+    }
+    path.write_text(json.dumps(report | metadata), encoding="utf-8")
+    assert load_matching_benchmark(path, "sample", "target", "classification", None, None) is None
 
 
 @pytest.mark.parametrize("benchmark", [False, True])

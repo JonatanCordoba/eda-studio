@@ -299,9 +299,10 @@ def test_column_profile_preserves_summary_values_and_sort_order() -> None:
     pd.testing.assert_frame_equal(actual, expected, check_exact=False, rtol=1e-14, atol=0.0)
 
 
-def test_column_profile_for_one_observed_value() -> None:
+@pytest.mark.parametrize("dtype", ["float64", "Int64", "Float64"])
+def test_column_profile_for_one_observed_value(dtype: str) -> None:
     """A singleton fills its observed fraction and has undefined sample deviation."""
-    frame = pd.DataFrame({"value": [7.0], "category": [None]})
+    frame = pd.DataFrame({"value": pd.Series([7], dtype=dtype), "category": [None]})
     result = column_profile(frame, ["value", "category"], ["value"])
     assert column_series(result, "Unique Ratio").tolist() == [0.0, 1.0]
     assert column_series(result, "Std").isna().all()
