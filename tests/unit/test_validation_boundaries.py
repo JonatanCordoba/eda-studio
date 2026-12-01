@@ -17,7 +17,12 @@ from numpy.typing import NDArray
 from sklearn.model_selection import GroupKFold, TimeSeriesSplit
 
 from eda_studio.contracts import TargetType
-from eda_studio.data.schema import prepare_analysis_frame, require_series, validate_inputs
+from eda_studio.data.schema import (
+    column_series,
+    prepare_analysis_frame,
+    require_series,
+    validate_inputs,
+)
 from eda_studio.data.sources import read_csv_stream
 from eda_studio.modeling.benchmarking import benchmark_candidates
 from eda_studio.modeling.metrics import scoring, summarize_scores
@@ -271,6 +276,8 @@ def test_benchmark_passes_the_same_validated_folds_to_every_estimator(
     """Require real estimator evaluation to reuse the caller's validated disjoint folds."""
     from eda_studio.modeling import benchmarking
 
+    source_labels = [1, "1", "__MISSING__", None, "builtins.int:1", "segment"] * 2
+    frame = frame.assign(category=pd.Series(source_labels, index=frame.index, dtype=object))
     folds = [
         (np.arange(0, 6, dtype=np.intp), np.arange(6, 12, dtype=np.intp)),
         (np.arange(6, 12, dtype=np.intp), np.arange(0, 6, dtype=np.intp)),
@@ -281,7 +288,11 @@ def test_benchmark_passes_the_same_validated_folds_to_every_estimator(
         estimator: object, X: pd.DataFrame, y: pd.Series[Any], **kwargs: object
     ) -> dict[str, NDArray[np.float64]]:
         """Check sklearn receives the ordered folds, without actually fitting in this test."""
-        assert list(X) == ["x"]
+        assert list(X) == ["x", "category"]
+        labels = column_series(X, "category")
+        assert labels.nunique() == 5
+        assert labels.isna().sum() == 2
+        assert labels.iloc[2] != "__MISSING__"
         assert len(y) == 12
         expected = kwargs["cv"]
         assert isinstance(expected, list) and len(cast(list[object], expected)) == len(folds)
@@ -302,8 +313,14 @@ def test_benchmark_passes_the_same_validated_folds_to_every_estimator(
 
     monkeypatch.setattr(benchmarking, "cross_validate", evaluate)
     report = benchmark_candidates(
-        frame, ["x"], "target", "classification", cv=FixedSplitter(folds), tree_estimators=10
+        frame,
+        ["x", "category"],
+        "target",
+        "classification",
+        cv=FixedSplitter(folds),
+        tree_estimators=10,
     )
+    assert column_series(frame, "category").tolist() == source_labels
     assert len(captured) == len(report.scores) >= 2
     assert all(split is captured[0] for split in captured)
     assert report.summary["cv_splits"] == 2

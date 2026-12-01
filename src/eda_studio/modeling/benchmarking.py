@@ -70,13 +70,11 @@ def benchmark_candidates(
     categorical_cols = [c for c in features if c not in numeric_cols]
 
     # Ensure each categorical column has one homogeneous representation and
-    # keep missing values as np.nan for SimpleImputer inside the CV pipeline.
+    # preserve type identity before the fold-local encoders see the data.
     for col in categorical_cols:
-        X[col] = (
-            column_series(X, col)
-            .map(lambda value: str(value) if pd.notna(value) else np.nan)
-            .astype(object)
-        )
+        values = column_series(X, col)
+        labels = values.map(_model_category, na_action="ignore").astype(object)
+        X[col] = labels.where(values.notna(), np.nan)
     for col in numeric_cols:
         X[col] = numeric_series(column_series(X, col)).replace([np.inf, -np.inf], np.nan)
 
@@ -185,6 +183,11 @@ def benchmark_candidates(
         "selection_warning": "Baseline comparison only. Do not treat the top row as an unbiased final performance estimate if you use these same CV results to choose/tune a model.",
     }
     return BenchmarkReport(scores=scores, summary=summary)
+
+
+def _model_category(value: object) -> str:
+    """Tag nominal scalars without letting real labels overlap the imputation value."""
+    return f"{type(value).__module__}.{type(value).__qualname__}:{value}"
 
 
 def _benchmark_software() -> dict[str, str | dict[str, str]]:
