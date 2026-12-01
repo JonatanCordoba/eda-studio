@@ -6,10 +6,13 @@ from typing import Literal
 import numpy as np
 import pandas as pd
 import pytest
+from numpy.typing import NDArray
 
+from eda_studio.contracts import TargetType
 from eda_studio.diagnostics.associations import (
     correlation_ratio,
     cramers_v_bias_corrected,
+    mutual_information_scores,
     safe_corr,
     theils_u,
 )
@@ -28,6 +31,89 @@ def test_theils_u_insufficient_paired_observations() -> None:
     """Disjoint missing values leave no observations for entropy estimation."""
     assert math.isnan(theils_u(pd.Series(["a", None]), pd.Series([None, "b"])))
     assert math.isnan(theils_u(pd.Series(["a"]), pd.Series(["b"])))
+    assert math.isclose(theils_u(pd.Series(["a", "b"]), pd.Series(["x", "y"])), 1.0)
+
+
+@pytest.mark.parametrize(
+    ("task", "requested", "neighbors"),
+    [
+        ("classification", 99, 5),
+        ("regression", 0, 1),
+    ],
+)
+def test_mutual_information_preserves_support_and_estimator_inputs(
+    task: TargetType, requested: int, neighbors: int, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Verify the task, discrete masks, bounded neighborhoods and missing-value preparation."""
+    sentinel = "__MODEL_SELECTION_MISSING__"
+    frame = pd.DataFrame(
+        {
+            "nominal": [1, "1", sentinel, sentinel + "_", "1", None],
+            "signal": [np.inf, 2, 4, np.nan, -np.inf, 3],
+            "steady": [7.0] * 6,
+            "empty": [np.nan] * 6,
+            "label": ["only", None, "only", None, "only", "only"],
+        }
+    )
+    target = (
+        pd.Series([1, "1"] * 3, dtype=object)
+        if task == "classification"
+        else pd.Series([0.5, 2.0, 4.5, 8.0, 12.5, 18.0])
+    )
+    calls: list[str] = []
+
+    def check(
+        kind: TargetType,
+        matrix: NDArray[np.float64],
+        y: NDArray[np.generic],
+        options: dict[str, object],
+    ) -> NDArray[np.float64]:
+        """Compare the estimator's actual input with a hand-built six-row fixture."""
+        calls.append(kind)
+        np.testing.assert_array_equal(
+            options["discrete_features"], [True, False, False, False, True]
+        )
+        assert (options["n_neighbors"], options["random_state"]) == (neighbors, 17)
+        np.testing.assert_array_equal(
+            matrix[:, 1:4],
+            [
+                [3, 7, 0],
+                [2, 7, 0],
+                [4, 7, 0],
+                [3, 7, 0],
+                [3, 7, 0],
+                [3, 7, 0],
+            ],
+        )
+        nominal = matrix[:, 0]
+        assert np.unique(nominal).size == 5 and nominal[1] == nominal[4]
+        assert np.unique(matrix[:, 4]).size == 2
+        np.testing.assert_array_equal(
+            y, [0, 1] * 3 if kind == "classification" else [0.5, 2.0, 4.5, 8.0, 12.5, 18.0]
+        )
+        return np.array([0.45, -0.1, 0.9, 0.8, 0.7], dtype=np.float64)
+
+    def classify(
+        matrix: NDArray[np.float64], y: NDArray[np.generic], **options: object
+    ) -> NDArray[np.float64]:
+        """Supply a controlled nominal-target estimate."""
+        return check("classification", matrix, y, options)
+
+    def regress(
+        matrix: NDArray[np.float64], y: NDArray[np.generic], **options: object
+    ) -> NDArray[np.float64]:
+        """Supply a controlled numeric-target estimate."""
+        return check("regression", matrix, y, options)
+
+    monkeypatch.setattr("sklearn.feature_selection.mutual_info_classif", classify)
+    monkeypatch.setattr("sklearn.feature_selection.mutual_info_regression", regress)
+    evidence = mutual_information_scores(
+        frame, target, ["signal", "steady", "empty"], ["nominal", "label"], task, requested, 17
+    )
+    assert calls == [task]
+    assert list(evidence) == list(frame.columns)
+    assert evidence["nominal"] == 0.45 and evidence["signal"] == 0.0
+    assert all(math.isnan(evidence[key]) for key in ("steady", "empty", "label"))
 
 
 def test_categorical_contingency_uses_only_retained_pairs() -> None:
