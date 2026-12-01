@@ -35,6 +35,28 @@ def _unused_label(preferred: str, observed: set[str]) -> str:
     )
 
 
+def _category_counts(series: pd.Series[Any]) -> list[CategoryCount]:
+    """Count category identities before choosing unique string display labels."""
+    codes, observed = pd.factorize(series.astype(object), sort=False)
+    original_labels = [str(value) for value in observed]
+    reserved = set(original_labels)
+    assigned: set[str] = set()
+    labels: list[str] = []
+    for label in original_labels:
+        if label in assigned:
+            label = _unused_label(label, reserved)
+            reserved.add(label)
+        assigned.add(label)
+        labels.append(label)
+    missing_label = _unused_label("(Missing)", reserved)
+    counts = pd.Series(codes).value_counts()
+    # The index consists only of integer factorization codes, including -1 for missing.
+    return [
+        {"category": missing_label if code == -1 else labels[cast(int, code)], "count": int(count)}
+        for code, count in counts.items()
+    ]
+
+
 def distribution_for_column(
     series: pd.Series[Any],
     *,
@@ -110,14 +132,7 @@ def distribution_for_column(
             },
         }
 
-    missing = series.isna()
-    labels = series.astype("object").map(str)
-    if missing.any():
-        labels = labels.mask(missing, _unused_label("(Missing)", set(labels[~missing])))
-    value_counts = labels.value_counts(dropna=False)
-    all_counts: list[CategoryCount] = [
-        {"category": str(key), "count": int(value)} for key, value in value_counts.items()
-    ]
+    all_counts = _category_counts(series)
     plotted = all_counts[:top_categories]
     if len(all_counts) > top_categories:
         other = f"Other ({len(all_counts) - top_categories} levels)"

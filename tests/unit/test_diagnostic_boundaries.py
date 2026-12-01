@@ -280,6 +280,19 @@ def test_categorical_distribution_keeps_literal_missing_labels_distinct() -> Non
     }
 
 
+def test_categorical_distribution_counts_distinct_values_with_equal_string_labels() -> None:
+    """Render mixed types and genuine suffix-like labels without merging levels."""
+    values = pd.Series([1, 1, "1", "1", "1", "1 (2)", None], dtype=object)
+    data = distribution_for_column(values, is_target=False, task_type="classification")
+    assert (data["count"], data["missing"], data["unique"]) == (6, 1, 3)
+    assert {item["category"]: item["count"] for item in data["categories"]} == {
+        "1": 2,
+        "1 (2)": 1,
+        "1 (3)": 3,
+        "(Missing)": 1,
+    }
+
+
 def test_categorical_distribution_keeps_literal_other_label_distinct() -> None:
     """Generate a unique plotting label for the combined tail."""
     values = pd.Series(["Other (2 levels)"] * 4 + ["common"] * 3 + ["q", "r"])
