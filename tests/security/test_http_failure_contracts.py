@@ -6,6 +6,7 @@ import json
 import runpy
 import socket
 import subprocess
+import sys
 import warnings
 from collections.abc import Iterator
 from concurrent.futures import ThreadPoolExecutor
@@ -20,8 +21,8 @@ import pandas as pd
 import pytest
 
 from eda_studio import server as dashboard
-from eda_studio.data.schema import dataframe_signature
-from eda_studio.reporting.storage import decode_json
+from eda_studio.data.schema import dataframe_signature, typed_dataframe_signature
+from eda_studio.reporting.storage import benchmark_experiment_id, decode_json
 
 
 @pytest.fixture
@@ -286,6 +287,133 @@ def test_benchmark_worker_failure(
         assert report.read_bytes() == before
     else:
         assert not report.exists()
+
+
+@pytest.mark.parametrize("identity", ["exact", "wrong_typed_data"])
+def test_benchmark_worker_only_publishes_fresh_verified_outputs(
+    endpoint: int, tmp_path: Path, monkeypatch: pytest.MonkeyPatch, identity: str
+) -> None:
+    """Verify two worker attempts use private staging and preserve prior outputs on mismatch."""
+    values = upload()
+    values.update(
+        {
+            "csv": "x,label,omit,target\n1,a,u,0\n2,b,u,1\n3,a,u,0\n4,b,u,1\n5,a,u,0\n6,b,u,1\n",
+            "filename": "analysis café.csv",
+            "categorical_features": ["label"],
+            "excluded_features": ["omit"],
+            "cv_splits": 3,
+            "tree_estimators": 23,
+        }
+    )
+    csv_text = str(values["csv"])
+    frame = dashboard.read_csv_stream(StringIO(csv_text))
+    signature = dataframe_signature(frame)
+    expected_benchmark: dict[str, Any] = {
+        "data_signature": signature,
+        "target": "target",
+        "target_type": "classification",
+        "categorical_features": ["label"],
+        "excluded_features": ["omit"],
+        "scores": [{"Model": "DummyClassifier", "Mean Balanced Accuracy": 0.5}],
+        "summary": {"primary_metric": "Mean Balanced Accuracy"},
+    }
+    experiment: dict[str, object] = {
+        "schema": 1,
+        "typed_data_signature": (
+            typed_dataframe_signature(frame, signature) if identity == "exact" else "wrong-type"
+        ),
+        **{
+            key: expected_benchmark[key]
+            for key in (
+                "data_signature",
+                "target",
+                "target_type",
+                "categorical_features",
+                "excluded_features",
+            )
+        },
+    }
+    expected_benchmark["experiment"] = experiment
+    expected_benchmark["experiment_id"] = benchmark_experiment_id(experiment)
+    expected_report = {
+        "benchmark": expected_benchmark,
+        "recommendation": {"benchmark_available": True},
+        "meta": {"source_name": "analysis café.csv"},
+    }
+
+    report = tmp_path / "report.json"
+    benchmark = tmp_path / "benchmark.json"
+    previous = b'{"saved":"previous"}'
+    report.write_bytes(previous)
+    benchmark.write_bytes(previous)
+    staging: list[Path] = []
+    worker_errors: list[Exception] = []
+
+    def verified_worker(command: list[str], **options: object) -> subprocess.CompletedProcess[str]:
+        """Inspect the ordinary worker contract and write only its staged artifacts."""
+        assert options == {
+            "capture_output": True,
+            "text": True,
+            "timeout": dashboard.BENCHMARK_TIMEOUT_SECONDS,
+            "check": False,
+        }
+        assert command[:6] == [sys.executable, "-W", "error", "-m", "eda_studio.cli", "benchmark"]
+        assert command[-4:] == ["--categorical", "label", "--exclude", "omit"]
+        flags = dict(arg.split("=", 1) for arg in command[6:-4])
+        assert {
+            key: flags[key]
+            for key in ("--source-name", "--target", "--task", "--cv-splits", "--tree-estimators")
+        } == {
+            "--source-name": "analysis café.csv",
+            "--target": "target",
+            "--task": "classification",
+            "--cv-splits": "3",
+            "--tree-estimators": "23",
+        }
+        staged_csv, staged_report, staged_benchmark = (
+            Path(flags[key]) for key in ("--input", "--report-output", "--output")
+        )
+        assert staged_csv.read_text(encoding="utf-8") == csv_text
+        assert staged_csv.parent == staged_report.parent == staged_benchmark.parent
+        assert staged_csv.parent not in {tmp_path, *staging}
+        assert not staged_report.exists() and not staged_benchmark.exists()
+        staging.append(staged_csv.parent)
+        staged_report.write_text(json.dumps(expected_report), encoding="utf-8")
+        staged_benchmark.write_text(json.dumps(expected_benchmark), encoding="utf-8")
+        return subprocess.CompletedProcess(command, 0, "private stdout", "private stderr")
+
+    def worker(command: list[str], **options: object) -> subprocess.CompletedProcess[str]:
+        """Report fixture failures on the test thread outside the generic HTTP error handler."""
+        try:
+            return verified_worker(command, **options)
+        except Exception as error:
+            worker_errors.append(error)
+            raise
+
+    monkeypatch.setattr(subprocess, "run", worker)
+    for _ in range(2):
+        status, body = request(
+            endpoint,
+            "POST",
+            "/api/benchmark",
+            json.dumps(values),
+            {"Content-Type": "application/json"},
+        )
+        if worker_errors:
+            raise worker_errors[0]
+        if identity == "exact":
+            assert status == 200 and json.loads(body) == {"status": "ok", "report": expected_report}
+            assert json.loads(benchmark.read_bytes()) == expected_benchmark
+            assert json.loads(report.read_bytes()) == expected_report
+        else:
+            assert status == 500
+            assert json.loads(body) == {
+                "error": "Benchmark failed. Run the CLI locally for details."
+            }
+            assert benchmark.read_bytes() == report.read_bytes() == previous
+        assert b"private stdout" not in body and b"private stderr" not in body
+        assert all(not path.exists() for path in staging)
+    assert len(staging) == 2
 
 
 def test_non_loopback_binding_is_rejected(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
