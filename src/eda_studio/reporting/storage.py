@@ -4,11 +4,14 @@ from __future__ import annotations
 
 import json
 import math
+import os
+from base64 import b64decode, b64encode
 from collections.abc import Sequence
 from contextlib import ExitStack
+from fcntl import LOCK_EX, LOCK_SH, flock
 from hashlib import sha256
 from pathlib import Path
-from tempfile import TemporaryDirectory
+from tempfile import TemporaryDirectory, mkdtemp
 from typing import Any, cast
 
 
@@ -24,10 +27,13 @@ def load_matching_benchmark(
     expected_experiment_id: str | None = None,
 ) -> dict[str, Any] | None:
     """Load compatible history or require the identity of a specific experiment."""
-    if path is None or not path.is_file():
+    if path is None:
         return None
     try:
-        decoded = decode_json(path.read_text(encoding="utf-8"))
+        contents = read_report_bytes(path)
+        if contents is None:
+            return None
+        decoded = decode_json(contents.decode("utf-8"))
     except (OSError, ValueError, RecursionError):
         return None
     if not isinstance(decoded, dict):
@@ -147,8 +153,131 @@ def write_report(report: dict[str, Any], output_path: str | Path) -> Path:
     """Atomically persist strict JSON without replacing the previous file on failure."""
     destination = Path(output_path)
     with ExitStack() as stages:
-        stage_report(report, destination, stages).replace(destination)
+        staged = stage_report(report, destination, stages)
+        _lock_for_write(destination, stages)
+        staged.replace(destination)
     return destination
+
+
+def read_report_bytes(path: Path) -> bytes | None:
+    """Read the committed artifact, including after an interrupted pair write."""
+    lock = _sidecar(path, "lock")
+    if not lock.exists():
+        contents = _read_optional(path)
+        # Lock files persist. Recheck in case the first writer arrived mid-read.
+        if not lock.exists():
+            return contents
+    with lock.open("rb") as handle:
+        flock(handle, LOCK_SH)
+        previous, marker = _pending_report(path)
+        return previous if marker is not None and not marker.is_file() else _read_optional(path)
+
+
+def publish_report_pair(
+    staged_benchmark: Path, benchmark: Path, staged_analysis: Path, analysis: Path
+) -> None:
+    """Publish two staged reports under a shared, durable commit marker."""
+    destinations = ((benchmark, staged_benchmark), (analysis, staged_analysis))
+    if benchmark.resolve() == analysis.resolve():
+        raise ValueError("Benchmark and analysis report outputs must be different paths.")
+    with ExitStack() as locks:
+        # Order by lock identity to avoid a deadlock across overlapping pairs.
+        for destination in sorted((benchmark, analysis), key=lambda path: _sidecar(path, "lock")):
+            _lock_for_write(destination, locks)
+
+        transaction = Path(mkdtemp(prefix=".eda-transaction-", dir=analysis.parent.resolve()))
+        marker = transaction / "committed"
+        _sync_directory(transaction.parent)
+        for destination, staged in destinations:
+            previous = _read_optional(destination)
+            journal = json.dumps(
+                {
+                    "previous": None if previous is None else b64encode(previous).decode("ascii"),
+                    "marker": str(marker),
+                }
+            )
+            _replace_bytes(_sidecar(destination, "pending"), journal.encode("utf-8"))
+            with staged.open("rb") as contents:
+                os.fsync(contents.fileno())
+        for destination, staged in destinations:
+            staged.replace(destination)
+            _sync_directory(destination.parent)
+        _replace_bytes(marker, b"")
+        for destination, _ in destinations:
+            _remove_pending(destination)
+        marker.unlink()
+        transaction.rmdir()
+
+
+def _lock_for_write(path: Path, locks: ExitStack) -> None:
+    """Serialize local writers and recover this artifact before changing it."""
+    handle = locks.enter_context(_sidecar(path, "lock").open("ab"))
+    flock(handle, LOCK_EX)
+    previous, marker = _pending_report(path)
+    if marker is None:
+        return
+    if not marker.is_file():
+        if previous is None:
+            path.unlink(missing_ok=True)
+            _sync_directory(path.parent)
+        else:
+            _replace_bytes(path, previous)
+    _remove_pending(path)
+
+
+def _pending_report(path: Path) -> tuple[bytes | None, Path | None]:
+    """Return the rollback snapshot and shared marker referenced by a journal."""
+    contents = _read_optional(_sidecar(path, "pending"))
+    if contents is None:
+        return None, None
+    record = cast(dict[str, str | None], json.loads(contents))
+    previous, marker = record["previous"], record["marker"]
+    if not isinstance(marker, str):
+        raise ValueError("Invalid report transaction marker")
+    return (None if previous is None else b64decode(previous, validate=True)), Path(marker)
+
+
+def _sidecar(path: Path, kind: str) -> Path:
+    """Derive a stable private name alongside each public artifact."""
+    identity = sha256(os.fsencode(path.name)).hexdigest()
+    return path.parent.resolve() / f".eda-report-{identity}.{kind}"
+
+
+def _read_optional(path: Path) -> bytes | None:
+    """Read an existing regular artifact, including legacy JSON files."""
+    try:
+        return path.read_bytes()
+    except (FileNotFoundError, IsADirectoryError):
+        return None
+
+
+def _replace_bytes(path: Path, contents: bytes) -> None:
+    """Durably replace a journal, commit marker or recovered artifact."""
+    with TemporaryDirectory(prefix=".eda-replace-", dir=path.parent) as directory:
+        staged = Path(directory) / "content"
+        with staged.open("wb") as handle:
+            staged.chmod(0o600)
+            handle.write(contents)
+            handle.flush()
+            os.fsync(handle.fileno())
+        staged.replace(path)
+        _sync_directory(path.parent)
+
+
+def _remove_pending(path: Path) -> None:
+    """Durably retire an artifact's reference before removing a commit marker."""
+    journal = _sidecar(path, "pending")
+    journal.unlink()
+    _sync_directory(journal.parent)
+
+
+def _sync_directory(path: Path) -> None:
+    """Persist directory entries for atomic replacement and recovery."""
+    descriptor = os.open(path, os.O_RDONLY | os.O_DIRECTORY)
+    try:
+        os.fsync(descriptor)
+    finally:
+        os.close(descriptor)
 
 
 def stage_report(report: dict[str, Any], destination: Path, stages: ExitStack) -> Path:

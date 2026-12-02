@@ -7,6 +7,7 @@ import subprocess
 import sys
 import warnings
 import webbrowser
+from contextlib import ExitStack
 from dataclasses import dataclass
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from io import StringIO
@@ -30,7 +31,14 @@ from eda_studio.config import (
 from eda_studio.contracts import TargetType
 from eda_studio.data.schema import dataframe_signature, parse_task_type, typed_dataframe_signature
 from eda_studio.data.sources import read_csv_stream
-from eda_studio.reporting.storage import decode_json, load_matching_benchmark, write_report
+from eda_studio.reporting.storage import (
+    decode_json,
+    load_matching_benchmark,
+    publish_report_pair,
+    read_report_bytes,
+    stage_report,
+    write_report,
+)
 
 
 @dataclass(frozen=True)
@@ -245,11 +253,13 @@ class DashboardHandler(BaseHTTPRequestHandler):
             self._json(200, {"status": "ok"})
             return
         if path == "/api/report":
-            selected = self.report_path if self.report_path.is_file() else DEMO_REPORT
-            if not selected.is_file():
+            contents = read_report_bytes(self.report_path)
+            if contents is None:
+                contents = read_report_bytes(DEMO_REPORT)
+            if contents is None:
                 self._json(404, {"error": "No report found. Run eda-studio first."})
                 return
-            self._send(200, selected.read_bytes(), "application/json; charset=utf-8")
+            self._send(200, contents, "application/json; charset=utf-8")
             return
         if path in ("/", "/index.html"):
             self._send(200, (WEB_DIR / "index.html").read_bytes(), "text/html; charset=utf-8")
@@ -397,8 +407,12 @@ class DashboardHandler(BaseHTTPRequestHandler):
                 raise RuntimeError(
                     "Benchmark completed, but the results did not match the uploaded dataset configuration."
                 )
-            write_report(benchmark, self.benchmark_path)
-            write_report(report, self.report_path)
+            with ExitStack() as stages:
+                staged_benchmark = stage_report(benchmark, self.benchmark_path, stages)
+                staged_report = stage_report(report, self.report_path, stages)
+                publish_report_pair(
+                    staged_benchmark, self.benchmark_path, staged_report, self.report_path
+                )
         self._json(200, {"status": "ok", "report": report})
 
     def log_message(self, format: str, *args: object) -> None:

@@ -29,6 +29,7 @@ from eda_studio.reporting.builders import assemble_report
 from eda_studio.reporting.storage import (
     benchmark_experiment_id,
     load_matching_benchmark,
+    publish_report_pair,
     stage_report,
 )
 
@@ -269,8 +270,7 @@ def run_benchmark(
             expected_experiment_id=experiment_id,
         )
         staged_dashboard = stage_report(report, report_path, stages)
-        staged_benchmark.replace(destination)
-        staged_dashboard.replace(report_path)
+        publish_report_pair(staged_benchmark, destination, staged_dashboard, report_path)
     return result, destination, report_path
 
 

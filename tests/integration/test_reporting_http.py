@@ -1,19 +1,126 @@
 """Regression tests for reporting http."""
 
 import json
+from contextlib import ExitStack
 from http.server import ThreadingHTTPServer
 from pathlib import Path
 from threading import Thread
 from urllib.request import Request, urlopen
 
 import pandas as pd
+import pytest
 
 from eda_studio.application import build_analysis_report
 from eda_studio.config import DEMO_DATA
 from eda_studio.data.schema import dataframe_signature
 from eda_studio.data.sources import read_dataset
-from eda_studio.reporting.storage import write_report
+from eda_studio.reporting.storage import (
+    load_matching_benchmark,
+    publish_report_pair,
+    read_report_bytes,
+    stage_report,
+    write_report,
+)
 from eda_studio.server import make_handler
+
+
+@pytest.mark.parametrize("previous", [False, True])
+@pytest.mark.parametrize("interrupt_at", ["benchmark", "analysis", "commit"])
+def test_interrupted_pair_publication_has_a_consistent_readable_generation(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, previous: bool, interrupt_at: str
+) -> None:
+    """Retain the previous pair until commit and preserve the new pair after commit."""
+    benchmark = tmp_path / "results" / "benchmark.json"
+    analysis = tmp_path / "dashboard" / "analysis.json"
+    original: dict[str, object] = {
+        "data_signature": "sample",
+        "target": "target",
+        "target_type": "classification",
+        "scores": [{"Model": "Baseline", "Mean Balanced Accuracy": 0.5}],
+        "summary": {},
+    }
+    updated = original | {"scores": [{"Model": "Baseline", "Mean Balanced Accuracy": 0.75}]}
+    if previous:
+        write_report(original, benchmark)
+        write_report({"benchmark": original}, analysis)
+
+    replace = Path.replace
+    interrupted = {"benchmark": benchmark.name, "analysis": analysis.name, "commit": "committed"}
+
+    def replace_then_interrupt(path: Path, destination: Path) -> Path:
+        """Simulate termination immediately after the selected atomic rename."""
+        result = replace(path, destination)
+        if destination.name == interrupted[interrupt_at]:
+            raise InterruptedError("benchmark publication interrupted")
+        return result
+
+    with monkeypatch.context() as injected, ExitStack() as stages:
+        staged_benchmark = stage_report(updated, benchmark, stages)
+        staged_analysis = stage_report({"benchmark": updated}, analysis, stages)
+        injected.setattr(Path, "replace", replace_then_interrupt)
+        with pytest.raises(InterruptedError, match="publication interrupted"):
+            publish_report_pair(staged_benchmark, benchmark, staged_analysis, analysis)
+
+    # The raw export was replaced before the interruption. Application readers
+    # see the previous generation unless the transaction marker was published.
+    assert json.loads(benchmark.read_bytes()) == updated
+    expected = updated if interrupt_at == "commit" else original if previous else None
+    assert (
+        load_matching_benchmark(benchmark, "sample", "target", "classification", [], []) == expected
+    )
+    body = read_report_bytes(analysis)
+    if expected is None:
+        assert body is None
+    else:
+        assert body is not None
+        assert json.loads(body) == {"benchmark": expected}
+
+    with ExitStack() as stages:
+        staged_benchmark = stage_report(updated, benchmark, stages)
+        staged_analysis = stage_report({"benchmark": updated}, analysis, stages)
+        publish_report_pair(staged_benchmark, benchmark, staged_analysis, analysis)
+    assert (
+        load_matching_benchmark(benchmark, "sample", "target", "classification", [], []) == updated
+    )
+    assert json.loads(analysis.read_bytes()) == {"benchmark": updated}
+    assert not list(tmp_path.rglob("*.pending"))
+
+
+def test_benchmark_transaction_rejects_aliased_outputs(tmp_path: Path) -> None:
+    """A paired publication must never replace one destination twice."""
+    path = tmp_path / "benchmark.json"
+    alias = tmp_path / "report.json"
+    alias.symlink_to(path)
+    with pytest.raises(ValueError, match="different paths"):
+        publish_report_pair(path, path, alias, alias)
+
+
+def test_read_report_detects_first_writer_arriving_mid_read(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Re-read under the persistent lock when the first writer races a legacy read."""
+    report = tmp_path / "report.json"
+    report.write_bytes(b"old")
+    read_bytes = Path.read_bytes
+
+    def read_during_write(path: Path) -> bytes:
+        """Return the legacy bytes after a racing writer has published a replacement."""
+        contents = read_bytes(path)
+        if path == report and contents == b"old":
+            write_report({"new": True}, report)
+        return contents
+
+    monkeypatch.setattr(Path, "read_bytes", read_during_write)
+    body = read_report_bytes(report)
+    assert body is not None and json.loads(body) == {"new": True}
+
+
+def test_invalid_publication_journal_cannot_attach_a_benchmark(tmp_path: Path) -> None:
+    """Prevent an unreadable transaction record from exposing unverified results."""
+    benchmark = write_report({"new": True}, tmp_path / "benchmark.json")
+    lock = next(tmp_path.glob("*.lock"))
+    lock.with_suffix(".pending").write_text('{"previous":null,"marker":null}', encoding="utf-8")
+    assert load_matching_benchmark(benchmark, "sample", "target", "classification", [], []) is None
 
 
 def test_demo_report_contains_full_overview_distributions_and_associations() -> None:
