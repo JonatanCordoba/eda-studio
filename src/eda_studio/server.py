@@ -19,7 +19,6 @@ from urllib.parse import urlparse
 
 import pandas as pd
 
-from eda_studio import __version__
 from eda_studio.application import build_analysis_report
 from eda_studio.config import (
     BENCHMARK_TIMEOUT_SECONDS,
@@ -174,22 +173,31 @@ class DashboardHandler(BaseHTTPRequestHandler):
     report_path: Path
     benchmark_path: Path
     benchmark_lock: Lock
-    server_version = f"EDA-Studio/{__version__}"
     timeout = 10.0  # Bound stalled socket I/O independently of benchmark execution.
 
-    def _send(self, status: int, payload: bytes, content_type: str) -> None:
-        """Send a response with local privacy and security headers."""
-        self.send_response(status)
-        self.send_header("Content-Type", content_type)
-        self.send_header("Content-Length", str(len(payload)))
+    def send_response(self, code: int, message: str | None = None) -> None:
+        """Apply the dashboard's policy to normal and standard-library error responses."""
+        # Preserve standard response logging and dates without the Server banner.
+        self.log_request(code)
+        self.send_response_only(code, message)
+        self.send_header("Date", self.date_time_string())
         self.send_header("Cache-Control", "no-store")
         self.send_header("X-Content-Type-Options", "nosniff")
         self.send_header("X-Frame-Options", "DENY")
         self.send_header("Referrer-Policy", "no-referrer")
+        self.send_header("Permissions-Policy", "camera=(), microphone=(), geolocation=()")
+        self.send_header("Cross-Origin-Resource-Policy", "same-origin")
         self.send_header(
             "Content-Security-Policy",
-            "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; frame-ancestors 'none'; base-uri 'none'; form-action 'self'",
+            "default-src 'self'; script-src 'self'; style-src 'self'; "
+            "img-src 'self' data:; frame-ancestors 'none'; base-uri 'none'; form-action 'self'",
         )
+
+    def _send(self, status: int, payload: bytes, content_type: str) -> None:
+        """Send a complete response with its media type and byte length."""
+        self.send_response(status)
+        self.send_header("Content-Type", content_type)
+        self.send_header("Content-Length", str(len(payload)))
         self.end_headers()
         self.wfile.write(payload)
 

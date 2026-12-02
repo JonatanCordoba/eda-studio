@@ -17,7 +17,8 @@ def test_browser_upload_diagnostics(tmp_path: Path) -> None:
     thread = Thread(target=server.serve_forever, daemon=True)
     thread.start()
     source = tmp_path / "synthetic.csv"
-    source.write_text("x,target\n1,0\n2,1\n3,0\n4,1\n5,0\n6,1\n7,0\n8,1\n", encoding="utf-8")
+    rows = "".join(f"{value},{value * 2},{(value - 1) % 2}\n" for value in range(1, 9))
+    source.write_text("x,paired,target\n" + rows, encoding="utf-8")
     try:
         with sync_playwright() as playwright:
             # CI uses the pinned browser; developers can explicitly select a local installation.
@@ -31,6 +32,11 @@ def test_browser_upload_diagnostics(tmp_path: Path) -> None:
             browser = playwright.chromium.launch(executable_path=executable)
             try:
                 page = browser.new_page()
+                page.add_init_script(
+                    """globalThis.cspViolations = [];
+                    document.addEventListener('securitypolicyviolation',
+                        event => globalThis.cspViolations.push(event.violatedDirective));"""
+                )
                 page.goto(f"http://127.0.0.1:{server.server_port}/")
                 expect(page.locator("#benchmarkBtn")).to_be_disabled()
                 page.locator("#csvFile").set_input_files(str(source))
@@ -44,6 +50,13 @@ def test_browser_upload_diagnostics(tmp_path: Path) -> None:
                 assert pending.value.json()["report"]["meta"]["target"] == "target"
                 assert (tmp_path / "report.json").is_file()
                 assert not (tmp_path / "benchmark.json").exists()
+                page.locator("#tabExplore").click()
+                expect(page.locator("#pairHeatmap .heatmap-diagonal").first).to_have_css(
+                    "background-color", "rgb(51, 65, 85)"
+                )
+                expect(page.locator("#pairHeatmap [data-heatmap-alpha]").first).to_have_css(
+                    "background-color", "rgba(56, 189, 248, 0.85)"
+                )
 
                 def reject_benchmark(route: Route) -> None:
                     """Return the same recoverable status as a busy local server."""
@@ -69,6 +82,8 @@ def test_browser_upload_diagnostics(tmp_path: Path) -> None:
                     "Baseline benchmark complete"
                 )
                 assert (tmp_path / "benchmark.json").is_file()
+                page.locator("#tabRecommend").click()
+                expect(page.locator("#benchmarkResults svg")).to_be_visible()
 
                 def revise_selection(route: Route) -> None:
                     """Change the selection after dispatch and allow the old response to arrive."""
@@ -86,6 +101,7 @@ def test_browser_upload_diagnostics(tmp_path: Path) -> None:
                 expect(page.locator("#statusMessage")).to_have_text(
                     "Run Python diagnostics for the current selection."
                 )
+                assert page.evaluate("globalThis.cspViolations") == []
             finally:
                 browser.close()
     finally:

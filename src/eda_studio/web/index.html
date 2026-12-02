@@ -4,14 +4,14 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#111318">
-  <meta name="description" content="EDA Studio v0.1.0 — Python-powered exploratory data analysis for mixed-type tabular datasets.">
-  <title>EDA Studio v0.1.0</title>
+  <meta name="description" content="EDA Studio — Python-powered exploratory data analysis for mixed-type tabular datasets.">
+  <title>EDA Studio</title>
   <link rel="stylesheet" href="/styles.css">
 </head>
 <body>
 <div class="app">
   <header class="topbar">
-    <div class="brand"><div class="brand-mark">EDA</div><div><h1>EDA Studio</h1><p>v0.1.0 · Python-powered exploratory data analysis</p></div></div>
+    <div class="brand"><div class="brand-mark">EDA</div><div><h1>EDA Studio</h1><p>Python-powered exploratory data analysis</p></div></div>
     <div class="header-status"><span class="dot"></span><span>LOCAL PYTHON ENGINE</span></div>
   </header>
 
@@ -71,13 +71,13 @@
         <div class="card recommendation-main" id="primaryRecommendation"></div>
         <div class="card"><h3>Candidate model families</h3><p class="sub">Shortlist to evaluate later; not a performance ranking.</p><div id="candidateList"></div></div>
       </div>
-      <div class="grid two" style="margin-top:12px">
+      <div class="grid two spaced-section">
         <div class="card"><h3>Why these candidates?</h3><p class="sub">Dataset and statistical evidence informing the shortlist.</p><ul class="list" id="rationaleList"></ul></div>
         <div class="card"><h3>Encoding & preprocessing guidance</h3><p class="sub">Keep learned transformations inside the validation pipeline.</p><ul class="list" id="encodingList"></ul></div>
       </div>
       <div class="section-title"><div><h3>Benchmark results</h3><p>Explicit baseline cross-validation results for the currently loaded dataset and selected target.</p></div></div>
       <div id="benchmarkResults"></div>
-      <div class="grid two" style="margin-top:12px">
+      <div class="grid two spaced-section">
         <div class="card"><h3>Strongest univariate feature signals</h3><p class="sub">Ranked by mutual information; not a causal or leakage-safe feature selection.</p><div class="table-wrap" id="topSignalsTable"></div></div>
         <div class="card"><h3>Potentially redundant feature pairs</h3><p class="sub">Pair flags identify association, not automatic deletion candidates.</p><div class="table-wrap" id="redundantPairsTable"></div></div>
       </div>
@@ -87,7 +87,7 @@
       <div class="card"><ul class="list" id="caveatList"></ul></div>
     </section>
   </main>
-  <footer class="footer"><span>EDA Studio v0.1.0 · Python diagnostics + local HTML report viewer</span><span>Prepared by Jonatan Cordoba</span></footer>
+  <footer class="footer"><span>EDA Studio · Python diagnostics + local HTML report viewer</span><span>Prepared by Jonatan Cordoba</span></footer>
 </div>
 <script src="/app.js"></script>
 </body>

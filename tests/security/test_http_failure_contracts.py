@@ -637,21 +637,44 @@ def test_dashboard_module_opens_only_the_local_url(
     assert visited == ["http://127.0.0.1:8765/"]
 
 
-def test_report_transport_sets_framing_and_privacy_headers(endpoint: int) -> None:
-    """Require a complete response and security headers on ordinary dashboard requests."""
+@pytest.mark.parametrize(
+    ("method", "path", "status", "media_type"),
+    [
+        ("GET", "/", 200, "text/html"),
+        ("GET", "/api/health", 200, "application/json"),
+        ("GET", "/api/report", 200, "application/json"),
+        ("GET", "/app.js", 200, "text/javascript"),
+        ("GET", "/styles.css", 200, "text/css"),
+        ("GET", "/favicon.ico", 404, "text/html"),
+        ("GET", "/missing", 404, "text/html"),
+        ("HEAD", "/", 501, "text/html"),
+    ],
+)
+def test_report_transport_sets_framing_and_privacy_headers(
+    endpoint: int, method: str, path: str, status: int, media_type: str
+) -> None:
+    """Require the same privacy policy on application responses and standard-library errors."""
     connection = HTTPConnection("127.0.0.1", endpoint, timeout=5)
     try:
-        connection.request("GET", "/api/health")
+        connection.request(method, path)
         response = connection.getresponse()
         body = response.read()
-        assert response.status == 200 and json.loads(body) == {"status": "ok"}
+        assert response.status == status
+        assert response.headers.get_content_type() == media_type
+        assert response.getheader("Server") is None
+        assert response.getheader("Date") is not None
+        assert b"EDA Studio v" not in body and b"Python/" not in body
+        if path == "/api/health":
+            assert json.loads(body) == {"status": "ok"}
+        if method == "GET":
+            assert response.getheader("Content-Length") == str(len(body))
         expected = {
-            "content-type": "application/json; charset=utf-8",
-            "content-length": str(len(body)),
             "cache-control": "no-store",
             "x-content-type-options": "nosniff",
             "x-frame-options": "DENY",
             "referrer-policy": "no-referrer",
+            "permissions-policy": "camera=(), microphone=(), geolocation=()",
+            "cross-origin-resource-policy": "same-origin",
         }
         headers = response.getheaders()
         for header, value in expected.items():
@@ -662,7 +685,7 @@ def test_report_transport_sets_framing_and_privacy_headers(endpoint: int) -> Non
         assert directives == {
             "default-src 'self'",
             "script-src 'self'",
-            "style-src 'self' 'unsafe-inline'",
+            "style-src 'self'",
             "img-src 'self' data:",
             "frame-ancestors 'none'",
             "base-uri 'none'",
