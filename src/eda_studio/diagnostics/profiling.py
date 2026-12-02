@@ -4,8 +4,8 @@ from __future__ import annotations
 
 import json
 from collections.abc import Sequence
-from math import ldexp
-from typing import Any, cast
+from math import isfinite, ldexp
+from typing import Any, SupportsFloat, cast
 
 import numpy as np
 import pandas as pd
@@ -84,11 +84,19 @@ def column_profile(X: pd.DataFrame, features: list[str], numeric_cols: list[str]
 
 
 def _records(frame: pd.DataFrame) -> list[dict[str, Any]]:
-    """Convert a DataFrame to JSON-safe records, mapping NaN/NaT to null."""
+    """Convert a frame to JSON-safe records while preserving finite float values."""
     if frame.empty:
         return []
     encoded = frame.to_json(orient="records", date_format="iso")
-    return cast(list[dict[str, Any]], json.loads(encoded))
+    records = cast(list[dict[str, Any]], json.loads(encoded))
+    # Keep pandas' date and null handling while restoring floats rounded by to_json.
+    for record, values in zip(records, frame.itertuples(index=False, name=None), strict=True):
+        for column, value in zip(record, values, strict=True):
+            if isinstance(value, float | np.floating):
+                number = float(cast(SupportsFloat, value))
+                if isfinite(number):
+                    record[column] = number
+    return records
 
 
 def _describe_original(frame: pd.DataFrame) -> pd.DataFrame:

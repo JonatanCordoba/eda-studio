@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 from math import isclose, log, sqrt
 from typing import Any, cast
 
@@ -135,6 +136,38 @@ def test_analysis_report_preserves_dispersion_for_extreme_finite_scales(
         estimate = next(row for row in associations if row["Feature"] == "extreme")
         assert estimate["Mutual Information (nats)"] >= 0
     pd.testing.assert_frame_equal(frame, original)
+
+
+def test_analysis_report_keeps_finite_floats_in_source_rows_and_statistics() -> None:
+    """Keep small genuine measurements distinct from zero throughout JSON export."""
+    tiny = 1.234567891234567e-12
+    precise = 1.234567891234567
+    frame = pd.DataFrame(
+        {
+            "tiny": [tiny, -tiny, 0.0, np.nan] * 2,
+            "precise": [precise, np.nan, 2.0, 3.0] * 2,
+            "day": pd.to_datetime(pd.Series(["2026-01-01", None, "2026-01-03", "2026-01-04"] * 2)),
+            "target": [0, 0, 1, 1] * 2,
+        }
+    )
+    report = build_analysis_report(
+        frame, "target", "classification", excluded_features=["day"], benchmark_path=None
+    )
+    encoded = json.dumps(report, allow_nan=False)
+    overview = json.loads(encoded)["overview"]
+    assert overview["head"][0] == {
+        "tiny": tiny,
+        "precise": precise,
+        "day": "2026-01-01T00:00:00.000",
+        "target": 0,
+    }
+    assert overview["head"][1]["precise"] is None and overview["head"][1]["day"] is None
+    assert overview["head"][2]["tiny"] == 0.0
+    assert overview["head"][3]["tiny"] is None
+    profile = next(row for row in overview["feature_quality"] if row["Feature"] == "tiny")
+    describe = next(row for row in overview["describe"] if row["Feature"] == "tiny")
+    assert isclose(profile["Std"] / tiny, sqrt(4 / 5), rel_tol=1e-12)
+    assert isclose(describe["std"] / tiny, sqrt(4 / 5), rel_tol=1e-12)
 
 
 def test_analysis_overview_describes_original_data_and_roles() -> None:
