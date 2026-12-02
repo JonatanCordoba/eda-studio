@@ -136,6 +136,80 @@ def test_http_transport_and_assets(
     assert request(endpoint, "GET", "/api/report")[0] == 404
 
 
+def test_packaged_asset_responses_and_absent_report(
+    endpoint: int, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Serve exact packaged assets with their media types and a recoverable missing-report response."""
+    monkeypatch.setattr(dashboard, "DEMO_REPORT", tmp_path / "missing-demo.json")
+    connection = HTTPConnection("127.0.0.1", endpoint, timeout=5)
+    try:
+        for path, filename, content_type in (
+            ("/", "index.html", "text/html"),
+            ("/index.html", "index.html", "text/html"),
+            ("/styles.css", "styles.css", "text/css"),
+            ("/app.js", "app.js", "text/javascript"),
+        ):
+            connection.request("GET", path)
+            response = connection.getresponse()
+            body = response.read()
+            assert response.status == 200
+            assert response.headers.get_content_type() == content_type
+            assert response.headers.get_content_charset() == "utf-8"
+            assert response.getheader("Content-Length") == str(len(body))
+            assert body == (dashboard.WEB_DIR / filename).read_bytes()
+        connection.request("GET", "/api/report")
+        missing = connection.getresponse()
+        assert missing.status == 404
+        assert missing.headers.get_content_type() == "application/json"
+        assert json.loads(missing.read()) == {"error": "No report found. Run eda-studio first."}
+    finally:
+        connection.close()
+
+
+def test_dashboard_analysis_preserves_report_selection_and_benchmark_history(
+    endpoint: int, tmp_path: Path
+) -> None:
+    """Round-trip a valid analysis and retain matching benchmark evidence with its selected roles."""
+    payload = {
+        **upload(),
+        "csv": "code,measure,excluded,target\n1,10,u,0\n2,11,u,1\n1,12,u,0\n2,13,u,1\n1,14,u,0\n2,15,u,1\n",
+        "categorical_features": ["code"],
+        "excluded_features": ["excluded"],
+        "filename": "résumé.csv",
+    }
+    frame = dashboard.read_csv_stream(StringIO(str(payload["csv"])))
+    history = {
+        "data_signature": dataframe_signature(frame),
+        "target": "target",
+        "target_type": "classification",
+        "categorical_features": ["code"],
+        "excluded_features": ["excluded"],
+        "scores": [{"Model": "DummyClassifier", "Mean Balanced Accuracy": 0.5}],
+        "summary": {"primary_metric": "Mean Balanced Accuracy"},
+    }
+    benchmark = tmp_path / "benchmark.json"
+    benchmark.write_text(json.dumps(history), encoding="utf-8")
+    status, body = request(
+        endpoint, "POST", "/api/analyze", json.dumps(payload), {"Content-Type": "application/json"}
+    )
+    assert status == 200
+    assert "résumé.csv".encode() in body
+    report = json.loads(body)["report"]
+    assert report["meta"]["source_name"] == "résumé.csv"
+    assert report["meta"]["features"] == ["code", "measure"]
+    assert report["meta"]["benchmark_match"] == "compatible_history"
+    assert report["benchmark"] == history
+    columns = {entry["feature"]: entry for entry in report["distributions"]}
+    assert columns["code"]["kind"] == "categorical"
+    assert columns["measure"]["kind"] == "numeric"
+    assert columns["excluded"]["role"] == "Excluded from feature analysis"
+    report_path = tmp_path / "report.json"
+    assert json.loads(report_path.read_bytes()) == report
+    read_status, read_back = request(endpoint, "GET", "/api/report")
+    assert read_status == 200 and read_back == report_path.read_bytes()
+    assert json.loads(benchmark.read_bytes()) == history
+
+
 @pytest.mark.parametrize("value", [True, 1, 11, "2"])
 def test_benchmark_resource_limits(endpoint: int, tmp_path: Path, value: object) -> None:
     """Reject invalid resource requests instead of coercing them to valid integers."""
