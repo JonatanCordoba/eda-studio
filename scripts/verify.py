@@ -97,8 +97,7 @@ def openapi(path: Path) -> None:
     }
     response = {"200": {"description": "Success"}, "400": {"description": "Invalid request"}}
     paths: dict[str, object] = {
-        route: {"get": {"responses": response}}
-        for route in ("/", "/api/health", "/api/report", "/app.js", "/styles.css")
+        route: {"get": {"responses": response}} for route in ("/api/health", "/api/report")
     }
     for route in ("/api/analyze", "/api/benchmark"):
         paths[route] = {

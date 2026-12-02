@@ -7,7 +7,26 @@ from pathlib import Path
 
 import pytest
 from lock_audit import check_audit_report, export_audit_requirements
-from verify import sarif_gate, zap_gate
+from verify import openapi, sarif_gate, zap_gate
+
+
+def test_openapi_scan_scope_keeps_all_api_operations(tmp_path: Path) -> None:
+    """Keep packaged browser resources out of API-specific findings."""
+    destination = tmp_path / "scan" / "openapi.json"
+    openapi(destination)
+    spec = json.loads(destination.read_bytes())
+    assert spec["servers"] == [{"url": "http://127.0.0.1:8765"}]
+    assert {route: list(operations) for route, operations in spec["paths"].items()} == {
+        "/api/health": ["get"],
+        "/api/report": ["get"],
+        "/api/analyze": ["post"],
+        "/api/benchmark": ["post"],
+    }
+    request = spec["paths"]["/api/benchmark"]["post"]["requestBody"]
+    example = request["content"]["application/json"]["example"]
+    assert example["cv_splits"] == 2
+    assert example["tree_estimators"] == 10
+    assert example["filename"] == "synthetic.csv"
 
 
 def test_sarif_gate_requires_codeql_inventory_and_no_findings(tmp_path: Path) -> None:
