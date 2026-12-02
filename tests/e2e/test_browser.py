@@ -38,6 +38,7 @@ def test_browser_upload_diagnostics(tmp_path: Path) -> None:
                         event => globalThis.cspViolations.push(event.violatedDirective));"""
                 )
                 page.goto(f"http://127.0.0.1:{server.server_port}/")
+                assert page.evaluate("globalThis.crossOriginIsolated") is True
                 expect(page.locator("#benchmarkBtn")).to_be_disabled()
                 page.locator("#csvFile").set_input_files(str(source))
                 page.locator("#loadDatasetBtn").click()
@@ -47,6 +48,10 @@ def test_browser_upload_diagnostics(tmp_path: Path) -> None:
                 ) as pending:
                     page.locator("#analyzeBtn").click()
                 assert pending.value.ok
+                assert pending.value.header_value("cross-origin-resource-policy") == "same-origin"
+                assert (
+                    pending.value.header_value("content-type") == "application/json; charset=utf-8"
+                )
                 assert pending.value.json()["report"]["meta"]["target"] == "target"
                 assert (tmp_path / "report.json").is_file()
                 assert not (tmp_path / "benchmark.json").exists()
@@ -75,6 +80,10 @@ def test_browser_upload_diagnostics(tmp_path: Path) -> None:
                 ) as result:
                     page.locator("#benchmarkBtn").click()
                 assert result.value.ok
+                assert result.value.header_value("cross-origin-resource-policy") == "same-origin"
+                assert (
+                    result.value.header_value("content-type") == "application/json; charset=utf-8"
+                )
                 assert (
                     result.value.json()["report"]["meta"]["benchmark_match"] == "exact_experiment"
                 )

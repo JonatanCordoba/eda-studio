@@ -675,6 +675,8 @@ def test_report_transport_sets_framing_and_privacy_headers(
             "referrer-policy": "no-referrer",
             "permissions-policy": "camera=(), microphone=(), geolocation=()",
             "cross-origin-resource-policy": "same-origin",
+            "cross-origin-opener-policy": "same-origin",
+            "cross-origin-embedder-policy": "require-corp",
         }
         headers = response.getheaders()
         for header, value in expected.items():
