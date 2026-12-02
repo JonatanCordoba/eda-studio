@@ -14,6 +14,7 @@ from scipy.stats import pearsonr, spearmanr
 
 from eda_studio.contracts import TargetType
 from eda_studio.data.schema import column_names, column_series, numeric_series
+from eda_studio.diagnostics.distributions import scale_extreme_series
 
 
 class _CorrelationResult(Protocol):
@@ -207,6 +208,7 @@ def mutual_information_scores(
     for idx, col in enumerate(features):
         if col in numeric_cols:
             values = numeric_series(column_series(X, col)).replace([np.inf, -np.inf], np.nan)
+            values, _ = scale_extreme_series(values)
             median = float(values.dropna().median()) if values.notna().any() else float("nan")
             if np.isnan(median):
                 unavailable.add(col)
@@ -234,7 +236,8 @@ def mutual_information_scores(
             random_state=random_state,
         )
     else:
-        y_values = numeric_series(y).to_numpy(dtype=float)
+        scaled_y, _ = scale_extreme_series(numeric_series(y))
+        y_values = scaled_y.to_numpy(dtype=float)
         scores = mutual_info_regression(
             matrix,
             y_values,

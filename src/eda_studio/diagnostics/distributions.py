@@ -24,6 +24,17 @@ class CategoryCount(TypedDict):
     count: int
 
 
+def scale_extreme_series(values: pd.Series[Any]) -> tuple[pd.Series[Any], int]:
+    """Scale extreme finite numeric samples before calculations that square deviations."""
+    sample = np.asarray(values.to_numpy(dtype=float, na_value=np.nan), dtype=np.float64)
+    largest = np.max(np.abs(sample), initial=0.0, where=np.isfinite(sample))
+    _, exponent = frexp(float(largest))
+    # This leaves room for both squaring and summing a large float64 sample.
+    if abs(exponent) <= 450:
+        return values, 0
+    return pd.Series(np.ldexp(sample, -exponent), index=values.index), exponent
+
+
 def _unused_label(preferred: str, observed: set[str]) -> str:
     """Choose a reporting label that cannot also identify a real category."""
     if preferred not in observed:

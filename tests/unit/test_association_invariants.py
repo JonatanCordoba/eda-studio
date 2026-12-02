@@ -35,6 +35,21 @@ def test_theils_u_insufficient_paired_observations() -> None:
     assert math.isclose(theils_u(pd.Series(["a", "b"]), pd.Series(["x", "y"])), 1.0)
 
 
+@pytest.mark.parametrize("scale", [1e-300, 1e300])
+def test_regression_mutual_information_survives_extreme_target_units(scale: float) -> None:
+    """Check real estimator evidence across equivalent positive changes of target units."""
+    predictor = np.linspace(-1.0, 1.0, 32)
+    frame = pd.DataFrame({"x": predictor})
+    ordinary = mutual_information_scores(
+        frame, pd.Series(predictor), ["x"], [], "regression", 3, 17
+    )
+    extreme = mutual_information_scores(
+        frame, pd.Series(predictor * scale), ["x"], [], "regression", 3, 17
+    )
+    assert ordinary["x"] > 0.5
+    assert math.isclose(extreme["x"], ordinary["x"], rel_tol=1e-12)
+
+
 @pytest.mark.parametrize(
     ("task", "requested", "neighbors"),
     [

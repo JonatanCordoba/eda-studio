@@ -100,6 +100,43 @@ def test_pair_limit_and_original_dataset_quality() -> None:
     assert "missing" in recommendation["high_missing_features"]
 
 
+@pytest.mark.parametrize("scale", [1e-300, 1e300])
+@pytest.mark.parametrize("use_as_predictor", [False, True])
+def test_analysis_report_preserves_dispersion_for_extreme_finite_scales(
+    scale: float, use_as_predictor: bool
+) -> None:
+    """Keep original numeric units across overview, profile and feature selection."""
+    frame = pd.DataFrame(
+        {
+            "extreme": [-scale, 0.0, 0.0, scale] * 3,
+            "signal": [1, 2, 3, 4] * 3,
+            "target": [0, 1, 0, 1] * 3,
+        }
+    )
+    original = frame.copy(deep=True)
+    report = build_analysis_report(
+        frame,
+        "target",
+        "classification",
+        excluded_features=[] if use_as_predictor else ["extreme"],
+        benchmark_path=None,
+    )
+    expected_std = sqrt(6 / 11)
+    overview = report["overview"]
+    summary = next(row for row in overview["describe"] if row["Feature"] == "extreme")
+    assert isclose(summary["std"] / scale, expected_std, rel_tol=1e-9)
+    assert summary["mean"] == 0.0 and summary["max"] == scale
+    assert overview["head"][0]["extreme"] == -scale
+    if use_as_predictor:
+        profile = next(row for row in overview["feature_quality"] if row["Feature"] == "extreme")
+        assert isclose(profile["Std"] / scale, expected_std, rel_tol=1e-9)
+        assert profile["Mean"] == 0.0 and profile["Min"] == -scale
+        associations = report["associations"]["feature_target"]
+        estimate = next(row for row in associations if row["Feature"] == "extreme")
+        assert estimate["Mutual Information (nats)"] >= 0
+    pd.testing.assert_frame_equal(frame, original)
+
+
 def test_analysis_overview_describes_original_data_and_roles() -> None:
     """Keep excluded columns and invalid-target rows in the original-data evidence."""
     rows = pd.DataFrame(

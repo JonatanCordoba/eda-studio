@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 from collections.abc import Sequence
+from math import ldexp
 from typing import Any, cast
 
 import numpy as np
@@ -11,7 +12,7 @@ import pandas as pd
 
 from eda_studio.contracts import DiagnosticReport
 from eda_studio.data.schema import column_names, column_series, numeric_series
-from eda_studio.diagnostics.distributions import distribution_for_column
+from eda_studio.diagnostics.distributions import distribution_for_column, scale_extreme_series
 
 
 def column_profile(X: pd.DataFrame, features: list[str], numeric_cols: list[str]) -> pd.DataFrame:
@@ -28,22 +29,30 @@ def column_profile(X: pd.DataFrame, features: list[str], numeric_cols: list[str]
             "Unique Ratio": float(series.nunique(dropna=True) / max(len(X), 1)),
         }
         if col in numeric_cols:
-            numeric_values = numeric_series(series).dropna()
+            numeric_values, exponent = scale_extreme_series(numeric_series(series).dropna())
             profile.update(
                 {
-                    "Mean": float(numeric_values.mean()) if not numeric_values.empty else np.nan,
-                    "Std": float(numeric_values.std()) if len(numeric_values) > 1 else np.nan,
-                    "Min": float(numeric_values.min()) if not numeric_values.empty else np.nan,
-                    "P25": float(numeric_values.quantile(0.25))
+                    "Mean": ldexp(float(numeric_values.mean()), exponent)
                     if not numeric_values.empty
                     else np.nan,
-                    "Median": float(numeric_values.median())
+                    "Std": ldexp(float(numeric_values.std()), exponent)
+                    if len(numeric_values) > 1
+                    else np.nan,
+                    "Min": ldexp(float(numeric_values.min()), exponent)
                     if not numeric_values.empty
                     else np.nan,
-                    "P75": float(numeric_values.quantile(0.75))
+                    "P25": ldexp(float(numeric_values.quantile(0.25)), exponent)
                     if not numeric_values.empty
                     else np.nan,
-                    "Max": float(numeric_values.max()) if not numeric_values.empty else np.nan,
+                    "Median": ldexp(float(numeric_values.median()), exponent)
+                    if not numeric_values.empty
+                    else np.nan,
+                    "P75": ldexp(float(numeric_values.quantile(0.75)), exponent)
+                    if not numeric_values.empty
+                    else np.nan,
+                    "Max": ldexp(float(numeric_values.max()), exponent)
+                    if not numeric_values.empty
+                    else np.nan,
                     "Most Frequent": np.nan,
                     "Most Frequent Count": np.nan,
                 }
@@ -80,6 +89,24 @@ def _records(frame: pd.DataFrame) -> list[dict[str, Any]]:
         return []
     encoded = frame.to_json(orient="records", date_format="iso")
     return cast(list[dict[str, Any]], json.loads(encoded))
+
+
+def _describe_original(frame: pd.DataFrame) -> pd.DataFrame:
+    """Describe source columns without losing finite dispersion at extreme scales."""
+    scaled = frame.copy(deep=False)
+    exponents: dict[str, int] = {}
+    for column in column_names(frame):
+        values = column_series(frame, column)
+        if pd.api.types.is_float_dtype(values.dtype):
+            normalized, exponent = scale_extreme_series(values)
+            if exponent:
+                scaled[column] = normalized
+                exponents[column] = exponent
+    describe = scaled.describe(include="all").T
+    for column, exponent in exponents.items():
+        for metric in ("mean", "std", "min", "25%", "50%", "75%", "max"):
+            describe.at[column, metric] = ldexp(cast(float, describe.at[column, metric]), exponent)
+    return describe
 
 
 def overview(
@@ -155,7 +182,7 @@ def overview(
             }
         )
 
-    describe = df.describe(include="all").T
+    describe = _describe_original(df)
     describe.insert(0, "Feature", describe.index.astype(str))
     describe = describe.reset_index(drop=True)
 
