@@ -213,8 +213,9 @@ def test_cv_class_support_and_temporal_order(frame: pd.DataFrame) -> None:
         materialize_cv(frame, X, y, "target", "classification", positions, 2, 42, bad, None)
     complete = np.array([0, 1, 2, 3], dtype=np.intp)
     single_class = np.array([4, 6, 8, 10], dtype=np.intp)
+    valid_fold = (complete, np.array([4, 5, 6, 7], dtype=np.intp))
     for fold in ((complete, single_class), (single_class, complete)):
-        splitter = FixedSplitter([fold, (even, odd)])
+        splitter = FixedSplitter([fold, valid_fold])
         with pytest.raises(ValueError, match="support for every class"):
             materialize_cv(
                 frame, X, y, "target", "classification", positions, 2, 42, splitter, None
