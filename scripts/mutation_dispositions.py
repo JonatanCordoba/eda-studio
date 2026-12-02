@@ -8,7 +8,7 @@ from pathlib import Path
 from typing import cast
 
 from mutation_evidence import TOOL_VERSION, Mutation
-from verify_support import fingerprint, load_json, require_object
+from verify_support import file_hash, fingerprint, load_json, require_object
 
 PROOF_FIELDS = (
     "reason",
@@ -41,9 +41,9 @@ def _validate_entry(record: dict[str, object], mutation: Mutation, name: str) ->
     if record.get("state") != "owner-approved":
         raise ValueError(f"No owner-approved disposition: {name}")
     disposition = record.get("disposition")
-    if disposition not in ("equivalent", "invalid") or mutation.exit_code == 1:
-        raise ValueError(f"Invalid disposition or attempt to exclude a kill: {name}")
-    if mutation.exit_code != 0 and disposition != "invalid":
+    if disposition not in ("equivalent", "invalid"):
+        raise ValueError(f"Invalid disposition: {name}")
+    if mutation.exit_code not in (0, 1) and disposition != "invalid":
         raise ValueError(f"An unresolved mutation requires evidenced invalidity: {name}")
     for field in PROOF_FIELDS:
         proof = record.get(field)
@@ -62,7 +62,7 @@ def _validate_entry(record: dict[str, object], mutation: Mutation, name: str) ->
 
 
 def approved_exclusions(
-    path: Path | None, outcomes: dict[str, Mutation], lock_hash: str
+    path: Path | None, outcomes: dict[str, Mutation], lock_hash: str, root: Path = Path(".")
 ) -> dict[str, str]:
     """Validate every supplied exclusion before changing any score denominator."""
     if path is None:
@@ -76,10 +76,17 @@ def approved_exclusions(
     if not isinstance(records, list):
         raise ValueError("Expected a list of dispositions")
     exclusions: dict[str, str] = {}
+    seen: set[str] = set()
     for raw in cast(list[object], records):
         record = require_object(raw)
         name = record.get("mutation")
-        if not isinstance(name, str) or name in exclusions or name not in outcomes:
+        if not isinstance(name, str) or name in seen or name not in outcomes:
             raise ValueError(f"Invalid, duplicate or stale disposition ID: {name}")
-        exclusions[name] = _validate_entry(record, outcomes[name], name)
+        seen.add(name)
+        mutation = outcomes[name]
+        disposition = _validate_entry(record, mutation, name)
+        if record.get("source_sha256") != file_hash(root / mutation.source):
+            raise ValueError(f"Stale disposition source file: {name}")
+        if mutation.exit_code != 1:
+            exclusions[name] = disposition
     return exclusions

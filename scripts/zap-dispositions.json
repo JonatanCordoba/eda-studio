@@ -1,0 +1,65 @@
+{
+  "image": "ghcr.io/zaproxy/zaproxy@sha256:d0fa70b1d435b883ed66ab97f8b50a5406dc75e9fbaeef80a8884293c8f9437c",
+  "instances": [
+    {
+      "approval_id": "D-07",
+      "instance": {
+        "evidence": "no-store",
+        "method": "GET",
+        "param": "",
+        "uri": "http://127.0.0.1:8765/api/health"
+      },
+      "reason": "Intentional no-store response header on the exact reviewed synthetic loopback API operation.",
+      "rule": "10049-1",
+      "sha256": "8b1c12f9ac63109dc1a6177078e1a23e5a9e2d46b6bd1a3f41859276acaa05ed",
+      "state": "owner-approved"
+    },
+    {
+      "approval_id": "D-07",
+      "instance": {
+        "evidence": "no-store",
+        "method": "GET",
+        "param": "",
+        "uri": "http://127.0.0.1:8765/api/report"
+      },
+      "reason": "Intentional no-store response header on the exact reviewed synthetic loopback API operation.",
+      "rule": "10049-1",
+      "sha256": "84c09a06429956b9675b0c47916d4fa95b131b61b36bb5ceae93e253d9fb18e6",
+      "state": "owner-approved"
+    },
+    {
+      "approval_id": "D-07",
+      "instance": {
+        "evidence": "no-store",
+        "method": "POST",
+        "param": "",
+        "uri": "http://127.0.0.1:8765/api/analyze"
+      },
+      "reason": "Intentional no-store response header on the exact reviewed synthetic loopback API operation.",
+      "rule": "10049-1",
+      "sha256": "ce574c34afe508b831ad31d1690b1c939d6d69baa9854efa5268d6aa46b36263",
+      "state": "owner-approved"
+    },
+    {
+      "approval_id": "D-08",
+      "instance": {
+        "evidence": "no-store",
+        "method": "POST",
+        "param": "",
+        "uri": "http://127.0.0.1:8765/api/benchmark"
+      },
+      "reason": "Intentional no-store response header on the exact reviewed synthetic loopback API operation.",
+      "rule": "10049-1",
+      "sha256": "700b4bfc1a50cc4da3c2521a02a4713b68885c028fea4e67b60140fd465a4c5e",
+      "state": "owner-approved"
+    }
+  ],
+  "owner_approval": "Repository owner approved writing-block.md in chat on 2026-12-02",
+  "owner_decision_sha256": "5b8b2c398e975c571bb075eba1bf3569f580dd502b1cae4af7bf0dc0ece69b1c",
+  "review_date": "2026-12-02",
+  "reviewed_candidate": "a477a8a36246bc2d5308d28e487a85983fc9a0a2",
+  "reviewed_report_sha256": "784f2b647637d085fdb1cb17a00cc919f353b864846cb985d155b6469f0e6fae",
+  "schema": 1,
+  "stage": "passive",
+  "version": "2.17.1"
+}

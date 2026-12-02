@@ -100,7 +100,7 @@ jobs:
           curl --fail --silent http://127.0.0.1:8765/api/health
           # Never allow a scan error, warning, timeout, or missing report to pass.
           timeout 360 docker run --rm --network host -v "$PWD/artifacts:/zap/wrk:rw" "$ZAP_IMAGE" zap-api-scan.py -t /zap/wrk/openapi.json -f openapi -S -J passive.json
-          uv run --locked python scripts/verify.py zap-report artifacts/passive.json
+          uv run --locked python scripts/verify.py zap-passive-report artifacts/passive.json --scanner-image "$ZAP_IMAGE" | tee artifacts/passive-gate.log
           timeout 480 docker run --rm --network host -v "$PWD/artifacts:/zap/wrk:rw" "$ZAP_IMAGE" zap-api-scan.py -t /zap/wrk/openapi.json -f openapi -J active.json -T 5
           uv run --locked python scripts/verify.py zap-report artifacts/active.json
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02

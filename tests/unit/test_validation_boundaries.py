@@ -114,6 +114,22 @@ def test_benchmark_rejects_invalid_options(
         benchmark_candidates(frame, ["x"], "target", "classification", **options)
 
 
+def test_benchmark_accepts_minimum_category_cap(frame: pd.DataFrame) -> None:
+    """Allow the documented encoder cap of two categories in the public entry point."""
+    report = benchmark_candidates(
+        frame,
+        ["z"],
+        "target",
+        "classification",
+        categorical_features=["z"],
+        cv_splits=2,
+        tree_estimators=10,
+        max_categories=2,
+    )
+    assert report.summary["experiment_design"]["max_categories"] == 2
+    assert len(report.scores) > 1
+
+
 class FixedSplitter:
     """Supply controlled folds to test invariants, not splitter internals."""
 
@@ -195,6 +211,14 @@ def test_cv_class_support_and_temporal_order(frame: pd.DataFrame) -> None:
     bad = FixedSplitter([(even, odd), (odd, even)])
     with pytest.raises(ValueError, match="support for every class"):
         materialize_cv(frame, X, y, "target", "classification", positions, 2, 42, bad, None)
+    complete = np.array([0, 1, 2, 3], dtype=np.intp)
+    single_class = np.array([4, 6, 8, 10], dtype=np.intp)
+    for fold in ((complete, single_class), (single_class, complete)):
+        splitter = FixedSplitter([fold, (even, odd)])
+        with pytest.raises(ValueError, match="support for every class"):
+            materialize_cv(
+                frame, X, y, "target", "classification", positions, 2, 42, splitter, None
+            )
     short = FixedSplitter([(even, odd[:1]), (odd, even[:1])])
     with pytest.raises(ValueError, match="at least two rows"):
         materialize_cv(frame, X, y, "target", "regression", positions, 2, 42, short, None)
@@ -309,6 +333,36 @@ def test_group_alignment_preserves_mixed_type_labels(frame: pd.DataFrame) -> Non
         [1] * 6 + ["1"] * 6,
     )
     assert len(folds) == 2
+
+
+def test_materialize_cv_rejects_disjoint_rows_with_shared_groups(frame: pd.DataFrame) -> None:
+    """Reject an explicit splitter that shares entity identities across its partitions."""
+
+    class LeakingSplitter:
+        """Accept group labels but produce row partitions that split the same groups."""
+
+        def split(
+            self, X: pd.DataFrame, y: pd.Series[Any], groups: NDArray[np.object_] | None = None, /
+        ) -> Iterable[tuple[NDArray[np.intp], NDArray[np.intp]]]:
+            """Yield disjoint rows with both target classes and repeated group labels."""
+            assert groups is not None
+            left, right = np.arange(6, dtype=np.intp), np.arange(6, 12, dtype=np.intp)
+            return [(left, right), (right, left)]
+
+    X, y, positions = prepare_analysis_frame(frame, ["x"], "target", "classification")
+    with pytest.raises(ValueError, match="Group leakage between train and test folds"):
+        materialize_cv(
+            frame,
+            X,
+            y,
+            "target",
+            "classification",
+            positions,
+            2,
+            42,
+            LeakingSplitter(),
+            [0, 1, 2, 3, 4, 5] * 2,
+        )
 
 
 def test_multiclass_and_undefined_metrics() -> None:

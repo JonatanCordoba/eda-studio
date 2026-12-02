@@ -7,7 +7,9 @@ from pathlib import Path
 
 import pytest
 from lock_audit import check_audit_report, export_audit_requirements
-from verify import openapi, sarif_gate, zap_gate
+from verify import openapi, sarif_gate, zap_gate, zap_passive_gate
+
+ZAP_REGISTRY = Path(__file__).resolve().parents[2] / "scripts" / "zap-dispositions.json"
 
 
 def test_openapi_scan_scope_keeps_all_api_operations(tmp_path: Path) -> None:
@@ -82,6 +84,79 @@ def test_zap_gate_requires_report_for_the_configured_local_site(tmp_path: Path) 
         report.write_text(json.dumps(record), encoding="utf-8")
         with pytest.raises(ValueError, match=reason):
             zap_gate(report)
+
+
+def test_passive_zap_gate_uses_only_exact_owner_approved_instances(tmp_path: Path) -> None:
+    """Keep the four reviewed JSON routes and fail closed on report or scanner drift."""
+    registry = json.loads(ZAP_REGISTRY.read_bytes())
+    image = registry["image"]
+    approved = [
+        entry["instance"] | {"attack": "", "otherinfo": ""} for entry in registry["instances"]
+    ]
+    assert {item["uri"].rsplit("/", 1)[-1] for item in approved} == {
+        "health",
+        "report",
+        "analyze",
+        "benchmark",
+    }
+    alert: dict[str, object] = {
+        "alertRef": "10049-1",
+        "pluginid": "10049",
+        "riskcode": "0",
+        "confidence": "2",
+        "riskdesc": "Informational (Medium)",
+        "systemic": False,
+        "count": "4",
+        "instances": approved,
+    }
+    report = tmp_path / "passive.json"
+
+    def write_report(observation: dict[str, object], version: str = "2.17.1") -> None:
+        """Write a loopback report containing the chosen test observation."""
+        report.write_text(
+            json.dumps(
+                {
+                    "@programName": "ZAP",
+                    "@version": version,
+                    "site": [
+                        {
+                            "@name": "http://127.0.0.1:8765",
+                            "@host": "127.0.0.1",
+                            "@port": "8765",
+                            "@ssl": "false",
+                            "alerts": [observation],
+                        }
+                    ],
+                }
+            ),
+            encoding="utf-8",
+        )
+
+    write_report(alert)
+    zap_passive_gate(report, image, ZAP_REGISTRY)
+    with pytest.raises(ValueError, match="Unresolved ZAP alerts"):
+        zap_gate(report)
+    with pytest.raises(ValueError, match="scanner identity differs"):
+        zap_passive_gate(report, image + "0", ZAP_REGISTRY)
+    write_report(alert, "2.17.2")
+    with pytest.raises(ValueError, match="scanner identity differs"):
+        zap_passive_gate(report, image, ZAP_REGISTRY)
+    invalid_reports: tuple[dict[str, object], ...] = (
+        {"riskcode": "1"},
+        {"count": "5"},
+        {"alertRef": "10096"},
+        {"systemic": True},
+        {"instances": []},
+        {"instances": [approved[0]] * 4},
+        {"instances": [approved[0] | {"uri": "http://127.0.0.1:8765/"}, *approved[1:]]},
+        {"instances": [approved[0] | {"attack": "unexpected"}, *approved[1:]]},
+        {"instances": [approved[0] | {"evidence": "no-cache"}, *approved[1:]]},
+        {"instances": [approved[0] | {"method": "POST"}, *approved[1:]]},
+    )
+    for override in invalid_reports:
+        write_report(alert | override)
+        with pytest.raises(ValueError, match="passive ZAP"):
+            zap_passive_gate(report, image, ZAP_REGISTRY)
 
 
 def test_audit_gate_checks_marker_variants_and_scanner_findings(tmp_path: Path) -> None:

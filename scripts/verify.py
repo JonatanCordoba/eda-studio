@@ -9,6 +9,7 @@ from typing import cast
 
 from lock_audit import check_audit_report, export_audit_requirements
 from verify_support import load_json, require_object
+from zap_dispositions import approved_passive_instances
 
 
 def sarif_gate(directory: Path) -> None:
@@ -45,6 +46,20 @@ def _check_codeql_run(run: dict[str, object], path: Path) -> None:
 
 def zap_gate(report: Path) -> None:
     """Check a ZAP result file identifies the authorized loopback site and has no alerts."""
+    _, alerts = _zap_alerts(report)
+    if alerts:
+        raise ValueError("Unresolved ZAP alerts: http://127.0.0.1:8765")
+
+
+def zap_passive_gate(report: Path, image: str, registry: Path) -> None:
+    """Enforce exact owner decisions on an identified passive report."""
+    version, alerts = _zap_alerts(report)
+    for approval, digest in approved_passive_instances(version, image, alerts, registry):
+        print(f"Owner-reviewed passive observation {approval}: {digest}")
+
+
+def _zap_alerts(report: Path) -> tuple[str, list[object]]:
+    """Require one report for the authorized loopback origin."""
     data = load_json(report)
     version = data.get("@version")
     sites = data.get("site")
@@ -53,7 +68,7 @@ def zap_gate(report: Path) -> None:
         or not isinstance(version, str)
         or not version.strip()
         or not isinstance(sites, list)
-        or len(sites) != 1
+        or len(cast(list[object], sites)) != 1
     ):
         raise ValueError("Missing ZAP scanner identity or site results")
     (value,) = cast(list[object], sites)
@@ -69,8 +84,7 @@ def zap_gate(report: Path) -> None:
     alerts = site.get("alerts")
     if not isinstance(alerts, list):
         raise ValueError("Missing ZAP alerts list")
-    if alerts:
-        raise ValueError(f"Unresolved ZAP alerts: {name}")
+    return version, cast(list[object], alerts)
 
 
 def openapi(path: Path) -> None:
@@ -127,10 +141,19 @@ def main() -> None:
     """Run the chosen evidence gate or create the scanner description."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
-        "operation", choices=["sarif", "openapi", "zap-report", "audit-input", "audit-report"]
+        "operation",
+        choices=[
+            "sarif",
+            "openapi",
+            "zap-report",
+            "zap-passive-report",
+            "audit-input",
+            "audit-report",
+        ],
     )
     parser.add_argument("path", type=Path)
     parser.add_argument("--lock", type=Path, default=Path("uv.lock"))
+    parser.add_argument("--scanner-image")
     args = parser.parse_args()
     operation = cast(str, args.operation)
     path = cast(Path, args.path)
@@ -143,6 +166,11 @@ def main() -> None:
                 openapi(path)
             case "zap-report":
                 zap_gate(path)
+            case "zap-passive-report":
+                image = cast(str | None, args.scanner_image)
+                if image is None:
+                    raise ValueError("Passive report requires the executed scanner image")
+                zap_passive_gate(path, image, Path(__file__).with_name("zap-dispositions.json"))
             case "audit-input":
                 export_audit_requirements(lock, path)
             case "audit-report":

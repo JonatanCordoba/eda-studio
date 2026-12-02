@@ -6,6 +6,7 @@ import json
 import os
 import subprocess
 import sys
+from dataclasses import replace
 from pathlib import Path
 from typing import cast
 
@@ -124,6 +125,7 @@ def test_disposition_checks_approval_proof_and_exact_variant(tmp_path: Path) -> 
     record = Mutation(SOURCE, "validate", "def f():\n    return 1\n", "def g():\n    return 2\n", 0)
     entry = {
         **variant_evidence(record),
+        "source_sha256": file_hash(ROOT / SOURCE),
         "mutation": MUTANT,
         "disposition": "equivalent",
         "state": "owner-approved",
@@ -137,15 +139,19 @@ def test_disposition_checks_approval_proof_and_exact_variant(tmp_path: Path) -> 
     }
     path = tmp_path / "dispositions.json"
     _save(path, {"schema": 1, "mutmut": "3.3.1", "lock_sha256": "lock", "exclusions": [entry]})
-    assert approved_exclusions(path, {MUTANT: record}, "lock") == {MUTANT: "equivalent"}
+    assert approved_exclusions(path, {MUTANT: record}, "lock", ROOT) == {MUTANT: "equivalent"}
+    assert approved_exclusions(path, {MUTANT: replace(record, exit_code=1)}, "lock", ROOT) == {}
+    with pytest.raises(ValueError, match="unresolved mutation"):
+        approved_exclusions(path, {MUTANT: replace(record, exit_code=5)}, "lock", ROOT)
     with pytest.raises(ValueError, match="lock identity"):
-        approved_exclusions(path, {MUTANT: record}, "new-lock")
+        approved_exclusions(path, {MUTANT: record}, "new-lock", ROOT)
     for field, replacement in (
         ("state", "pending"),
         ("owner_approval", ""),
         ("diff", "stale"),
         ("original_sha256", "stale"),
         ("variant_sha256", "stale"),
+        ("source_sha256", "stale"),
     ):
         _save(
             path,
@@ -157,7 +163,7 @@ def test_disposition_checks_approval_proof_and_exact_variant(tmp_path: Path) -> 
             },
         )
         with pytest.raises(ValueError):
-            approved_exclusions(path, {MUTANT: record}, "lock")
+            approved_exclusions(path, {MUTANT: record}, "lock", ROOT)
 
 
 @pytest.mark.parametrize(

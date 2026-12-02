@@ -180,7 +180,7 @@ def evaluate(
         for name, mutation in outcomes.items()
         if (functions := scope[mutation.source]) is None or mutation.function in functions
     }
-    exclusions = approved_exclusions(dispositions, outcomes, file_hash(root / "uv.lock"))
+    exclusions = approved_exclusions(dispositions, outcomes, file_hash(root / "uv.lock"), root)
     check_scores(outcomes, critical, exclusions)
 
 
@@ -191,7 +191,9 @@ def main() -> None:
     parser.add_argument("--metadata", type=Path, required=True)
     parser.add_argument("--manifest", type=Path, required=True)
     parser.add_argument("--root", type=Path, default=Path("."))
-    parser.add_argument("--dispositions", type=Path)
+    parser.add_argument(
+        "--dispositions", type=Path, default=Path(__file__).with_name("mutation-dispositions.json")
+    )
     args = parser.parse_args()
     try:
         evaluate(
