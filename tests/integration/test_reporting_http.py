@@ -47,20 +47,24 @@ def test_interrupted_pair_publication_has_a_consistent_readable_generation(
     replace = Path.replace
     interrupted = {"benchmark": benchmark.name, "analysis": analysis.name, "commit": "committed"}
 
-    def replace_then_interrupt(path: Path, destination: Path) -> Path:
-        """Simulate termination immediately after the selected atomic rename."""
-        result = replace(path, destination)
-        if destination.name == interrupted[interrupt_at]:
-            raise InterruptedError("benchmark publication interrupted")
-        return result
+    def interrupt_publication(payload: dict[str, object], phase: str) -> None:
+        """Interrupt publication immediately after a staged artifact is replaced."""
 
-    with monkeypatch.context() as injected, ExitStack() as stages:
-        staged_benchmark = stage_report(updated, benchmark, stages)
-        staged_analysis = stage_report({"benchmark": updated}, analysis, stages)
-        injected.setattr(Path, "replace", replace_then_interrupt)
-        with pytest.raises(InterruptedError, match="publication interrupted"):
-            publish_report_pair(staged_benchmark, benchmark, staged_analysis, analysis)
+        def replace_then_interrupt(path: Path, destination: Path) -> Path:
+            """Simulate termination immediately after the selected atomic rename."""
+            result = replace(path, destination)
+            if destination.name == interrupted[phase]:
+                raise InterruptedError("benchmark publication interrupted")
+            return result
 
+        with monkeypatch.context() as injected, ExitStack() as stages:
+            staged_benchmark = stage_report(payload, benchmark, stages)
+            staged_analysis = stage_report({"benchmark": payload}, analysis, stages)
+            injected.setattr(Path, "replace", replace_then_interrupt)
+            with pytest.raises(InterruptedError, match="publication interrupted"):
+                publish_report_pair(staged_benchmark, benchmark, staged_analysis, analysis)
+
+    interrupt_publication(updated, interrupt_at)
     # The raw export was replaced before the interruption. Application readers
     # see the previous generation unless the transaction marker was published.
     assert json.loads(benchmark.read_bytes()) == updated
@@ -86,6 +90,13 @@ def test_interrupted_pair_publication_has_a_consistent_readable_generation(
         finally:
             server.shutdown()
             thread.join(timeout=3)
+
+    retry = original | {"scores": [{"Model": "Baseline", "Mean Balanced Accuracy": 0.9}]}
+    interrupt_publication(retry, "benchmark")
+    assert (
+        load_matching_benchmark(benchmark, "sample", "target", "classification", [], []) == expected
+    )
+    assert read_report_bytes(analysis) == body
 
     with ExitStack() as stages:
         staged_benchmark = stage_report(updated, benchmark, stages)
