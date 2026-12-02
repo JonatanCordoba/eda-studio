@@ -24,6 +24,7 @@ from eda_studio.application import (
 from eda_studio.cli import benchmark_main, main
 from eda_studio.config import DEMO_DATA, OUTPUT_DIR
 from eda_studio.contracts import BenchmarkReport, TargetType
+from eda_studio.data.schema import dataframe_signature
 from eda_studio.data.sources import read_dataset
 from eda_studio.reporting.storage import benchmark_experiment_id, load_matching_benchmark
 
@@ -346,6 +347,89 @@ def test_benchmark_configuration_is_checked_before_fitting(
             report_output=benchmark_path if same_output else tmp_path / "report.json",
         )
     assert not benchmark_path.exists()
+
+
+def test_analysis_report_defaults_and_experiment_identity(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Preserve default report metadata, categorical overrides and benchmark identity."""
+    monkeypatch.chdir(tmp_path)
+    frame = pd.DataFrame(
+        {"code": list(range(30)) * 2, "signal": list(range(60)), "target": [0, 1] * 30}
+    )
+    signature = dataframe_signature(frame)
+    scope: dict[str, object] = {
+        "data_signature": signature,
+        "target": "target",
+        "target_type": "classification",
+        "categorical_features": ["code"],
+        "excluded_features": [],
+    }
+    artifact = {
+        **scope,
+        "scores": [{"Model": "DummyClassifier", "Mean Balanced Accuracy": 0.5}],
+        "summary": {"primary_metric": "Mean Balanced Accuracy"},
+    }
+    path = tmp_path / "reports" / "latest" / "benchmark.json"
+    path.parent.mkdir(parents=True)
+    path.write_text(json.dumps(artifact), encoding="utf-8")
+
+    report = build_analysis_report(
+        frame, "target", "classification", categorical_features=["code"], redundancy_threshold=0.55
+    )
+    assert report["meta"]["source_name"] == "uploaded dataset"
+    assert report["meta"]["data_signature"] == signature
+    assert report["meta"]["benchmark_match"] == "compatible_history"
+    summary = report["associations"]["summary"]
+    assert summary["high_cardinality_threshold"] == 30
+    assert summary["high_cardinality_features"] == ["code"]
+    assert summary["redundancy_threshold"] == 0.55
+    assert summary["n_numeric_features"] == summary["n_categorical_features"] == 1
+    assert report["benchmark"] == artifact
+
+    missing = build_analysis_report(
+        frame,
+        "target",
+        "classification",
+        categorical_features=["code"],
+        expected_experiment_id="another-experiment",
+    )
+    assert missing["benchmark"] is None
+    assert missing["meta"]["benchmark_match"] is None
+
+    identity = {**scope, "schema": 1, "typed_data_signature": "wrong-typed-frame"}
+    mismatched_artifact = {
+        **artifact,
+        "experiment": identity,
+        "experiment_id": benchmark_experiment_id(identity),
+    }
+    path.write_text(json.dumps(mismatched_artifact), encoding="utf-8")
+    mismatched = build_analysis_report(
+        frame, "target", "classification", categorical_features=["code"]
+    )
+    assert mismatched["benchmark"] is None
+    assert mismatched["meta"]["benchmark_match"] is None
+
+
+def test_diagnostic_recommendation_uses_feature_roles_and_target_support() -> None:
+    """Derive encoding and evaluation guidance from actual diagnostic evidence."""
+    frame = pd.DataFrame(
+        {"code": list(range(30)) * 2, "signal": list(range(60)), "target": [0] * 50 + [1] * 10}
+    )
+    mixed = diagnose_and_recommend(
+        frame, ["code", "signal"], "target", "classification", categorical_features=["code"]
+    )
+    numeric = diagnose_and_recommend(frame, ["signal"], "target", "classification")
+    assert mixed.summary["high_cardinality_features"] == ["code"]
+    assert mixed.summary["class_count"] == 2
+    assert mixed.recommendation.task_type == "classification"
+    assert any(
+        "CatBoost with native categorical" in model
+        for model in mixed.recommendation.candidate_models
+    )
+    assert any("OneHotEncoder" in advice for advice in mixed.recommendation.encoding_guidance)
+    assert any("PR-AUC" in advice for advice in mixed.recommendation.encoding_guidance)
+    assert any("Scale numeric" in advice for advice in numeric.recommendation.encoding_guidance)
 
 
 def test_print_report_with_and_without_pairs(capsys: pytest.CaptureFixture[str]) -> None:
