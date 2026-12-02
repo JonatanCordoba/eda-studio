@@ -17,7 +17,7 @@ from sklearn.base import BaseEstimator
 from sklearn.model_selection import cross_validate
 from sklearn.pipeline import Pipeline
 
-from eda_studio.contracts import BenchmarkReport, TargetType
+from eda_studio.contracts import BenchmarkReport, TargetType, UndefinedStatistic
 from eda_studio.data.schema import (
     column_series,
     is_numeric_feature,
@@ -27,7 +27,7 @@ from eda_studio.data.schema import (
 )
 from eda_studio.modeling.estimators import candidate_estimators
 from eda_studio.modeling.metrics import scoring as metric_scoring
-from eda_studio.modeling.metrics import summarize_scores
+from eda_studio.modeling.metrics import summarize_scores, undefined_score_aggregates
 from eda_studio.modeling.preprocessing import make_hgb_preprocessor, make_preprocessor
 from eda_studio.modeling.validation import CVSplitter, materialize_cv
 
@@ -96,6 +96,7 @@ def benchmark_candidates(
     scoring = metric_scoring(target_type, y)
 
     rows: list[dict[str, Any]] = []
+    score_findings: list[UndefinedStatistic] = []
     pipelines: dict[str, object] = {}
     for model_name, estimator in model_specs.items():
         model_preprocessor = preprocessor
@@ -123,6 +124,7 @@ def benchmark_candidates(
         )
         row = summarize_scores(model_name, result, scoring, undefined=undefined)
         rows.append(row)
+        score_findings.extend(undefined_score_aggregates(row))
 
     scores = pd.DataFrame(rows)
     primary_metric = "Mean Balanced Accuracy" if target_type == "classification" else "Mean RMSE"
@@ -177,7 +179,8 @@ def benchmark_candidates(
             }
             for partition, mask in undefined.items()
             if mask.any()
-        ],
+        ]
+        + score_findings,
         "identical_splits_for_all_models": True,
         "primary_metric": primary_metric,
         "selection_warning": "Baseline comparison only. Do not treat the top row as an unbiased final performance estimate if you use these same CV results to choose/tune a model.",

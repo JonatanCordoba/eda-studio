@@ -2,17 +2,18 @@
 
 from __future__ import annotations
 
-from collections.abc import Sequence
+from collections.abc import Mapping, Sequence
 from itertools import combinations
-from typing import Any
+from typing import Any, cast
 
 import numpy as np
 import pandas as pd
 
-from eda_studio.contracts import DiagnosticEvidence, TargetType
+from eda_studio.contracts import DiagnosticEvidence, TargetType, UndefinedStatistic
 from eda_studio.data.schema import (
     column_series,
     is_numeric_feature,
+    numeric_series,
     prepare_analysis_frame,
     string_values,
     validate_inputs,
@@ -139,7 +140,11 @@ def diagnose(
         else 0,
         "notes": notes,
     }
-    summary["findings"] = _diagnostic_findings(X, target_rows, pair_features, pairwise_truncated)
+    summary["findings"] = [
+        *_diagnostic_findings(X, target_rows, pair_features, pairwise_truncated),
+        *_undefined_associations(X, y, numeric_cols, target_type, target_rows, pair_report),
+        *_undefined_profile(column_report, len(X)),
+    ]
 
     return DiagnosticEvidence(feature_report, pair_report, column_report, summary)
 
@@ -361,4 +366,148 @@ def _diagnostic_findings(
                     "reason": "Insufficient usable feature variation or support",
                 }
             )
+    return findings
+
+
+def _undefined_associations(
+    X: pd.DataFrame,
+    y: pd.Series[Any],
+    numeric: list[str],
+    target_type: TargetType,
+    target_rows: list[dict[str, Any]],
+    pair_report: pd.DataFrame,
+) -> list[UndefinedStatistic]:
+    """Explain applicable null association values using the statistic's paired support."""
+    findings: list[UndefinedStatistic] = []
+    for row in target_rows:
+        feature = cast(str, row["Feature"])
+        values = column_series(X, feature)
+        if pd.isna(row["Mutual Information (nats)"]):
+            support = int(values.count())
+            findings.append(
+                {
+                    "code": "no_observed_feature_values" if support == 0 else "constant_feature",
+                    "scope": feature,
+                    "severity": "info",
+                    "metric": "Mutual Information (nats)",
+                    "support": support,
+                }
+            )
+        findings.extend(
+            _association_reasons(
+                row,
+                feature,
+                values,
+                y,
+                feature in numeric,
+                target_type == "regression",
+            )
+        )
+    for pair in pair_report.to_dict(orient="records"):
+        left = cast(str, pair["Feature 1"])
+        right = cast(str, pair["Feature 2"])
+        findings.extend(
+            _association_reasons(
+                cast(dict[str, Any], pair),
+                (left, right),
+                column_series(X, left),
+                column_series(X, right),
+                left in numeric,
+                right in numeric,
+            )
+        )
+    return findings
+
+
+def _association_reasons(
+    row: Mapping[str, Any],
+    scope: str | tuple[str, str],
+    left: pd.Series[Any],
+    right: pd.Series[Any],
+    left_numeric: bool,
+    right_numeric: bool,
+) -> list[UndefinedStatistic]:
+    """Use the same finite or complete pairs and response direction as the metric."""
+    pair = isinstance(scope, tuple)
+    if left_numeric and right_numeric:
+        metrics = ("Pearson |r|", "Spearman |rho|") if pair else ("Pearson r", "Spearman rho")
+    elif left_numeric or right_numeric:
+        metrics = ("Eta",)
+    else:
+        direction = ("Theil U (Feature 2 | Feature 1)", "Theil U (Feature 1 | Feature 2)")
+        metrics = ("Bias-corrected Cramer's V",) + (
+            direction if pair else ("Theil's U (target | feature)",)
+        )
+    unavailable = [metric for metric in metrics if pd.isna(row[metric])]
+    if not unavailable:
+        return []
+
+    if left_numeric:
+        left = numeric_series(left).replace([np.inf, -np.inf], np.nan)
+    if right_numeric:
+        right = numeric_series(right).replace([np.inf, -np.inf], np.nan)
+    valid = left.notna() & right.notna()
+    support = int(valid.sum())
+    left_levels = int(left.loc[valid].nunique())
+    right_levels = int(right.loc[valid].nunique())
+    findings: list[UndefinedStatistic] = []
+    for metric in unavailable:
+        findings.append(
+            {
+                "code": _association_reason(metric, support, left_levels, right_levels),
+                "scope": scope,
+                "severity": "info",
+                "metric": metric,
+                "support": support,
+            }
+        )
+    return findings
+
+
+def _association_reason(metric: str, support: int, left_levels: int, right_levels: int) -> str:
+    """Distinguish insufficient pairs from degenerate denominators and numerical results."""
+    correlation = metric.startswith(("Pearson", "Spearman"))
+    if support < (3 if correlation else 2):
+        return "insufficient_paired_support"
+    if correlation:
+        return "constant_input" if min(left_levels, right_levels) < 2 else "nonfinite_association"
+    if metric == "Eta":
+        return "constant_numeric_response"
+    if metric == "Bias-corrected Cramer's V":
+        return (
+            "insufficient_observed_levels"
+            if min(left_levels, right_levels) < 2
+            else "degenerate_corrected_table"
+        )
+    return "zero_response_entropy"
+
+
+def _undefined_profile(profile: pd.DataFrame, rows_used: int) -> list[UndefinedStatistic]:
+    """Explain unavailable feature summaries on the analytical view."""
+    findings: list[UndefinedStatistic] = []
+    for row in profile.to_dict(orient="records"):
+        support = rows_used - int(row["Missing Count"])
+        numeric = row["Type"] == "Numeric"
+        if support == 0:
+            metrics = (
+                ("Mean", "Std", "Min", "P25", "Median", "P75", "Max")
+                if numeric
+                else ("Most Frequent",)
+            )
+            code = "no_observed_feature_values"
+        elif numeric and support == 1:
+            metrics = ("Std",)
+            code = "insufficient_support"
+        else:
+            continue
+        findings.extend(
+            {
+                "code": code,
+                "scope": str(row["Feature"]),
+                "severity": "info",
+                "metric": metric,
+                "support": support,
+            }
+            for metric in metrics
+        )
     return findings

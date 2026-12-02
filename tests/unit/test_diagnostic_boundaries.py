@@ -48,7 +48,14 @@ def test_undefined_associations_and_empty_distribution() -> None:
     distribution = distribution_for_column(
         pd.Series([np.nan, np.nan]), is_target=False, task_type="regression"
     )
-    assert distribution == {"kind": "numeric", "count": 0, "missing": 2, "bins": [], "box": None}
+    assert distribution == {
+        "kind": "numeric",
+        "count": 0,
+        "missing": 2,
+        "bins": [],
+        "box": None,
+        "undefined": {"box": "no_finite_observations"},
+    }
 
 
 def test_mi_preserves_real_missing_label_and_constant_features() -> None:
@@ -434,7 +441,7 @@ def test_diagnostic_feature_evidence_with_tied_ranks(
             "Pairwise report is truncated to the MI-ranked feature subset; it is not exhaustive.",
         ],
     }
-    assert evidence.summary["findings"] == [
+    assert [row for row in evidence.summary["findings"] if "metric" not in row] == [
         {
             "code": "pairwise_truncated",
             "scope": "feature_pairs",
@@ -785,6 +792,136 @@ def test_numeric_distribution_requires_support_for_shape_statistics(
     summary = distribution_for_column(pd.Series(values), is_target=False, task_type="regression")
     assert summary["box"]["skewness"] == skewness
     assert summary["box"]["kurtosis"] is None
+
+
+@pytest.mark.parametrize(
+    ("values", "expected"),
+    [
+        (
+            [3.0],
+            {
+                "std": "insufficient_support",
+                "skewness": "insufficient_support",
+                "kurtosis": "insufficient_support",
+            },
+        ),
+        ([3.0] * 4, {"skewness": "zero_variance", "kurtosis": "zero_variance"}),
+    ],
+)
+def test_distribution_undefined_moments_have_reasons(
+    values: list[float], expected: dict[str, str]
+) -> None:
+    """Distinguish zero dispersion from undefined normalized moments and sample spread."""
+    summary = distribution_for_column(pd.Series(values), is_target=False, task_type="regression")
+    assert summary["undefined"] == expected
+    assert all(summary["box"][metric] is None for metric in expected)
+    if len(values) > 1:
+        assert summary["box"]["std"] == 0.0
+
+
+def test_report_explains_undefined_associations_and_profile_support() -> None:
+    """Disclose paired support and directional eligibility alongside genuine zero values."""
+    frame = pd.DataFrame(
+        {
+            "constant": [1.0] * 4,
+            "sparse": [np.nan, np.nan, np.nan, 3.0],
+            "kind": ["a", "a", "b", "b"],
+            "unique": ["a", "b", "c", "d"],
+            "nominal_empty": pd.Series([None] * 4, dtype=object),
+            "one_level": ["same"] * 4,
+            "target": [0, 0, 1, 1],
+        }
+    )
+    report = build_analysis_report(frame, "target", "classification", benchmark_path=None)
+    associations = report["associations"]
+    evidence = {
+        (
+            tuple(row["scope"]) if isinstance(row["scope"], list | tuple) else row["scope"],
+            row["metric"],
+        ): (row["code"], row["support"])
+        for row in associations["summary"]["findings"]
+        if "metric" in row
+    }
+    assert evidence["constant", "Eta"] == ("constant_numeric_response", 4)
+    assert evidence["constant", "Mutual Information (nats)"] == ("constant_feature", 4)
+    assert evidence["sparse", "Std"] == ("insufficient_support", 1)
+    assert evidence["sparse", "Eta"] == ("insufficient_paired_support", 1)
+    assert evidence["nominal_empty", "Most Frequent"] == ("no_observed_feature_values", 0)
+    assert evidence["unique", "Bias-corrected Cramer's V"] == ("degenerate_corrected_table", 4)
+    assert evidence["one_level", "Bias-corrected Cramer's V"] == ("insufficient_observed_levels", 4)
+    assert evidence[("kind", "one_level"), "Theil U (Feature 2 | Feature 1)"] == (
+        "zero_response_entropy",
+        4,
+    )
+    nominal_pair = next(
+        row
+        for row in associations["feature_feature"]
+        if (row["Feature 1"], row["Feature 2"]) == ("kind", "one_level")
+    )
+    assert nominal_pair["Theil U (Feature 2 | Feature 1)"] is None
+    assert nominal_pair["Theil U (Feature 1 | Feature 2)"] == 0.0
+
+
+def test_pair_report_preserves_nominal_association_and_empty_schema() -> None:
+    """Check the corrected effect size for two identical binary groupings."""
+    frame = pd.DataFrame(
+        {"a": ["x", "x", "y", "y"] * 3, "b": ["n", "n", "m", "m"] * 3, "target": [0, 1] * 6}
+    )
+    pairs = diagnose(frame, ["a", "b"], "target", "classification").pair_report
+    metric = "Bias-corrected Cramer's V"
+    assert column_series(pairs, "Relationship").tolist() == ["Categorical\u2013categorical"]
+    assert column_series(pairs, "Metric").tolist() == [metric]
+    np.testing.assert_allclose(column_series(pairs, metric).to_numpy(dtype=float), [1.0])
+    np.testing.assert_allclose(column_series(pairs, "Association").to_numpy(dtype=float), [1.0])
+    empty = diagnose(frame, ["a"], "target", "classification").pair_report
+    assert empty.empty
+    assert list(empty.columns) == list(pairs.columns)
+
+
+@pytest.mark.parametrize(("majority", "minority", "small"), [(180, 18, True), (182, 18, False)])
+def test_diagnostic_notes_at_supported_thresholds(
+    majority: int, minority: int, small: bool
+) -> None:
+    """Check the sample and imbalance advice where its published thresholds apply."""
+    rows = majority + minority
+    frame = pd.DataFrame(
+        {
+            "x": range(rows),
+            "when": pd.date_range("2025-01-01", periods=rows),
+            "target": [0] * majority + [1] * minority,
+        }
+    )
+    result = diagnose(frame, ["x", "when"], "target", "classification", max_pairwise_features=2)
+    notes = result.summary["notes"]
+    assert (
+        "Small sample: association estimates and MI rankings may be unstable." in notes
+    ) is small
+    assert (
+        "Datetime columns are inferred as categorical; engineer time features before modelling."
+        in notes
+    )
+    assert (
+        "Class imbalance is substantial; accuracy alone is not an adequate evaluation metric."
+        in notes
+    )
+    assert "One or more predictors are entirely missing." not in notes
+    assert result.summary["pairwise_truncated"] is False
+    assert result.summary["pairwise_features_evaluated"] == ["x", "when"]
+
+
+def test_pair_scope_fills_unused_mi_slots_without_duplicate_features() -> None:
+    """Keep two distinct predictors when only one has a defined MI estimate."""
+    frame = pd.DataFrame(
+        {"constant": [1] * 8, "signal": range(8), "empty": [np.nan] * 8, "target": [0, 1] * 4}
+    )
+    result = diagnose(
+        frame, ["constant", "signal", "empty"], "target", "classification", max_pairwise_features=2
+    )
+    assert result.summary["pairwise_truncated"] is True
+    assert result.summary["pairwise_features_evaluated"] == ["signal", "constant"]
+    assert result.summary["n_pairs_evaluated"] == 1
+    assert column_series(result.pair_report, "Feature 1").tolist() == ["signal"]
+    assert column_series(result.pair_report, "Feature 2").tolist() == ["constant"]
 
 
 def test_forced_categorical_distribution_preserves_totals_when_plotting_fewer_levels() -> None:

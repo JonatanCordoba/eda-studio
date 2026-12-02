@@ -9,7 +9,7 @@ import numpy as np
 import pandas as pd
 from numpy.typing import NDArray
 
-from eda_studio.contracts import TargetType
+from eda_studio.contracts import TargetType, UndefinedStatistic
 
 
 def scoring(target_type: TargetType, y: pd.Series[Any]) -> dict[str, str]:
@@ -89,3 +89,31 @@ def summarize_scores(
     row["Mean Score Time (s)"] = float(np.nanmean(result["score_time"]))
     row["Failed Folds"] = int(np.count_nonzero(failed))
     return row
+
+
+def undefined_score_aggregates(row: Mapping[str, Any]) -> list[UndefinedStatistic]:
+    """Reason-code null score aggregates without changing the benchmark score table."""
+    findings: list[UndefinedStatistic] = []
+    for label, value in row.items():
+        if not pd.isna(value):
+            continue
+        if label.startswith("Std "):
+            code = "insufficient_defined_folds"
+            mean = row[label.replace("Std ", "Mean ", 1)]
+            support = 0 if pd.isna(mean) else 1
+        elif label.startswith("Train-CV Gap "):
+            code = "undefined_partition_comparison"
+            support = 0
+        else:
+            code = "no_defined_folds"
+            support = 0
+        findings.append(
+            {
+                "code": code,
+                "scope": str(row["Model"]),
+                "severity": "info",
+                "metric": label,
+                "support": support,
+            }
+        )
+    return findings

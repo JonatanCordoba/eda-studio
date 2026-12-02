@@ -101,6 +101,7 @@ def distribution_for_column(
                 "missing": int(series.isna().sum()),
                 "bins": [],
                 "box": None,
+                "undefined": {"box": "no_finite_observations"},
             }
         counts, edges = cast(_CountHistogram, np.histogram)(
             values, min(bins, max(1, int(np.sqrt(values.size))))
@@ -123,6 +124,13 @@ def distribution_for_column(
         _, exponent = frexp(float(np.max(np.abs(values))))
         scaled = np.ldexp(values, -exponent)
         numeric_sample = pd.Series(scaled)
+        constant = bool(quantiles[0] == quantiles[4])
+        undefined = {}
+        for statistic, minimum in (("std", 2), ("skewness", 3), ("kurtosis", 4)):
+            if values.size < minimum:
+                undefined[statistic] = "insufficient_support"
+            elif statistic != "std" and constant:
+                undefined[statistic] = "zero_variance"
         return {
             "kind": "numeric",
             "count": int(values.size),
@@ -140,11 +148,16 @@ def distribution_for_column(
                 "iqr_outlier_count": int(np.sum((values < lower_fence) | (values > upper_fence))),
                 "mean": ldexp(float(np.mean(scaled, axis=None, dtype=np.float64)), exponent),
                 "std": ldexp(float(np.std(scaled, axis=None, dtype=np.float64, ddof=1)), exponent)
-                if values.size > 1
-                else 0.0,
-                "skewness": float(cast(float, numeric_sample.skew())) if values.size > 2 else None,
-                "kurtosis": float(cast(float, numeric_sample.kurt())) if values.size > 3 else None,
+                if "std" not in undefined
+                else None,
+                "skewness": float(cast(float, numeric_sample.skew()))
+                if "skewness" not in undefined
+                else None,
+                "kurtosis": float(cast(float, numeric_sample.kurt()))
+                if "kurtosis" not in undefined
+                else None,
             },
+            "undefined": undefined,
         }
 
     all_counts = _category_counts(series)

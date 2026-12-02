@@ -3,11 +3,21 @@
 from __future__ import annotations
 
 from dataclasses import asdict, dataclass
-from typing import Any, Literal
+from typing import Any, Literal, TypedDict
 
 import pandas as pd
 
 TargetType = Literal["classification", "regression"]
+
+
+class UndefinedStatistic(TypedDict):
+    """Identify an applicable statistic that could not be calculated."""
+
+    code: str
+    scope: str | tuple[str, str]
+    metric: str
+    support: int
+    severity: Literal["info"]
 
 
 @dataclass

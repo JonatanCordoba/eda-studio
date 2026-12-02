@@ -648,6 +648,11 @@ def test_constant_fold_targets_have_undefined_r2_and_defined_losses() -> None:
         for row in report.summary["findings"]
         if row["code"] == "constant_r2_target"
     } == {"train_r2": ([2], 1), "test_r2": ([1], 1)}
+    assert {
+        (row["metric"], row["support"])
+        for row in report.summary["findings"]
+        if row["code"] == "insufficient_defined_folds" and row["scope"] == "DummyRegressor"
+    } == {("Std R2", 1), ("Std Train R2", 1)}
 
 
 def test_regression_preparation_retains_positions_and_only_valid_targets() -> None:
