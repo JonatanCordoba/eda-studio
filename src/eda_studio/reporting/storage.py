@@ -230,10 +230,17 @@ def _pending_report(path: Path) -> tuple[bytes | None, Path | None]:
     contents = _read_optional(_sidecar(path, "pending"))
     if contents is None:
         return None, None
-    record = cast(dict[str, str | None], json.loads(contents))
-    previous, marker = record["previous"], record["marker"]
-    if not isinstance(marker, str):
-        raise ValueError("Invalid report transaction marker")
+    decoded = decode_json(contents.decode("utf-8"))
+    if not isinstance(decoded, dict):
+        raise ValueError("Invalid report transaction journal")
+    record = cast(dict[str, object], decoded)
+    previous, marker = record.get("previous"), record.get("marker")
+    if (
+        not isinstance(marker, str)
+        or not isinstance(previous, str | None)
+        or "previous" not in record
+    ):
+        raise ValueError("Invalid report transaction journal")
     return (None if previous is None else b64decode(previous, validate=True)), Path(marker)
 
 

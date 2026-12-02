@@ -11,7 +11,7 @@ import pandas as pd
 import pytest
 
 from eda_studio.application import build_analysis_report
-from eda_studio.config import DEMO_DATA
+from eda_studio.config import DEMO_DATA, DEMO_REPORT
 from eda_studio.data.schema import dataframe_signature
 from eda_studio.data.sources import read_dataset
 from eda_studio.reporting.storage import (
@@ -75,6 +75,18 @@ def test_interrupted_pair_publication_has_a_consistent_readable_generation(
         assert body is not None
         assert json.loads(body) == {"benchmark": expected}
 
+    with ThreadingHTTPServer(("127.0.0.1", 0), make_handler(analysis, benchmark)) as server:
+        thread = Thread(target=server.serve_forever, daemon=True)
+        thread.start()
+        try:
+            with urlopen(
+                f"http://127.0.0.1:{server.server_port}/api/report", timeout=10
+            ) as response:
+                assert response.read() == (DEMO_REPORT.read_bytes() if body is None else body)
+        finally:
+            server.shutdown()
+            thread.join(timeout=3)
+
     with ExitStack() as stages:
         staged_benchmark = stage_report(updated, benchmark, stages)
         staged_analysis = stage_report({"benchmark": updated}, analysis, stages)
@@ -115,11 +127,22 @@ def test_read_report_detects_first_writer_arriving_mid_read(
     assert body is not None and json.loads(body) == {"new": True}
 
 
-def test_invalid_publication_journal_cannot_attach_a_benchmark(tmp_path: Path) -> None:
+@pytest.mark.parametrize(
+    "journal",
+    [
+        "[]",
+        '{"previous":null,"marker":null}',
+        '{"previous":1,"marker":"/commit"}',
+        '{"marker":"/commit"}',
+    ],
+)
+def test_invalid_publication_journal_cannot_attach_a_benchmark(
+    tmp_path: Path, journal: str
+) -> None:
     """Prevent an unreadable transaction record from exposing unverified results."""
     benchmark = write_report({"new": True}, tmp_path / "benchmark.json")
     lock = next(tmp_path.glob("*.lock"))
-    lock.with_suffix(".pending").write_text('{"previous":null,"marker":null}', encoding="utf-8")
+    lock.with_suffix(".pending").write_text(journal, encoding="utf-8")
     assert load_matching_benchmark(benchmark, "sample", "target", "classification", [], []) is None
 
 
