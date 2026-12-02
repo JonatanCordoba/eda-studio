@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 import math
 from collections.abc import Sequence
+from contextlib import ExitStack
 from hashlib import sha256
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -145,10 +146,18 @@ def _benchmark_payload_is_valid(payload: dict[str, Any]) -> bool:
 def write_report(report: dict[str, Any], output_path: str | Path) -> Path:
     """Atomically persist strict JSON without replacing the previous file on failure."""
     destination = Path(output_path)
+    with ExitStack() as stages:
+        stage_report(report, destination, stages).replace(destination)
+    return destination
+
+
+def stage_report(report: dict[str, Any], destination: Path, stages: ExitStack) -> Path:
+    """Stage strict JSON beside its destination for the caller's publication scope."""
     payload = json.dumps(report, indent=2, ensure_ascii=False, allow_nan=False)
     destination.parent.mkdir(parents=True, exist_ok=True)
-    with TemporaryDirectory(prefix=".eda-report-", dir=destination.parent) as directory:
-        staged = Path(directory) / "report.json"
-        staged.write_text(payload, encoding="utf-8")
-        staged.replace(destination)
-    return destination
+    directory = stages.enter_context(
+        TemporaryDirectory(prefix=".eda-report-", dir=destination.parent)
+    )
+    staged = Path(directory) / "report.json"
+    staged.write_text(payload, encoding="utf-8")
+    return staged

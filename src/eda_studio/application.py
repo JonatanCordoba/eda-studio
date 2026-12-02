@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 from collections.abc import Sequence
+from contextlib import ExitStack
 from pathlib import Path
 from typing import Any, cast
 
@@ -28,7 +29,7 @@ from eda_studio.reporting.builders import assemble_report
 from eda_studio.reporting.storage import (
     benchmark_experiment_id,
     load_matching_benchmark,
-    write_report,
+    stage_report,
 )
 
 
@@ -254,18 +255,22 @@ def run_benchmark(
         "summary": summary,
     }
     destination = Path(output)
-    write_report(payload, destination)
-    report = build_analysis_report(
-        frame,
-        target,
-        task,
-        categorical_features=categorical,
-        excluded_features=excluded,
-        source_name=source_name,
-        benchmark_path=destination,
-        expected_experiment_id=experiment_id,
-    )
-    report_path = write_report(report, report_output)
+    report_path = Path(report_output)
+    with ExitStack() as stages:
+        staged_benchmark = stage_report(payload, destination, stages)
+        report = build_analysis_report(
+            frame,
+            target,
+            task,
+            categorical_features=categorical,
+            excluded_features=excluded,
+            source_name=source_name,
+            benchmark_path=staged_benchmark,
+            expected_experiment_id=experiment_id,
+        )
+        staged_dashboard = stage_report(report, report_path, stages)
+        staged_benchmark.replace(destination)
+        staged_dashboard.replace(report_path)
     return result, destination, report_path
 
 

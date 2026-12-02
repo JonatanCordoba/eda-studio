@@ -497,6 +497,55 @@ def test_python_module_selects_the_requested_workflow(
         assert not report.exists()
 
 
+@pytest.mark.parametrize("previous", [False, True])
+@pytest.mark.parametrize("failure", ["build", "serialize"])
+def test_failed_report_build_preserves_benchmark_outputs(
+    source: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch, previous: bool, failure: str
+) -> None:
+    """A failed analysis refresh must leave both public artifact paths intact."""
+    benchmark = tmp_path / "benchmark.json"
+    report = tmp_path / "report.json"
+    before = b'{"previous":true}'
+    if previous:
+        benchmark.write_bytes(before)
+        report.write_bytes(before)
+
+    def fit(*_args: object, **_kwargs: object) -> BenchmarkReport:
+        """Supply successful fold evidence before the report builder fails."""
+        scores = pd.DataFrame({"Model": ["DummyClassifier"], "Mean Balanced Accuracy": [0.5]})
+        return BenchmarkReport(
+            scores, {"experiment_design": {}, "primary_metric": "Mean Balanced Accuracy"}
+        )
+
+    def fail_report(*_args: object, **_kwargs: object) -> dict[str, Any]:
+        """Simulate a report calculation or JSON encoding failure after fitting."""
+        if failure == "build":
+            raise ValueError("analysis could not be completed")
+        return {"unsupported": float("nan")}
+
+    monkeypatch.setattr(app, "benchmark_candidates", fit)
+    monkeypatch.setattr(app, "build_analysis_report", fail_report)
+    with pytest.raises(ValueError, match="analysis could not be completed|Out of range float"):
+        run_benchmark(
+            read_dataset(source),
+            "target",
+            "classification",
+            source_name=source.name,
+            categorical=[],
+            exclude=[],
+            group_column=None,
+            cv_splits=2,
+            tree_estimators=10,
+            output=benchmark,
+            report_output=report,
+        )
+    if previous:
+        assert benchmark.read_bytes() == report.read_bytes() == before
+    else:
+        assert not benchmark.exists() and not report.exists()
+    assert not list(tmp_path.glob(".eda-report-*"))
+
+
 def test_group_column_is_automatically_excluded(source: Path, tmp_path: Path) -> None:
     """Keep entity identifiers out of predictors even without explicit exclusions."""
     frame = pd.read_csv(source)
