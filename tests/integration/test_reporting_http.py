@@ -1,6 +1,7 @@
 """Regression tests for reporting http."""
 
 import json
+import os
 from contextlib import ExitStack
 from http.server import ThreadingHTTPServer
 from pathlib import Path
@@ -136,6 +137,25 @@ def test_read_report_detects_first_writer_arriving_mid_read(
     monkeypatch.setattr(Path, "read_bytes", read_during_write)
     body = read_report_bytes(report)
     assert body is not None and json.loads(body) == {"new": True}
+
+
+def test_report_reader_only_opens_regular_artifacts(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Ignore non-regular paths and recover if an observed report disappears."""
+    report = tmp_path / "report.json"
+    os.mkfifo(report)
+    existing = tmp_path / "regular.json"
+    existing.write_bytes(b"original")
+
+    def disappear(path: Path) -> bytes:
+        """Represent a regular report that vanished between stat and open."""
+        assert path == existing
+        raise FileNotFoundError(path)
+
+    monkeypatch.setattr(Path, "read_bytes", disappear)
+    assert read_report_bytes(report) is None
+    assert read_report_bytes(existing) is None
 
 
 @pytest.mark.parametrize(

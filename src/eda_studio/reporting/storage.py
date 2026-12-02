@@ -252,6 +252,8 @@ def _sidecar(path: Path, kind: str) -> Path:
 
 def _read_optional(path: Path) -> bytes | None:
     """Read an existing regular artifact, including legacy JSON files."""
+    if not path.is_file():
+        return None
     try:
         return path.read_bytes()
     except (FileNotFoundError, IsADirectoryError):
