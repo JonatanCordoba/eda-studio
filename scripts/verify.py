@@ -6,7 +6,6 @@ import argparse
 import json
 from pathlib import Path
 from typing import cast
-from urllib.parse import urlsplit
 
 from lock_audit import check_audit_report, export_audit_requirements
 from verify_support import load_json, require_object
@@ -50,26 +49,28 @@ def zap_gate(report: Path) -> None:
     version = data.get("@version")
     sites = data.get("site")
     if (
-        not isinstance(version, str)
+        data.get("@programName") != "ZAP"
+        or not isinstance(version, str)
         or not version.strip()
         or not isinstance(sites, list)
-        or not sites
+        or len(sites) != 1
     ):
         raise ValueError("Missing ZAP scanner identity or site results")
-    paths: set[str] = set()
-    for value in cast(list[object], sites):
-        site = require_object(value)
-        name = site.get("@name")
-        if not isinstance(name, str) or name in paths:
-            raise ValueError("Missing or duplicate ZAP site identity")
-        paths.add(name)
-        if urlsplit(name).netloc != "127.0.0.1:8765" or urlsplit(name).scheme != "http":
-            raise ValueError(f"Unexpected site in ZAP report: {name}")
-        alerts = site.get("alerts")
-        if not isinstance(alerts, list):
-            raise ValueError("Missing ZAP alerts list")
-        if alerts:
-            raise ValueError(f"Unresolved ZAP alerts: {name}")
+    (value,) = cast(list[object], sites)
+    site = require_object(value)
+    name = site.get("@name")
+    if (
+        name != "http://127.0.0.1:8765"
+        or site.get("@host") != "127.0.0.1"
+        or site.get("@port") != "8765"
+        or site.get("@ssl") != "false"
+    ):
+        raise ValueError(f"Unexpected site in ZAP report: {name}")
+    alerts = site.get("alerts")
+    if not isinstance(alerts, list):
+        raise ValueError("Missing ZAP alerts list")
+    if alerts:
+        raise ValueError(f"Unresolved ZAP alerts: {name}")
 
 
 def openapi(path: Path) -> None:

@@ -26,21 +26,43 @@ def test_sarif_gate_requires_codeql_inventory_and_no_findings(tmp_path: Path) ->
 
 
 def test_zap_gate_requires_report_for_the_configured_local_site(tmp_path: Path) -> None:
-    """Reject missing alerts, unexpected sites, and nonempty findings."""
+    """Require intact scanner and site identity, and reject any reported alert."""
     report = tmp_path / "zap.json"
-    site: dict[str, object] = {"@name": "http://127.0.0.1:8765", "alerts": []}
-    for record in (
-        site,
-        site | {"alerts": [{"name": "synthetic finding"}]},
-        {"@name": site["@name"]},
-        site | {"@name": "https://example.invalid"},
-    ):
-        report.write_text(json.dumps({"@version": "2.0.0", "site": [record]}), encoding="utf-8")
-        if record == site:
+    with pytest.raises(FileNotFoundError):
+        zap_gate(report)
+    report.write_text('{"site": [', encoding="utf-8")
+    with pytest.raises(ValueError):
+        zap_gate(report)
+
+    site: dict[str, object] = {
+        "@name": "http://127.0.0.1:8765",
+        "@host": "127.0.0.1",
+        "@port": "8765",
+        "@ssl": "false",
+        "alerts": [],
+    }
+    complete = {"@programName": "ZAP", "@version": "2.17.1", "site": [site]}
+    report.write_text(json.dumps(complete), encoding="utf-8")
+    zap_gate(report)
+
+    cases = (
+        (complete | {"@programName": "unknown"}, "scanner identity"),
+        (complete | {"@version": ""}, "scanner identity"),
+        (complete | {"site": []}, "site results"),
+        (complete | {"site": [site, site]}, "site results"),
+        (complete | {"site": [{"@name": site["@name"]}]}, "Unexpected site"),
+        (complete | {"site": [site | {"@name": "http://127.0.0.1:8765/path"}]}, "Unexpected site"),
+        (complete | {"site": [site | {"@name": "https://example.invalid"}]}, "Unexpected site"),
+        (complete | {"site": [site | {"@host": "example.invalid"}]}, "Unexpected site"),
+        (complete | {"site": [site | {"@port": "80"}]}, "Unexpected site"),
+        (complete | {"site": [site | {"@ssl": "true"}]}, "Unexpected site"),
+        (complete | {"site": [site | {"alerts": None}]}, "Missing ZAP alerts list"),
+        (complete | {"site": [site | {"alerts": [{"risk": "0"}]}]}, "Unresolved ZAP alerts"),
+    )
+    for record, reason in cases:
+        report.write_text(json.dumps(record), encoding="utf-8")
+        with pytest.raises(ValueError, match=reason):
             zap_gate(report)
-        else:
-            with pytest.raises(ValueError):
-                zap_gate(report)
 
 
 def test_audit_gate_checks_marker_variants_and_scanner_findings(tmp_path: Path) -> None:
