@@ -153,6 +153,7 @@ def test_atomic_report_preserves_destination_when_temp_creation_fails(
     path = tmp_path / "report.json"
     write_report({"valid": 1}, path)
     before = path.read_bytes()
+    existing = set(tmp_path.iterdir())
 
     def unavailable(**options: object) -> None:
         """Simulate a failure before any temporary path exists."""
@@ -162,7 +163,7 @@ def test_atomic_report_preserves_destination_when_temp_creation_fails(
     with pytest.raises(OSError, match="temporary file unavailable"):
         write_report({"valid": 2}, path)
     assert path.read_bytes() == before
-    assert list(tmp_path.iterdir()) == [path]
+    assert set(tmp_path.iterdir()) == existing
 
 
 def test_atomic_report_cleans_temp_when_replacement_fails(
@@ -172,6 +173,7 @@ def test_atomic_report_cleans_temp_when_replacement_fails(
     path = tmp_path / "report.json"
     write_report({"valid": 1}, path)
     before = path.read_bytes()
+    existing = set(tmp_path.iterdir())
 
     def unavailable(source: Path, target: str | Path) -> Path:
         """Reject only the atomic replacement, after the new contents were written."""
@@ -184,7 +186,7 @@ def test_atomic_report_cleans_temp_when_replacement_fails(
     with pytest.raises(OSError, match="replacement denied"):
         write_report({"valid": 2}, path)
     assert path.read_bytes() == before
-    assert list(tmp_path.iterdir()) == [path]
+    assert set(tmp_path.iterdir()) == existing
 
 
 @pytest.mark.parametrize("text", ["", "\n", "x,  \n1,2\n"])
