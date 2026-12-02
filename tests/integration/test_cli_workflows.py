@@ -6,6 +6,7 @@ import json
 import runpy
 import sys
 import warnings
+from collections.abc import Sequence
 from hashlib import sha256
 from pathlib import Path
 from typing import Any
@@ -23,7 +24,7 @@ from eda_studio.application import (
 )
 from eda_studio.cli import benchmark_main, main
 from eda_studio.config import DEMO_DATA, OUTPUT_DIR
-from eda_studio.contracts import BenchmarkReport, TargetType
+from eda_studio.contracts import BenchmarkReport, DiagnosticEvidence, TargetType
 from eda_studio.data.schema import dataframe_signature
 from eda_studio.data.sources import read_dataset
 from eda_studio.reporting.storage import benchmark_experiment_id, load_matching_benchmark
@@ -405,16 +406,21 @@ def test_analysis_report_defaults_and_experiment_identity(
     }
     path.write_text(json.dumps(mismatched_artifact), encoding="utf-8")
     mismatched = build_analysis_report(
-        frame, "target", "classification", categorical_features=["code"]
+        frame,
+        "target",
+        "classification",
+        categorical_features=["code"],
+        high_cardinality_threshold=31,
     )
     assert mismatched["benchmark"] is None
     assert mismatched["meta"]["benchmark_match"] is None
+    assert mismatched["associations"]["summary"]["high_cardinality_features"] == []
 
 
 def test_diagnostic_recommendation_uses_feature_roles_and_target_support() -> None:
     """Derive encoding and evaluation guidance from actual diagnostic evidence."""
     frame = pd.DataFrame(
-        {"code": list(range(30)) * 2, "signal": list(range(60)), "target": [0] * 50 + [1] * 10}
+        {"code": list(range(30)) * 2, "signal": list(range(60)), "target": [0] * 55 + [1] * 5}
     )
     mixed = diagnose_and_recommend(
         frame, ["code", "signal"], "target", "classification", categorical_features=["code"]
@@ -429,7 +435,65 @@ def test_diagnostic_recommendation_uses_feature_roles_and_target_support() -> No
     )
     assert any("OneHotEncoder" in advice for advice in mixed.recommendation.encoding_guidance)
     assert any("PR-AUC" in advice for advice in mixed.recommendation.encoding_guidance)
+    assert any("largest class is about 11.0" in reason for reason in mixed.recommendation.rationale)
     assert any("Scale numeric" in advice for advice in numeric.recommendation.encoding_guidance)
+
+
+def test_diagnostic_preserves_estimator_and_pair_scan_controls(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Forward deterministic estimator settings and bound the requested pair scan."""
+    original = app.diagnose
+    seen: list[tuple[int, int, int, int]] = []
+
+    def capture(
+        frame: pd.DataFrame,
+        features: Sequence[str],
+        target: str,
+        task: TargetType,
+        *,
+        categorical_features: Sequence[str] | None = None,
+        redundancy_threshold: float = 0.85,
+        high_cardinality_threshold: int = 30,
+        n_neighbors: int = 3,
+        random_state: int = 42,
+        max_pairwise_features: int = 100,
+    ) -> DiagnosticEvidence:
+        """Record the boundary settings while computing the real evidence."""
+        seen.append((n_neighbors, random_state, max_pairwise_features, high_cardinality_threshold))
+        return original(
+            frame,
+            features,
+            target,
+            task,
+            categorical_features=categorical_features,
+            redundancy_threshold=redundancy_threshold,
+            high_cardinality_threshold=high_cardinality_threshold,
+            n_neighbors=n_neighbors,
+            random_state=random_state,
+            max_pairwise_features=max_pairwise_features,
+        )
+
+    monkeypatch.setattr(app, "diagnose", capture)
+    frame = pd.DataFrame(
+        {"a": list(range(12)), "b": list(range(12)), "c": [1, 2] * 6, "target": [0, 1] * 6}
+    )
+    predictors = ["a", "b", "c"]
+    default = diagnose_and_recommend(frame, predictors, "target", "classification")
+    bounded = diagnose_and_recommend(
+        frame,
+        predictors,
+        "target",
+        "classification",
+        n_neighbors=2,
+        random_state=17,
+        max_pairwise_features=2,
+        high_cardinality_threshold=9,
+    )
+    assert seen == [(3, 42, 100, 30), (2, 17, 2, 9)]
+    assert default.summary["n_pairs_evaluated"] == 3
+    assert bounded.summary["n_pairs_evaluated"] == 1
+    assert bounded.summary["pairwise_truncated"] is True
 
 
 def test_print_report_with_and_without_pairs(capsys: pytest.CaptureFixture[str]) -> None:
