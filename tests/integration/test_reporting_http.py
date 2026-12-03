@@ -393,3 +393,58 @@ def test_benchmark_endpoint_executes_runner_and_refreshes_matching_report(tmp_pa
         server.shutdown()
         server.server_close()
         thread.join(timeout=3)
+
+
+def test_stage_is_local_utf8_and_removed_on_abandonment(tmp_path: Path) -> None:
+    """Keep staged Unicode output on the destination filesystem and clean up on exit."""
+    destination = tmp_path / "nested" / "report.json"
+    destination.parent.mkdir()
+    destination.write_bytes(b"previous")
+    with ExitStack() as stages:
+        staged = stage_report({"label": "café"}, destination, stages)
+        assert staged.parent.parent == destination.parent
+        assert '"label": "café"' in staged.read_text(encoding="utf-8")
+        assert destination.read_bytes() == b"previous"
+    assert not staged.parent.exists()
+    assert destination.read_bytes() == b"previous"
+    with ExitStack() as stages, pytest.raises(ValueError, match="JSON"):
+        stage_report({"invalid": float("nan")}, destination, stages)
+    assert destination.read_bytes() == b"previous"
+
+
+@pytest.mark.parametrize("committed", [False, True])
+def test_interrupted_pair_survives_directory_sync_failure(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, committed: bool
+) -> None:
+    """Expose the correct generation when a directory sync fails around publication."""
+    import stat
+
+    benchmark = write_report({"version": 1}, tmp_path / "scores" / "benchmark.json")
+    report = write_report({"version": 1}, tmp_path / "view" / "report.json")
+    sync = os.fsync
+    failed = False
+
+    def fail_at_boundary(fd: int) -> None:
+        """Inject a single directory flush failure after both destination renames."""
+        nonlocal failed
+        if stat.S_ISDIR(os.fstat(fd).st_mode) and not failed:
+            published = all(json.loads(p.read_bytes())["version"] == 2 for p in (benchmark, report))
+            if published and bool(list(tmp_path.rglob("committed"))) == committed:
+                failed = True
+                raise OSError("directory sync failed")
+        sync(fd)
+
+    with ExitStack() as stages, monkeypatch.context() as patch:
+        left = stage_report({"version": 2}, benchmark, stages)
+        right = stage_report({"version": 2}, report, stages)
+        patch.setattr(os, "fsync", fail_at_boundary)
+        with pytest.raises(OSError, match="directory sync failed"):
+            publish_report_pair(left, benchmark, right, report)
+    assert failed
+    for path in (benchmark, report):
+        body = read_report_bytes(path)
+        assert body is not None and json.loads(body) == {"version": 2 if committed else 1}
+        write_report({"version": 3}, path)
+        assert read_report_bytes(path) == path.read_bytes()
+        assert json.loads(path.read_bytes()) == {"version": 3}
+    assert not list(tmp_path.rglob("*.pending"))

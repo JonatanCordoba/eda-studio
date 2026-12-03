@@ -698,11 +698,25 @@ def test_constant_fold_targets_have_undefined_r2_and_defined_losses() -> None:
     assert pd.isna(dummy["Std R2"])
     assert isclose(float(dummy["Mean RMSE"]), (5 + sqrt(26)) / 2)
     assert dummy["Failed Folds"] == 0
+    assert "index" not in report.scores.columns
+    assert report.scores.index.tolist() == list(range(len(report.scores)))
+    assert report.summary["experiment_design"]["max_categories"] == 100
+    assert report.summary["selection_warning"].startswith("Baseline comparison only.")
+    assert "unbiased final performance estimate" in report.summary["selection_warning"]
+    assert not any(row["code"] == "reduced_folds" for row in report.summary["findings"])
     assert {
-        row["scope"]: (row["folds"], row["support"])
+        row["scope"]: (row["folds"], row["support"], row["severity"], row["reason"])
         for row in report.summary["findings"]
         if row["code"] == "constant_r2_target"
-    } == {"train_r2": ([2], 1), "test_r2": ([1], 1)}
+    } == {
+        partition: (
+            [fold],
+            1,
+            "info",
+            "R² is undefined for a constant target within the fold partition",
+        )
+        for partition, fold in (("train_r2", 2), ("test_r2", 1))
+    }
     assert {
         (row["metric"], row["support"])
         for row in report.summary["findings"]

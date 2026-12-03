@@ -354,7 +354,18 @@ def test_benchmark_worker_failure(
     assert len(calls) == 1
     command, options = calls[0]
     assert command[1:5] == ["-W", "error", "-m", "eda_studio.cli"]
-    assert options["timeout"] == dashboard.BENCHMARK_TIMEOUT_SECONDS
+    assert options == {
+        "timeout": dashboard.BENCHMARK_TIMEOUT_SECONDS,
+        "capture_output": True,
+        "text": True,
+        "check": False,
+    }
+    expected_error = {
+        504: "Benchmark exceeded the 30-minute execution limit.",
+        422: "Benchmark execution failed; run the CLI locally for details.",
+        500: "Benchmark failed. Run the CLI locally for details.",
+    }
+    assert json.loads(body) == {"error": expected_error[expected]}
     assert b"private traceback" not in body
     assert not (tmp_path / "benchmark.json").exists()
     if before is not None:
@@ -575,7 +586,11 @@ def test_dashboard_closes_listener_on_interrupt(
         )
     assert len(listeners) == 1
     assert listeners[0].socket.fileno() == -1
-    assert "Stopping dashboard" in capsys.readouterr().out
+    output = capsys.readouterr().out
+    assert "Dashboard running at http://127.0.0.1:0/" in output
+    assert "Press Ctrl+C to stop." in output
+    assert "analysed locally" in output
+    assert "Stopping dashboard..." in output
 
 
 def test_non_tcp_handler_address_is_rejected(tmp_path: Path) -> None:
@@ -718,3 +733,82 @@ def test_dashboard_applies_finite_socket_timeout_to_accepted_connections(tmp_pat
         assert request(server.server_port, "GET", "/api/health")[0] == 200
         thread.join(timeout=5)
     assert timeouts == [10.0]
+
+
+@pytest.mark.parametrize("explicit", [False, True])
+def test_upload_to_worker_options(
+    endpoint: int, monkeypatch: pytest.MonkeyPatch, explicit: bool
+) -> None:
+    """Preserve Unicode data and normalize display names before starting a benchmark."""
+    csv = "city,code,value\nCórdoba,1,3\nRosario,2,4\n"
+    payload: dict[str, object] = {"csv": csv, "target": " value ", "task_type": " regression "}
+    if explicit:
+        payload.update(
+            filename=r"exports\daily\sales.csv",
+            categorical_features=["code"],
+            excluded_features=["city"],
+            cv_splits=3,
+            tree_estimators=40,
+        )
+    calls: list[tuple[list[str], bytes]] = []
+
+    def capture(command: list[str], **options: object) -> subprocess.CompletedProcess[str]:
+        """Record the actual temporary input while it exists and simulate worker failure."""
+        path = Path(
+            next(arg.removeprefix("--input=") for arg in command if arg.startswith("--input="))
+        )
+        calls.append((command, path.read_bytes()))
+        return subprocess.CompletedProcess(command, 1, "", "")
+
+    monkeypatch.setattr(subprocess, "run", capture)
+    status, _ = request(
+        endpoint,
+        "POST",
+        "/api/benchmark",
+        json.dumps(payload),
+        {"Content-Type": "application/json"},
+    )
+    assert status == 422
+    ((argv, contents),) = calls
+    assert contents == csv.encode("utf-8")
+    assert argv[:6] == [sys.executable, "-W", "error", "-m", "eda_studio.cli", "benchmark"]
+    assert "--target=value" in argv and "--task=regression" in argv
+    assert ("--source-name=sales.csv" if explicit else "--source-name=uploaded.csv") in argv
+    assert ("--cv-splits=3" if explicit else "--cv-splits=5") in argv
+    assert ("--tree-estimators=40" if explicit else "--tree-estimators=200") in argv
+    if explicit:
+        assert argv[-4:] == ["--categorical", "code", "--exclude", "city"]
+    else:
+        assert "--categorical" not in argv and "--exclude" not in argv
+
+
+def test_dashboard_opens_requested_local_url_once(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Open the advertised URL on a background thread only when requested."""
+    from threading import current_thread
+
+    opened = Event()
+    visits: list[tuple[str, bool]] = []
+
+    def visit(url: str) -> bool:
+        """Record browser dispatch without opening a desktop application."""
+        visits.append((url, current_thread().daemon))
+        opened.set()
+        return True
+
+    def stop(server: ThreadingHTTPServer, poll_interval: float = 0.5) -> None:
+        """Wait for dispatch before returning from the simulated event loop."""
+        assert opened.wait(3)
+
+    monkeypatch.setattr(dashboard.webbrowser, "open", visit)
+    monkeypatch.setattr(ThreadingHTTPServer, "serve_forever", stop)
+    with warnings.catch_warnings():
+        dashboard.serve_dashboard(
+            "localhost",
+            0,
+            report_path=tmp_path / "report.json",
+            benchmark_path=tmp_path / "benchmark.json",
+            open_browser=True,
+        )
+    assert visits == [("http://localhost:0/", True)]

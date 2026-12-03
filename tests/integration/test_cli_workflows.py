@@ -508,11 +508,24 @@ def test_print_report_with_and_without_pairs(capsys: pytest.CaptureFixture[str])
     """Show explicit empty-pair messaging and real feature-pair results."""
     frame = pd.DataFrame({"x": range(8), "z": range(8), "target": [0, 1] * 4})
     print_report(diagnose_and_recommend(frame, ["x"], "target", "classification"))
-    assert "No feature pairs to report" in capsys.readouterr().out
-    print_report(diagnose_and_recommend(frame, ["x", "z"], "target", "classification"))
+    assert "No feature pairs to report." in capsys.readouterr().out.splitlines()
+    report = diagnose_and_recommend(frame, ["x", "z"], "target", "classification")
+    print_report(report)
     output = capsys.readouterr().out
-    assert "Feature 1" in output
-    assert "RECOMMENDATION" in output
+    lines = output.splitlines()
+    assert "DATASET DIAGNOSTICS — CLASSIFICATION" in lines
+    assert "Rows used: 8 | Features: 2 (numeric=2, categorical=0)" in lines
+    assert "High-cardinality categorical features: None" in lines
+    assert "FEATURE\u2013TARGET REPORT (top by Mutual Information)" in lines
+    assert report.feature_report.to_string(index=False) in output
+    assert "FEATURE-PAIR ASSOCIATIONS" in lines
+    assert report.pair_report.to_string(index=False) in output
+    assert "RECOMMENDATION" in lines
+    assert report.recommendation.primary_strategy in lines
+    assert [
+        line[4:] for line in lines if line.startswith("  - ")
+    ] == report.recommendation.candidate_models
+    assert f"Confidence: {report.recommendation.confidence}" in lines
 
 
 @pytest.mark.parametrize(
