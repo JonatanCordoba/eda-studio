@@ -1184,3 +1184,30 @@ def test_recommendation_requires_candidates_and_a_named_primary_metric(
     assert recommendation["benchmark"] == artifact
     assert recommendation["existing_cv_leader"] is None
     assert "no empirical ranking" in recommendation["cv_based_guidance"]
+
+
+def test_empty_numeric_profile_explains_every_missing_summary() -> None:
+    """Expose all unavailable numeric summaries with zero support in the public report."""
+    frame = pd.DataFrame({"empty": [np.nan] * 6, "observed": range(6), "target": [0, 1] * 3})
+    report = build_analysis_report(frame, "target", "classification", benchmark_path=None)
+    findings = report["associations"]["summary"]["findings"]
+    unavailable = [item for item in findings if item.get("code") == "no_observed_feature_values"]
+    assert unavailable == [
+        {
+            "scope": "empty",
+            "metric": metric,
+            "severity": "info",
+            "code": "no_observed_feature_values",
+            "support": 0,
+        }
+        for metric in (
+            "Mutual Information (nats)",
+            "Mean",
+            "Std",
+            "Min",
+            "P25",
+            "Median",
+            "P75",
+            "Max",
+        )
+    ]

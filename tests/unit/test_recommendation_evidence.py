@@ -1,0 +1,185 @@
+"""Check evidence shown to users when selecting experiments from diagnostics."""
+
+import pandas as pd
+import pytest
+
+from eda_studio.contracts import DiagnosticReport, Recommendation
+from eda_studio.modeling.recommendations import build_model_recommendation
+
+
+def diagnostic() -> DiagnosticReport:
+    """Construct distinct ranked, missing and redundant features around display limits."""
+    return DiagnosticReport(
+        feature_report=pd.DataFrame(
+            [
+                {
+                    "Feature": f"x{i}",
+                    "Type": "numeric",
+                    "Mutual Information (nats)": i / 10,
+                    "MI Rank": 11 - i,
+                    "Missing Rate": i / 100,
+                    "Pearson r": 0.3,
+                    "Spearman rho": -0.3 if i == 10 else -0.5,
+                    "Eta": None,
+                }
+                for i in range(1, 11)
+            ]
+        ),
+        pair_report=pd.DataFrame(
+            [
+                {
+                    "Feature 1": f"a{i}",
+                    "Feature 2": f"b{i}",
+                    "Relationship": "numeric-numeric",
+                    "Metric": "Pearson r",
+                    "Association": -0.9,
+                    "Flagged at threshold": i > 0,
+                }
+                for i in range(17)
+            ]
+        ),
+        column_report=pd.DataFrame(
+            {"Feature": [f"m{i}" for i in range(10)], "Missing Rate": [0.299, 0.30] + [0.5] * 8}
+        ),
+        summary={"target_type": "regression", "pairwise_truncated": True},
+        recommendation=Recommendation(
+            "regression",
+            "Compare baselines",
+            ["linear", "tree", "other"],
+            ["Scale"],
+            ["Initial evidence"],
+            ["Check leakage"],
+        ),
+    )
+
+
+def test_ranked_evidence_and_display_boundaries() -> None:
+    """Rank before limiting, retain signed associations and distinguish equal magnitudes."""
+    source = diagnostic()
+    result = build_model_recommendation(source)
+    expected = [
+        {
+            "feature": f"x{i}",
+            "type": "numeric",
+            "mutual_information_nats": i / 10,
+            "mi_rank": 11 - i,
+            "missing_rate": i / 100,
+        }
+        for i in range(10, 2, -1)
+    ]
+    assert result["top_features_by_mutual_information"] == expected
+    assert result["metric_evidence"] == [
+        {
+            **item,
+            "type_specific_metrics": {"Pearson r": 0.3, "Spearman rho": -0.3 if i == 0 else -0.5},
+        }
+        for i, item in enumerate(expected)
+    ]
+    assert result["redundant_feature_pairs"] == [
+        {
+            "feature_1": f"a{i}",
+            "feature_2": f"b{i}",
+            "relationship": "numeric-numeric",
+            "metric": "Pearson r",
+            "association": -0.9,
+        }
+        for i in range(1, 16)
+    ]
+    assert result["high_missing_features"] == [f"m{i}" for i in range(1, 10)]
+    assert result["task_type"] == "regression"
+    assert result["primary_strategy"] == "Compare baselines"
+    assert result["encoding_guidance"] == ["Scale"]
+    assert result["caveats"] == ["Check leakage"]
+    assert result["candidate_models"] == [
+        "linear",
+        "tree",
+        "Spline / GAM-augmented regression baseline (candidate to validate)",
+        "other",
+    ]
+    assert source.recommendation.candidate_models == ["linear", "tree", "other"]
+    initial, signal, shape, missing, limit = result["rationale"]
+    assert initial == "Initial evidence"
+    assert "x10 (MI=1 nats); x9 (MI=0.9 nats); x8 (MI=0.8 nats)." in signal
+    assert "x9, x8, x7, x6, x5." in shape
+    assert "m1, m2, m3, m4, m5, m6, m7, m8." in missing
+    assert "training fold" in missing
+    assert "not exhaustive" in limit
+    assert result["benchmark_available"] is False
+    assert result["existing_cv_leader"] is result["benchmark"] is None
+    assert "No matching cross-validation" in result["cv_interpretation"]
+    assert "No prior CV metrics" in result["cv_based_guidance"]
+    assert "no training or CV" in result["analysis_mode"]
+    assert "Exploratory" in result["confidence"]
+    for topic, step in zip(
+        [
+            "prediction timestamp",
+            "deployment split",
+            "dummy baseline",
+            "cost of errors",
+            "untouched test set",
+        ],
+        result["next_steps"],
+        strict=True,
+    ):
+        assert topic in step
+
+
+def test_prior_results_keep_zero_and_report_only_available_gaps() -> None:
+    """Preserve the published leader, custom warning and missing versus zero gap values."""
+    prior = {
+        "summary": {"primary_metric": "MAE", "selection_warning": "Grouped folds only"},
+        "scores": [
+            {
+                "Model": "linear",
+                "MAE": 0,
+                "Train-CV Gap MAE": 0.0,
+                "Train-CV Gap R2": None,
+                "Train-CV Gap RMSE": 0.125,
+                "Other": 42,
+            },
+            {"Model": "tree", "MAE": 1},
+        ],
+    }
+    result = build_model_recommendation(diagnostic(), prior)
+    assert result["benchmark_available"] is True
+    assert result["benchmark"] == prior
+    assert result["existing_cv_leader"] == {
+        "model": "linear",
+        "metric": "MAE",
+        "value": 0,
+        "train_cv_gaps": {"MAE": 0.0, "R2": None, "RMSE": 0.125},
+    }
+    assert result["cv_interpretation"] == "Grouped folds only"
+    assert "linear currently leads on MAE (0)" in result["cv_based_guidance"]
+    assert "untouched test set" in result["cv_based_guidance"]
+    gap = next(line for line in result["rationale"] if "held-out-fold gaps" in line)
+    assert "MAE=0, RMSE=0.125." in gap
+    assert "R2" not in gap
+
+
+@pytest.mark.parametrize(
+    "metric,model,score",
+    [
+        ("", "linear", 1),
+        (1, "linear", 1),
+        ("MAE", "", 1),
+        ("MAE", 1, 1),
+        ("MAE", "linear", True),
+        ("MAE", "linear", float("inf")),
+        ("MAE", "linear", None),
+    ],
+)
+def test_unusable_leader_does_not_promote_runner_up(
+    metric: object, model: object, score: object
+) -> None:
+    """Keep attached evidence visible without claiming an unsupported winner."""
+    prior = {
+        "summary": {"primary_metric": metric},
+        "scores": [{"Model": model, "MAE": score}, {"Model": "tree", "MAE": 1}],
+    }
+    result = build_model_recommendation(diagnostic(), prior)
+    assert result["benchmark"] == prior
+    assert result["benchmark_available"] is True
+    assert result["existing_cv_leader"] is None
+    assert "no usable leading score" in result["cv_interpretation"]
+    assert "no empirical ranking" in result["cv_based_guidance"]

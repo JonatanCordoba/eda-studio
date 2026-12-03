@@ -58,7 +58,15 @@ def test_analysis_and_benchmark_cli(
     monkeypatch.setattr(sys, "argv", ["eda-studio", *common, "--output", str(report)])
     with warnings.catch_warnings():
         main()
-    assert "NO MODEL TRAINING OR CV EXECUTED" in capsys.readouterr().out
+    summary = capsys.readouterr().out.splitlines()
+    assert summary[1:-1] == [
+        "DATASET DIAGNOSTICS COMPLETE — NO MODEL TRAINING OR CV EXECUTED",
+        f"Source: {source}",
+        "Shape: 24 rows \u00d7 4 columns",
+        "Target: target (classification)",
+        "Features: 2",
+        f"Report: {report}",
+    ]
     before = json.loads(report.read_text(encoding="utf-8"))
     assert before["meta"]["features"] == ["x", "category"]
     assert before["recommendation"]["benchmark_available"] is False
@@ -753,3 +761,77 @@ def test_cli_serve_dispatch(source: Path, tmp_path: Path, monkeypatch: pytest.Mo
     with warnings.catch_warnings():
         main()
     assert calls == [("localhost", 8766, report, tmp_path / "benchmark.json", True)]
+
+
+def test_analysis_defaults_and_feature_lists() -> None:
+    """Keep the demo safe by default and preserve multi-column overrides in order."""
+    parser = cli.build_parser()
+    assert vars(parser.parse_args([])) == {
+        "input": str(DEMO_DATA),
+        "target": "churn",
+        "task": "classification",
+        "categorical": [],
+        "exclude": [],
+        "output": str(OUTPUT_DIR / "report.json"),
+        "host": "127.0.0.1",
+        "port": 8765,
+        "serve": False,
+        "open_browser": False,
+    }
+    selected = parser.parse_args(
+        [
+            "--task",
+            "regression",
+            "--categorical",
+            "zone",
+            "code",
+            "--exclude",
+            "id",
+            "time",
+        ]
+    )
+    assert selected.task == "regression"
+    assert selected.categorical == ["zone", "code"]
+    assert selected.exclude == ["id", "time"]
+    assert parser.parse_args(["--categorical", "--exclude"]).exclude == []
+
+
+@pytest.mark.parametrize("benchmark", [False, True])
+def test_command_guidance_and_task_validation(
+    benchmark: bool, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """Explain predictor exclusions and reject unsupported tasks before reading data."""
+    command = benchmark_main if benchmark else main
+    name = "eda-studio-benchmark" if benchmark else "eda-studio"
+    monkeypatch.setattr(sys, "argv", [name, "--help"])
+    monkeypatch.setenv("COLUMNS", "120")
+    with warnings.catch_warnings(), pytest.raises(SystemExit) as help_exit:
+        command()
+    assert help_exit.value.code == 0
+    help_text = " " + " ".join(capsys.readouterr().out.split()) + " "
+    guidance = (
+        [
+            "Run explicit leakage-aware baseline cross-validation.",
+            "Display name to store in the report when input is a temporary upload.",
+            "Columns kept in EDA but excluded from benchmark predictors.",
+            "Optional entity/group column. It is excluded from predictors and used with GroupKFold.",
+        ]
+        if benchmark
+        else [
+            "Run Python-based dataset diagnostics and launch the HTML results dashboard.",
+            "CSV path (default: synthetic demo dataset).",
+            "Target column (default: churn).",
+            "Force numeric-coded columns to categorical.",
+            "Keep columns in EDA but exclude them from feature metrics and recommendations.",
+            "Start the local HTML dashboard after generating the report.",
+            "Open the dashboard in the default browser (requires --serve).",
+        ]
+    )
+    for message in guidance:
+        assert f" {message} " in help_text
+    assert "{classification,regression}" in help_text
+    monkeypatch.setattr(sys, "argv", [name, "--task", "clustering"])
+    with warnings.catch_warnings(), pytest.raises(SystemExit) as invalid:
+        command()
+    assert invalid.value.code == 2
+    assert "invalid choice" in capsys.readouterr().err

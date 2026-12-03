@@ -14,7 +14,7 @@ from sklearn.base import BaseEstimator
 
 from eda_studio.contracts import TargetType
 from eda_studio.modeling.estimators import candidate_estimators
-from eda_studio.modeling.metrics import scoring, summarize_scores
+from eda_studio.modeling.metrics import scoring, summarize_scores, undefined_score_aggregates
 from eda_studio.modeling.preprocessing import make_hgb_preprocessor, make_preprocessor
 
 
@@ -334,3 +334,32 @@ def test_numeric_preprocessing_training_only() -> None:
     assert math.isclose(float(output[0, 1]), 4.0 / math.sqrt(3.0))
     assert math.isclose(float(output[1, 0]), 1000.0 / math.sqrt(2.0))
     assert float(output[1, 1]) == 0.0
+
+
+def test_undefined_score_evidence_distinguishes_zero_one_and_missing() -> None:
+    """Report fold support independently for spread, mean and partition comparisons."""
+    row = {
+        "Model": "baseline",
+        "Mean MAE": 0.0,
+        "Std MAE": np.nan,
+        "Mean R2": np.nan,
+        "Std R2": np.nan,
+        "Train-CV Gap R2": np.nan,
+        "Train-CV Gap MAE": 0.0,
+    }
+    expected = [
+        ("Std MAE", "insufficient_defined_folds", 1),
+        ("Mean R2", "no_defined_folds", 0),
+        ("Std R2", "insufficient_defined_folds", 0),
+        ("Train-CV Gap R2", "undefined_partition_comparison", 0),
+    ]
+    assert undefined_score_aggregates(row) == [
+        {
+            "metric": metric,
+            "scope": "baseline",
+            "severity": "info",
+            "code": code,
+            "support": support,
+        }
+        for metric, code, support in expected
+    ]
