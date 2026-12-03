@@ -23,17 +23,18 @@ from eda_studio.modeling.recommendations import build_model_recommendation, reco
 @pytest.mark.parametrize(
     ("options", "message"),
     [
-        ({"redundancy_threshold": 1.1}, "redundancy_threshold"),
-        ({"high_cardinality_threshold": 1}, "high_cardinality_threshold"),
-        ({"max_pairwise_features": 1}, "max_pairwise_features"),
-        ({"n_neighbors": 0}, "n_neighbors"),
+        ({"redundancy_threshold": 1.1}, "redundancy_threshold must be between 0 and 1."),
+        ({"high_cardinality_threshold": 1}, "high_cardinality_threshold must be >= 2."),
+        ({"max_pairwise_features": 1}, "max_pairwise_features must be >= 2."),
+        ({"n_neighbors": 0}, "n_neighbors must be >= 1."),
     ],
 )
 def test_invalid_diagnostic_options(options: dict[str, Any], message: str) -> None:
     """Reject impossible diagnostic configurations before computing associations."""
     frame = pd.DataFrame({"x": range(8), "target": [0, 1] * 4})
-    with pytest.raises(ValueError, match=message):
+    with pytest.raises(ValueError) as error:
         diagnose(frame, ["x"], "target", "classification", **options)
+    assert str(error.value) == message
 
 
 def test_undefined_associations_and_empty_distribution() -> None:
@@ -1211,3 +1212,60 @@ def test_empty_numeric_profile_explains_every_missing_summary() -> None:
             "Max",
         )
     ]
+
+
+def test_distribution_fences_are_inclusive_and_histogram_labels_match_edges() -> None:
+    """Use known quartiles to distinguish exact fence values from outliers."""
+    result = distribution_for_column(
+        pd.Series([-3, 0, 1, 2, 5]), is_target=False, task_type="regression"
+    )
+    box = result["box"]
+    assert (box["lower_iqr_fence"], box["upper_iqr_fence"]) == (-3, 5)
+    assert box["iqr_outlier_count"] == 0
+    assert result["bins"] == [
+        {"left": -3.0, "right": 1.0, "count": 2, "label": "-3 \u2013 1"},
+        {"left": 1.0, "right": 5.0, "count": 3, "label": "1 \u2013 5"},
+    ]
+    pair = distribution_for_column(pd.Series([0, 2]), is_target=False, task_type="regression")
+    assert len(pair["bins"]) == 1
+    assert isclose(pair["box"]["std"], sqrt(2))
+    asymmetric = distribution_for_column(
+        pd.Series([0, 1, 1, 1, 1]), is_target=False, task_type="regression"
+    )
+    assert asymmetric["undefined"] == {}
+    assert asymmetric["box"]["skewness"] < 0
+
+
+def test_distribution_display_limits_preserve_observation_counts() -> None:
+    """Keep the full nominal inventory while grouping only the plotted tail."""
+    numeric = distribution_for_column(
+        pd.Series(range(625)), is_target=False, task_type="regression"
+    )
+    assert len(numeric["bins"]) == 24
+    assert sum(item["count"] for item in numeric["bins"]) == 625
+    nominal = distribution_for_column(
+        pd.Series([f"level{i}" for i in range(32)]), is_target=False, task_type="classification"
+    )
+    assert len(nominal["categories"]) == 32
+    assert nominal["plot_categories"] == [
+        *nominal["categories"][:30],
+        {"category": "Other (2 levels)", "count": 2},
+    ]
+
+
+def test_cardinality_excludes_missing_and_singleton_class_counts() -> None:
+    """Count observed levels at the default cutoff and keep a one-row minority class."""
+    frame = pd.DataFrame(
+        {
+            "below": [str(i % 29) for i in range(30)] + [None],
+            "at": [str(i) for i in range(30)] + [None],
+            "target": [0] * 30 + [1],
+        }
+    )
+    result = diagnose(
+        frame, ["below", "at"], "target", "classification", n_neighbors=1, redundancy_threshold=0.0
+    )
+    assert result.summary["high_cardinality_threshold"] == 30
+    assert result.summary["high_cardinality_features"] == ["at"]
+    assert result.summary["class_imbalance_ratio"] == 30.0
+    assert result.summary["redundancy_threshold"] == 0.0

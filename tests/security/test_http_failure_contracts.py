@@ -10,6 +10,7 @@ import sys
 import warnings
 from collections.abc import Iterator
 from concurrent.futures import ThreadPoolExecutor
+from email.utils import parsedate_to_datetime
 from http.client import HTTPConnection, HTTPMessage
 from http.server import ThreadingHTTPServer
 from io import BytesIO, StringIO
@@ -73,14 +74,20 @@ def upload() -> dict[str, Any]:
 @pytest.mark.parametrize(
     ("payload", "message"),
     [
-        ([], "JSON object"),
-        ({"csv": ""}, "CSV content is empty"),
-        ({"target": 42}, "must be strings"),
-        ({"target": " "}, "target column name"),
-        ({"target": "absent"}, "not found"),
-        ({"categorical_features": "x"}, "list of non-empty"),
-        ({"excluded_features": [42]}, "list of non-empty"),
-        ({"task_type": "not-a-task"}, "task_type"),
+        ([], "The request body must be a JSON object."),
+        ({"csv": ""}, "CSV content is empty."),
+        ({"target": 42}, "target and task_type must be strings."),
+        ({"target": " "}, "Enter the target column name before analysing the CSV."),
+        ({"target": "absent"}, "Target 'absent' not found. Available columns: ['x', 'target']"),
+        (
+            {"categorical_features": "x"},
+            "categorical_features must be a list of non-empty column names.",
+        ),
+        (
+            {"excluded_features": [42]},
+            "excluded_features must be a list of non-empty column names.",
+        ),
+        ({"task_type": "not-a-task"}, "task_type must be 'classification' or 'regression'."),
     ],
 )
 def test_invalid_upload_is_rejected(
@@ -92,7 +99,7 @@ def test_invalid_upload_is_rejected(
         endpoint, "POST", "/api/analyze", json.dumps(value), {"Content-Type": "application/json"}
     )
     assert status == 400
-    assert message in json.loads(body)["error"]
+    assert json.loads(body) == {"error": message}
     assert not (tmp_path / "report.json").exists()
     assert not (tmp_path / "benchmark.json").exists()
 
@@ -210,10 +217,22 @@ def test_dashboard_analysis_preserves_report_selection_and_benchmark_history(
     assert json.loads(benchmark.read_bytes()) == history
 
 
-@pytest.mark.parametrize("value", [True, 1, 11, "2"])
-def test_benchmark_resource_limits(endpoint: int, tmp_path: Path, value: object) -> None:
+@pytest.mark.parametrize(
+    "field,value,limits",
+    [
+        ("cv_splits", True, "2 and 10"),
+        ("cv_splits", 1, "2 and 10"),
+        ("cv_splits", 11, "2 and 10"),
+        ("cv_splits", "2", "2 and 10"),
+        ("tree_estimators", 9, "10 and 1000"),
+        ("tree_estimators", 1001, "10 and 1000"),
+    ],
+)
+def test_benchmark_resource_limits(
+    endpoint: int, tmp_path: Path, field: str, value: object, limits: str
+) -> None:
     """Reject invalid resource requests instead of coercing them to valid integers."""
-    payload = {**upload(), "cv_splits": value}
+    payload = {**upload(), field: value}
     status, body = request(
         endpoint,
         "POST",
@@ -222,7 +241,7 @@ def test_benchmark_resource_limits(endpoint: int, tmp_path: Path, value: object)
         {"Content-Type": "application/json"},
     )
     assert status == 400
-    assert "cv_splits" in json.loads(body)["error"]
+    assert json.loads(body) == {"error": f"{field} must be between {limits}."}
     assert not (tmp_path / "benchmark.json").exists()
 
 
@@ -677,7 +696,9 @@ def test_report_transport_sets_framing_and_privacy_headers(
         assert response.status == status
         assert response.headers.get_content_type() == media_type
         assert response.getheader("Server") is None
-        assert response.getheader("Date") is not None
+        dates = response.headers.get_all("Date")
+        assert dates is not None and len(dates) == 1
+        assert parsedate_to_datetime(dates[0]).tzname() == "UTC"
         assert b"EDA Studio v" not in body and b"Python/" not in body
         if path == "/api/health":
             assert json.loads(body) == {"status": "ok"}
@@ -789,11 +810,11 @@ def test_dashboard_opens_requested_local_url_once(
     from threading import current_thread
 
     opened = Event()
-    visits: list[tuple[str, bool]] = []
+    visits: list[tuple[tuple[object, ...], bool]] = []
 
-    def visit(url: str) -> bool:
+    def visit(*args: object) -> bool:
         """Record browser dispatch without opening a desktop application."""
-        visits.append((url, current_thread().daemon))
+        visits.append((args, current_thread().daemon))
         opened.set()
         return True
 
@@ -811,4 +832,4 @@ def test_dashboard_opens_requested_local_url_once(
             benchmark_path=tmp_path / "benchmark.json",
             open_browser=True,
         )
-    assert visits == [("http://localhost:0/", True)]
+    assert visits == [(("http://localhost:0/",), True)]

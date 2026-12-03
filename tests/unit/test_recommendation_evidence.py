@@ -4,7 +4,7 @@ import pandas as pd
 import pytest
 
 from eda_studio.contracts import DiagnosticReport, Recommendation
-from eda_studio.modeling.recommendations import build_model_recommendation
+from eda_studio.modeling.recommendations import build_model_recommendation, recommend
 
 
 def diagnostic() -> DiagnosticReport:
@@ -183,3 +183,124 @@ def test_unusable_leader_does_not_promote_runner_up(
     assert result["existing_cv_leader"] is None
     assert "no usable leading score" in result["cv_interpretation"]
     assert "no empirical ranking" in result["cv_based_guidance"]
+
+
+@pytest.mark.parametrize("count", [8, 9])
+def test_shortlist_limits_and_class_imbalance(count: int) -> None:
+    """Distinguish the exact display cap from overflow at the imbalance threshold."""
+    names = [f"region{i}" for i in range(count)]
+    result = recommend("classification", 1000, count, [], names, names, 3, 10.0)
+    assert result.primary_strategy.startswith(
+        "Benchmark a regularized linear baseline against CatBoost"
+    )
+    assert result.candidate_models[3].startswith("CatBoost with native categorical handling")
+    assert any(
+        line.startswith("For multiclass classification, include macro-F1")
+        for line in result.encoding_guidance
+    )
+    assert result.rationale[0].startswith("This is an exploratory shortlist")
+    assert result.rationale[1].startswith("Compare a regularized linear baseline")
+    displayed = ", ".join(names[:8]) + (" …" if count > 8 else "")
+    assert result.rationale[2].startswith(
+        f"High-cardinality categorical columns were found: {displayed}."
+    )
+    assert result.rationale[3].startswith("The largest class is about 10.0\u00d7 the smallest")
+    assert len(result.rationale) == 4
+    for message, prefix in zip(
+        result.caveats,
+        [
+            "Association and MI scores are univariate",
+            "MI is reported in nats",
+            "Cramér's V and eta are descriptive",
+            "Model performance depends on the split strategy",
+            "Tabular neural networks should be considered only after",
+        ],
+        strict=True,
+    ):
+        assert message.startswith(prefix)
+
+
+@pytest.mark.parametrize(
+    "rows,features,primary",
+    [
+        (999, 999, "Start with a regularized linear baseline"),
+        (1000, 1000, "Start with regularized linear models"),
+        (1000, 999, "Benchmark a regularized linear baseline against a gradient-boosted"),
+    ],
+)
+def test_shortlist_priority_at_size_boundaries(rows: int, features: int, primary: str) -> None:
+    """Check strategy precedence and independent explanations at both size cutoffs."""
+    result = recommend(
+        "classification", rows, features, [f"x{i}" for i in range(features)], [], [], 2, 9.99
+    )
+    assert result.primary_strategy.startswith(primary)
+    assert any(s.startswith("The dataset has fewer than 1,000") for s in result.rationale) == (
+        rows < 1000
+    )
+    assert any(s.startswith("The feature count is at least") for s in result.rationale) == (
+        features >= rows
+    )
+    assert not any("largest class" in s for s in result.rationale)
+
+
+def test_nominal_evidence_keeps_direction_and_undefined_values_separate() -> None:
+    """Retain a measured zero and directional nominal evidence without inventing MI."""
+    source = diagnostic()
+    source.summary = {"target_type": "classification"}
+    source.recommendation.task_type = "classification"
+    source.pair_report = pd.DataFrame()
+    source.column_report = pd.DataFrame()
+    source.feature_report = pd.DataFrame(
+        [
+            {
+                "Feature": "region",
+                "Type": "Categorical",
+                "Mutual Information (nats)": float("nan"),
+                "Bias-corrected Cramer's V": 0.2,
+                "Theil's U (target | feature)": 0.4,
+            },
+            {"Feature": "amount", "Type": "Numeric", "Mutual Information (nats)": 0.1, "Eta": 0.0},
+        ]
+    )
+    result = build_model_recommendation(source, {})
+    assert result["redundant_feature_pairs"] == []
+    assert result["benchmark"] == {"summary": {}, "scores": []}
+    assert result["existing_cv_leader"] is None
+    assert result["metric_evidence"] == [
+        {
+            "feature": "amount",
+            "type": "Numeric",
+            "mutual_information_nats": 0.1,
+            "mi_rank": None,
+            "missing_rate": None,
+            "type_specific_metrics": {"Eta": 0.0},
+        },
+        {
+            "feature": "region",
+            "type": "Categorical",
+            "mutual_information_nats": None,
+            "mi_rank": None,
+            "missing_rate": None,
+            "type_specific_metrics": {
+                "Bias-corrected Cramer's V": 0.2,
+                "Theil's U (target | feature)": 0.4,
+            },
+        },
+    ]
+    assert result["rationale"][-1].startswith(
+        "The strongest marginal feature\u2013target dependence estimates are: amount (MI=0.1 nats); region."
+    )
+
+
+def test_existing_scores_without_custom_warning_require_independent_validation() -> None:
+    """Carry the default selection warning when a prior experiment omitted its own."""
+    prior = {"summary": {"primary_metric": "RMSE"}, "scores": [{"Model": "ridge", "RMSE": 1.25}]}
+    result = build_model_recommendation(diagnostic(), prior)
+    assert result["cv_interpretation"].startswith(
+        "Previously generated baseline CV results are descriptive"
+    )
+    assert "untouched validation data" in result["cv_interpretation"]
+    assert result["cv_based_guidance"].startswith(
+        "Among the previously evaluated fixed baselines, ridge"
+    )
+    assert not any("held-out-fold gaps" in line for line in result["rationale"])

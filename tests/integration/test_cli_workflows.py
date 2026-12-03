@@ -7,6 +7,7 @@ import runpy
 import sys
 import warnings
 from collections.abc import Sequence
+from datetime import UTC, datetime
 from hashlib import sha256
 from pathlib import Path
 from typing import Any
@@ -68,6 +69,14 @@ def test_analysis_and_benchmark_cli(
         f"Report: {report}",
     ]
     before = json.loads(report.read_text(encoding="utf-8"))
+    meta = before["meta"]
+    assert datetime.fromisoformat(meta["generated_at"]).tzinfo == UTC
+    assert meta["memory_bytes"] == int(
+        read_dataset(source).memory_usage(index=True, deep=True).sum()
+    )
+    assert meta["diagnostics_only"] is True
+    assert meta["benchmark_available"] is False
+    assert before["meta"]["source_name"] == source.name
     assert before["meta"]["features"] == ["x", "category"]
     assert before["recommendation"]["benchmark_available"] is False
     assert not benchmark.exists()
@@ -102,6 +111,14 @@ def test_analysis_and_benchmark_cli(
     assert saved["scores"]
     assert all(row["Failed Folds"] == 0 for row in saved["scores"])
     assert after["benchmark"] == saved
+    monkeypatch.setattr(sys, "argv", ["eda-studio", *common, "--output", str(report)])
+    with warnings.catch_warnings():
+        main()
+    refreshed = json.loads(report.read_text(encoding="utf-8"))
+    assert refreshed["meta"]["diagnostics_only"] is True
+    assert refreshed["meta"]["benchmark_available"] is True
+    assert refreshed["benchmark"] == saved
+    assert refreshed["recommendation"]["benchmark_available"] is True
     identity = saved["experiment"]
     assert identity["features"] == ["x", "category"]
     assert identity["group_column"] == "group"
@@ -221,7 +238,10 @@ def test_benchmark_cli_forwards_default_and_selected_experiment(
 def test_cli_rejects_invalid_invocations(source: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     """Reject a browser request without serving and a benchmark with no target."""
     monkeypatch.setattr(sys, "argv", ["eda-studio", "--open-browser"])
-    with warnings.catch_warnings(), pytest.raises(SystemExit, match="requires --serve"):
+    with (
+        warnings.catch_warnings(),
+        pytest.raises(SystemExit, match=r"^--open-browser requires --serve\.$"),
+    ):
         main()
     monkeypatch.setattr(
         sys, "argv", ["eda-studio-benchmark", "--input", str(source), "--target", "bad"]
@@ -233,15 +253,31 @@ def test_cli_rejects_invalid_invocations(source: Path, monkeypatch: pytest.Monke
 @pytest.mark.parametrize(
     ("frame", "target", "options", "message"),
     [
-        (pd.DataFrame(), "target", {}, "no rows"),
-        (pd.DataFrame({"target": [0, 1]}), "target", {}, "at least one feature"),
-        (pd.DataFrame([[1, 2]], columns=pd.Index(["x", "x"])), "target", {}, "duplicate column"),
+        (
+            pd.DataFrame({"x": range(8), "target": [0, 1] * 4}),
+            "target",
+            {"categorical_features": ["x", "x"]},
+            "^categorical_features contains duplicate column names",
+        ),
+        (pd.DataFrame(), "target", {}, "^The uploaded dataset has no rows"),
+        (
+            pd.DataFrame({"target": [0, 1]}),
+            "target",
+            {},
+            "^The dataset must contain a target and at least one feature",
+        ),
+        (
+            pd.DataFrame([[1, 2]], columns=pd.Index(["x", "x"])),
+            "target",
+            {},
+            "^The dataset contains duplicate column names. Rename them before analysis",
+        ),
         (pd.DataFrame({"x": range(8), "target": [0, 1] * 4}), "bad", {}, "not found"),
         (
             pd.DataFrame({"x": range(8), "target": [0, 1] * 4}),
             "target",
             {"excluded_features": ["x", "x"]},
-            "duplicate",
+            "^excluded_features contains duplicate column names",
         ),
         (
             pd.DataFrame({"x": range(8), "target": [0, 1] * 4}),
@@ -253,13 +289,13 @@ def test_cli_rejects_invalid_invocations(source: Path, monkeypatch: pytest.Monke
             pd.DataFrame({"x": range(8), "target": [0, 1] * 4}),
             "target",
             {"excluded_features": ["target"]},
-            "cannot also be excluded",
+            "^The target column cannot also be excluded from the analysis",
         ),
         (
             pd.DataFrame({"x": range(8), "target": [0, 1] * 4}),
             "target",
             {"excluded_features": ["x"]},
-            "predictor must remain",
+            "^At least one predictor must remain after exclusions",
         ),
         (
             pd.DataFrame({"x": range(8), "target": [0, 1] * 4}),

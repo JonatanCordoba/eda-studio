@@ -297,3 +297,18 @@ def test_pearson_is_stable_across_finite_scales(values: list[float]) -> None:
     target = pd.Series([4.0, 3.0, 2.0, 1.0, 0.0])
     x = pd.Series(values)
     assert math.isclose(safe_corr(x, target, "pearson"), -1.0, rel_tol=1e-14)
+
+
+@pytest.mark.parametrize("reverse", [False, True])
+def test_eta_uses_observed_group_sizes_and_pairwise_support(reverse: bool) -> None:
+    """Weight unequal groups by paired counts, independent of category and row order."""
+    frame = pd.DataFrame(
+        {
+            "group": ["z", "z", "z", "a", "a", None, "a"],
+            "value": [0.0, 2.0, 4.0, 5.0, 9.0, 100.0, -np.inf],
+        }
+    )
+    if reverse:
+        frame = frame.iloc[::-1]
+    # Group means are 2 and 7. Between-group SS is 30 and within-group SS is 16.
+    assert math.isclose(correlation_ratio(frame["group"], frame["value"]), math.sqrt(30 / 46))
