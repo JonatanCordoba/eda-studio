@@ -810,11 +810,17 @@ def test_dashboard_opens_requested_local_url_once(
     from threading import current_thread
 
     opened = Event()
-    visits: list[tuple[tuple[object, ...], bool]] = []
+    visits: list[tuple[str, bool]] = []
 
-    def visit(*args: object) -> bool:
+    def browser_thread(*, target: object, args: tuple[str], daemon: bool) -> Thread:
+        """Validate dispatch in the caller so malformed arguments fail before thread startup."""
+        assert target is visit
+        assert args == ("http://localhost:0/",)
+        return Thread(target=visit, args=args, daemon=daemon)
+
+    def visit(url: str) -> bool:
         """Record browser dispatch without opening a desktop application."""
-        visits.append((args, current_thread().daemon))
+        visits.append((url, current_thread().daemon))
         opened.set()
         return True
 
@@ -822,6 +828,7 @@ def test_dashboard_opens_requested_local_url_once(
         """Wait for dispatch before returning from the simulated event loop."""
         assert opened.wait(3)
 
+    monkeypatch.setattr(dashboard, "Thread", browser_thread)
     monkeypatch.setattr(dashboard.webbrowser, "open", visit)
     monkeypatch.setattr(ThreadingHTTPServer, "serve_forever", stop)
     with warnings.catch_warnings():
@@ -832,4 +839,4 @@ def test_dashboard_opens_requested_local_url_once(
             benchmark_path=tmp_path / "benchmark.json",
             open_browser=True,
         )
-    assert visits == [(("http://localhost:0/",), True)]
+    assert visits == [("http://localhost:0/", True)]
