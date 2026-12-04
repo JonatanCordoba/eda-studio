@@ -102,14 +102,18 @@ def test_ranked_evidence_and_display_boundaries() -> None:
     assert "x10 (MI=1 nats); x9 (MI=0.9 nats); x8 (MI=0.8 nats)." in signal
     assert "x9, x8, x7, x6, x5." in shape
     assert "m1, m2, m3, m4, m5, m6, m7, m8." in missing
-    assert "training fold" in missing
+    assert "Investigate its mechanism and fit imputers within each training fold." in missing
+    assert "Inspect scatterplots and residual patterns" in shape
+    assert "Use these as investigation priorities" in signal
     assert "not exhaustive" in limit
     assert result["benchmark_available"] is False
     assert result["existing_cv_leader"] is result["benchmark"] is None
-    assert "No matching cross-validation" in result["cv_interpretation"]
-    assert "No prior CV metrics" in result["cv_based_guidance"]
+    assert result["cv_interpretation"].startswith(
+        "No matching cross-validation results are attached."
+    )
+    assert result["cv_based_guidance"].startswith("No prior CV metrics are attached")
     assert "no training or CV" in result["analysis_mode"]
-    assert "Exploratory" in result["confidence"]
+    assert result["confidence"] == "Exploratory — not a model winner"
     for topic, step in zip(
         [
             "prediction timestamp",
@@ -151,7 +155,10 @@ def test_prior_results_keep_zero_and_report_only_available_gaps() -> None:
     }
     assert result["cv_interpretation"] == "Grouped folds only"
     assert "linear currently leads on MAE (0)" in result["cv_based_guidance"]
-    assert "untouched test set" in result["cv_based_guidance"]
+    assert (
+        "Review training-to-CV gaps, fold variability and an untouched test set"
+        in result["cv_based_guidance"]
+    )
     gap = next(line for line in result["rationale"] if "held-out-fold gaps" in line)
     assert "MAE=0, RMSE=0.125." in gap
     assert "R2" not in gap
@@ -181,8 +188,14 @@ def test_unusable_leader_does_not_promote_runner_up(
     assert result["benchmark"] == prior
     assert result["benchmark_available"] is True
     assert result["existing_cv_leader"] is None
-    assert "no usable leading score" in result["cv_interpretation"]
-    assert "no empirical ranking" in result["cv_based_guidance"]
+    assert (
+        result["cv_interpretation"]
+        == "The attached cross-validation results contain no usable leading score."
+    )
+    assert result["cv_based_guidance"].startswith(
+        "Use the feature evidence to shortlist candidates."
+    )
+    assert result["cv_based_guidance"].endswith("no empirical ranking.")
 
 
 @pytest.mark.parametrize("count", [8, 9])
@@ -304,3 +317,16 @@ def test_existing_scores_without_custom_warning_require_independent_validation()
         "Among the previously evaluated fixed baselines, ridge"
     )
     assert not any("held-out-fold gaps" in line for line in result["rationale"])
+
+
+def test_equal_correlation_magnitudes_do_not_suggest_a_shape_model() -> None:
+    """Keep the original shortlist when opposite signs have equal magnitudes."""
+    source = diagnostic()
+    source.feature_report["Spearman rho"] = -0.3
+    source.summary["pairwise_truncated"] = False
+    result = build_model_recommendation(source)
+    assert result["candidate_models"] == source.recommendation.candidate_models
+    assert not any(
+        "Spearman magnitude" in reason or "not exhaustive" in reason
+        for reason in result["rationale"]
+    )

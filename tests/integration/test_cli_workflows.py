@@ -317,7 +317,7 @@ def test_report_rejects_invalid_selection(
     ("exclude", "group", "splits", "message"),
     [
         (["bad"], None, 2, "Excluded columns not found"),
-        (["target"], None, 2, "target column cannot be excluded"),
+        (["target"], None, 2, "^The target column cannot be excluded"),
         ([], "bad", 2, "Group column"),
         ([], None, 1, "Benchmark could not be run"),
     ],
@@ -350,13 +350,13 @@ def test_benchmark_application_rejects_invalid_selection(
 @pytest.mark.parametrize(
     ("group", "categorical", "exclude", "same_output", "message"),
     [
-        ("target", [], [], False, "target column cannot also be the group"),
+        ("target", [], [], False, "^The target column cannot also be the group column"),
         ("group", ["group"], [], False, "Categorical overrides"),
         (None, ["bad"], [], False, "Categorical overrides"),
         (None, ["x"], ["x"], False, "Categorical overrides"),
         (None, ["x", "x"], [], False, "duplicate column"),
         (None, [], ["x", "x"], False, "duplicate column"),
-        (None, [], [], True, "different paths"),
+        (None, [], [], True, "^Benchmark and analysis report outputs must be different paths"),
     ],
 )
 def test_benchmark_configuration_is_checked_before_fitting(
@@ -752,14 +752,15 @@ def test_failed_report_build_preserves_benchmark_outputs(
 
 
 def test_group_column_is_automatically_excluded(source: Path, tmp_path: Path) -> None:
-    """Keep entity identifiers out of predictors even without explicit exclusions."""
+    """Preserve a numeric category override and exclude the grouping key in both artifacts."""
     frame = pd.read_csv(source)
+    frame["zone"] = [1, 2, 3] * 8
     result, output, report_path = run_benchmark(
         frame,
         "target",
         "classification",
         source_name=source.name,
-        categorical=[],
+        categorical=["zone"],
         exclude=[],
         group_column="group",
         cv_splits=2,
@@ -767,10 +768,19 @@ def test_group_column_is_automatically_excluded(source: Path, tmp_path: Path) ->
         output=tmp_path / "benchmark.json",
         report_output=tmp_path / "report.json",
     )
-    assert result.summary["n_features"] == 2
+    assert result.summary["n_features"] == 3
+    assert result.summary["n_categorical_features"] == 2
+    assert result.summary["n_numeric_features"] == 1
     assert result.summary["cv"] == "GroupKFold"
-    assert json.loads(output.read_text(encoding="utf-8"))["excluded_features"] == ["group"]
-    assert "group" not in json.loads(report_path.read_text(encoding="utf-8"))["meta"]["features"]
+    saved = json.loads(output.read_text(encoding="utf-8"))
+    report = json.loads(report_path.read_text(encoding="utf-8"))
+    assert saved["excluded_features"] == ["group"]
+    assert saved["categorical_features"] == saved["experiment"]["categorical_features"] == ["zone"]
+    assert "group" not in report["meta"]["features"]
+    assert report["benchmark"] == saved
+    assert report["meta"]["benchmark_match"] == "exact_experiment"
+    roles = {r["feature"]: r["role"] for r in report["overview"]["schema"]}
+    assert roles["zone"] == "Categorical feature (override)"
 
 
 def test_cli_serve_dispatch(source: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
