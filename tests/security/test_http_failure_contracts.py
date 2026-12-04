@@ -273,7 +273,12 @@ def test_upload_slot_is_acquired_before_body_parsing(
         first = pool.submit(request, endpoint, "POST", "/api/analyze", body, headers)
         try:
             assert entered.wait(5)
-            assert request(endpoint, "POST", "/api/analyze", body, headers)[0] == 503
+            for operation in ("analyze", "benchmark"):
+                status, payload = request(endpoint, "POST", f"/api/{operation}", body, headers)
+                assert status == 503
+                assert json.loads(payload) == {
+                    "error": "An analysis or benchmark is already in progress."
+                }
             assert request(endpoint, "GET", "/api/health")[0] == 200
         finally:
             resume.set()
@@ -688,6 +693,13 @@ def test_dashboard_module_opens_only_the_local_url(
         ("GET", "/styles.css", 200, "text/css"),
         ("GET", "/favicon.ico", 404, "text/html"),
         ("GET", "/missing", 404, "text/html"),
+        ("GET", "/apix", 404, "text/html"),
+        ("GET", "/api", 404, "application/json"),
+        ("GET", "/api/", 404, "application/json"),
+        ("GET", "/api/health/?q=1", 404, "application/json"),
+        ("GET", "/api/report/", 404, "application/json"),
+        ("GET", "/api/unknown", 404, "application/json"),
+        ("GET", "/api/actuator/health", 404, "application/json"),
         ("HEAD", "/", 501, "text/html"),
     ],
 )
@@ -709,6 +721,8 @@ def test_report_transport_sets_framing_and_privacy_headers(
         assert b"EDA Studio v" not in body and b"Python/" not in body
         if path == "/api/health":
             assert json.loads(body) == {"status": "ok"}
+        if status == 404 and media_type == "application/json":
+            assert json.loads(body) == {"error": "Unknown API endpoint."}
         if method == "GET":
             assert response.getheader("Content-Length") == str(len(body))
         expected = {

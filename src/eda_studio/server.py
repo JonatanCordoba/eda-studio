@@ -272,8 +272,8 @@ class DashboardHandler(BaseHTTPRequestHandler):
             )
             self._send(200, (WEB_DIR / filename).read_bytes(), content_type + "; charset=utf-8")
             return
-        if path == "/favicon.ico":
-            self.send_error(404)
+        if path == "/api" or path.startswith("/api/"):
+            self._json(404, {"error": "Unknown API endpoint."})
             return
         self.send_error(404)
 

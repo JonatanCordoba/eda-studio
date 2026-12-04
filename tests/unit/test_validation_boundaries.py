@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from collections.abc import Iterable, Iterator
 from hashlib import sha256
+from importlib.metadata import version
 from io import StringIO
 from math import isclose, sqrt
 from re import escape
@@ -98,24 +99,32 @@ def test_runtime_schema_rejects_untyped_input(frame: pd.DataFrame) -> None:
 @pytest.mark.parametrize(
     ("options", "error", "message"),
     [
-        ({"cv_splits": 1}, ValueError, "cv_splits"),
-        ({"tree_estimators": 9}, ValueError, "tree_estimators"),
-        ({"max_categories": 1}, ValueError, "max_categories"),
-        ({"min_frequency": True}, TypeError, "min_frequency"),
-        ({"min_frequency": 0}, ValueError, "Integer min_frequency"),
-        ({"min_frequency": 1.1}, ValueError, "Float min_frequency"),
+        ({"cv_splits": 1}, ValueError, "cv_splits must be >= 2."),
+        ({"tree_estimators": 9}, ValueError, "tree_estimators must be >= 10."),
+        ({"max_categories": 1}, ValueError, "max_categories must be >= 2."),
+        (
+            {"min_frequency": True},
+            TypeError,
+            "min_frequency must be an integer count or a float fraction.",
+        ),
+        ({"min_frequency": 0}, ValueError, "Integer min_frequency must be >= 1."),
+        ({"min_frequency": 0.0}, ValueError, "Float min_frequency must be in the interval (0, 1]."),
+        ({"min_frequency": 1.1}, ValueError, "Float min_frequency must be in the interval (0, 1]."),
     ],
 )
 def test_benchmark_rejects_invalid_options(
     frame: pd.DataFrame, options: dict[str, Any], error: type[Exception], message: str
 ) -> None:
     """Reject bad CV and encoder settings before any estimator fit."""
-    with pytest.raises(error, match=message):
+    with pytest.raises(error, match=f"^{escape(message)}$"):
         benchmark_candidates(frame, ["x"], "target", "classification", **options)
 
 
-def test_benchmark_accepts_minimum_category_cap(frame: pd.DataFrame) -> None:
-    """Allow the documented encoder cap of two categories in the public entry point."""
+@pytest.mark.parametrize("min_frequency", [1, 0.5], ids=["one-count", "fraction"])
+def test_benchmark_accepts_minimum_category_cap(
+    frame: pd.DataFrame, min_frequency: int | float
+) -> None:
+    """Accept the minimum category cap and minimum count and a valid fraction."""
     report = benchmark_candidates(
         frame,
         ["z"],
@@ -125,8 +134,12 @@ def test_benchmark_accepts_minimum_category_cap(frame: pd.DataFrame) -> None:
         cv_splits=2,
         tree_estimators=10,
         max_categories=2,
+        min_frequency=min_frequency,
     )
-    assert report.summary["experiment_design"]["max_categories"] == 2
+    design = report.summary["experiment_design"]
+    assert design["max_categories"] == 2
+    assert design["min_frequency"] == min_frequency
+    assert type(design["min_frequency"]) is type(min_frequency)
     assert len(report.scores) > 1
 
 
@@ -584,8 +597,14 @@ def test_benchmark_ranks_finite_scores_by_task_primary_metric(
     )
     assert (design["min_frequency"], design["max_categories"]) == (2, 31)
     assert set(design["pipelines"]) == set(names)
+    dependencies = ("eda-studio", "numpy", "pandas", "scikit-learn", "scipy", "joblib")
+    assert {name: design["software"][name] for name in dependencies} == {
+        name: version(name) for name in dependencies
+    }
     for model in names:
         steps = design["pipelines"][model]["parameters"]["steps"]
+        if model.startswith(("RandomForest", "ExtraTrees", "HistGradientBoosting")):
+            assert steps[1][1]["parameters"]["random_state"] == 17
         preprocessor = steps[0][1]["parameters"]
         transformers = {
             name: (transformer, cols) for name, transformer, cols in preprocessor["transformers"]
