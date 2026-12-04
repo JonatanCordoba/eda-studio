@@ -21,7 +21,7 @@ def test_http_rejects_untrusted_origin_and_content_type(tmp_path: Path) -> None:
         conn.request("GET", "/api/report", headers={"Host": "untrusted.invalid"})
         response = conn.getresponse()
         assert response.status == 403
-        response.read()
+        assert json.loads(response.read()) == {"error": "Non-local request rejected."}
         conn.request(
             "POST",
             "/api/analyze",
@@ -30,11 +30,13 @@ def test_http_rejects_untrusted_origin_and_content_type(tmp_path: Path) -> None:
         )
         response = conn.getresponse()
         assert response.status == 403
-        response.read()
+        assert json.loads(response.read()) == {"error": "Non-local request rejected."}
         conn.request("POST", "/api/analyze", body="{}", headers={"Content-Type": "text/plain"})
         response = conn.getresponse()
         assert response.status == 415
-        response.read()
+        assert json.loads(response.read()) == {
+            "error": "Expected a JSON request with Content-Length."
+        }
         conn.request("GET", "/../../pyproject.toml")
         response = conn.getresponse()
         assert response.status == 404

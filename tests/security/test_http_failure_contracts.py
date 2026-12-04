@@ -54,8 +54,14 @@ def request(
     connection = HTTPConnection("127.0.0.1", port, timeout=10)
     try:
         connection.request(method, path, body=body, headers=headers or {})
-        response = connection.getresponse()
-        return response.status, response.read()
+        # The HTTP/1.0 handler can finish sending the body before releasing its
+        # operation slot. Wait for this connection to close before sequential calls.
+        assert connection.sock is not None
+        with connection.sock.dup() as completion:
+            response = connection.getresponse()
+            payload = response.read()
+            assert completion.recv(1) == b""
+            return response.status, payload
     finally:
         connection.close()
 
@@ -120,19 +126,19 @@ def test_http_transport_and_assets(
     headers = {"Content-Type": "application/json"}
     status, body = request(endpoint, "GET", "/api/health")
     assert status == 200 and json.loads(body) == {"status": "ok"}
-    assert request(endpoint, "POST", "/api/analyze", "", headers)[0] == 400
+    status, body = request(endpoint, "POST", "/api/analyze", "", headers)
+    assert status == 400 and json.loads(body) == {"error": "Request body is empty."}
     assert request(endpoint, "POST", "/api/analyze", "{", headers)[0] == 400
-    assert request(endpoint, "POST", "/unknown", "{}", headers)[0] == 404
-    assert (
-        request(
-            endpoint,
-            "POST",
-            "/api/analyze",
-            "",
-            {**headers, "Content-Length": str(dashboard.MAX_UPLOAD_BYTES + 1)},
-        )[0]
-        == 413
+    status, body = request(endpoint, "POST", "/unknown", "{}", headers)
+    assert status == 404 and json.loads(body) == {"error": "Unknown API endpoint."}
+    status, body = request(
+        endpoint,
+        "POST",
+        "/api/analyze",
+        "",
+        {**headers, "Content-Length": str(dashboard.MAX_UPLOAD_BYTES + 1)},
     )
+    assert status == 413 and json.loads(body) == {"error": "CSV upload exceeds the 50 MB limit."}
     assert request(endpoint, "GET", "/styles.css")[0] == 200
     assert request(endpoint, "GET", "/app.js")[0] == 200
     assert request(endpoint, "GET", "/favicon.ico")[0] == 404
@@ -279,11 +285,11 @@ def test_upload_slot_is_acquired_before_body_parsing(
 @pytest.mark.parametrize(
     ("lengths", "body", "message"),
     [
-        ([], b"", "Content-Length"),
-        (["1", "1"], b" ", "Content-Length"),
-        (["\uff15"], b" ", "Content-Length"),
-        (["unknown"], b" ", "Content-Length"),
-        (["4"], b"{}", "Incomplete"),
+        ([], b"", "Expected one decimal Content-Length header."),
+        (["1", "1"], b" ", "Expected one decimal Content-Length header."),
+        (["\uff15"], b" ", "Expected one decimal Content-Length header."),
+        (["unknown"], b" ", "Expected one decimal Content-Length header."),
+        (["4"], b"{}", "Incomplete request body."),
     ],
 )
 def test_upload_reader_requires_one_complete_body(
@@ -295,8 +301,9 @@ def test_upload_reader_requires_one_complete_body(
     for length in lengths:
         handler.headers["Content-Length"] = length
     handler.rfile = BytesIO(body)
-    with pytest.raises(ValueError, match=message):
+    with pytest.raises(ValueError) as error:
         handler._read_upload()  # pyright: ignore[reportPrivateUsage]  # Test the framing boundary.
+    assert str(error.value) == message
 
 
 def test_json_decoder_rejects_duplicate_nested_names() -> None:
@@ -840,3 +847,19 @@ def test_dashboard_opens_requested_local_url_once(
             open_browser=True,
         )
     assert visits == [("http://localhost:0/", True)]
+
+
+def test_upload_at_exact_size_limit_preserves_unicode(
+    endpoint: int, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Measure the inclusive limit in encoded bytes while using a small synthetic upload."""
+    data = upload()
+    data["filename"] = "café.csv"
+    # HTTPConnection encodes text as Latin-1, so send JSON escapes on the wire.
+    body = json.dumps(data, ensure_ascii=True)
+    monkeypatch.setattr(dashboard, "MAX_UPLOAD_BYTES", len(body.encode("ascii")))
+    status, payload = request(
+        endpoint, "POST", "/api/analyze", body, {"Content-Type": "application/json"}
+    )
+    assert status == 200
+    assert json.loads(payload)["report"]["meta"]["source_name"] == "café.csv"

@@ -312,3 +312,42 @@ def test_eta_uses_observed_group_sizes_and_pairwise_support(reverse: bool) -> No
         frame = frame.iloc[::-1]
     # Group means are 2 and 7. Between-group SS is 30 and within-group SS is 16.
     assert math.isclose(correlation_ratio(frame["group"], frame["value"]), math.sqrt(30 / 46))
+
+
+def test_mutual_information_at_four_rows_distinguishes_missing_from_variation() -> None:
+    """Use one bit of exact nominal information at the minimum supported sample size."""
+    frame = pd.DataFrame(
+        {
+            "perfect": ["b", "b", "a", "a"],
+            "binary": [0.0, 0.0, 1.0, 1.0],
+            "constant": [0.0, np.nan, 0.0, 0.0],
+        }
+    )
+    scores = mutual_information_scores(
+        frame,
+        pd.Series(["late", "late", "early", "early"]),
+        ["binary", "constant"],
+        ["perfect"],
+        "classification",
+        1,
+        42,
+    )
+    assert math.isclose(scores["perfect"], math.log(2))
+    assert math.isfinite(scores["binary"]) and scores["binary"] >= 0
+    assert math.isnan(scores["constant"])
+
+
+@pytest.mark.parametrize("count", [1, 3])
+def test_mutual_information_rejects_misaligned_estimator_results(
+    monkeypatch: pytest.MonkeyPatch, count: int
+) -> None:
+    """Do not silently drop a predictor or an extra score if the estimator changes shape."""
+
+    def wrong_width(*args: object, **kwargs: object) -> NDArray[np.float64]:
+        """Return too few or too many estimates for the two supplied predictors."""
+        return np.zeros(count, dtype=np.float64)
+
+    monkeypatch.setattr("sklearn.feature_selection.mutual_info_regression", wrong_width)
+    frame = pd.DataFrame({"a": range(6), "b": range(6)})
+    with pytest.raises(ValueError, match="zip"):
+        mutual_information_scores(frame, pd.Series(range(6)), ["a", "b"], [], "regression", 2, 42)

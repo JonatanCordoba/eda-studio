@@ -1189,7 +1189,7 @@ def test_recommendation_requires_candidates_and_a_named_primary_metric(
 
 def test_empty_numeric_profile_explains_every_missing_summary() -> None:
     """Expose all unavailable numeric summaries with zero support in the public report."""
-    frame = pd.DataFrame({"empty": [np.nan] * 6, "observed": range(6), "target": [0, 1] * 3})
+    frame = pd.DataFrame({"observed": range(6), "empty": [np.nan] * 6, "target": [0, 1] * 3})
     report = build_analysis_report(frame, "target", "classification", benchmark_path=None)
     findings = report["associations"]["summary"]["findings"]
     unavailable = [item for item in findings if item.get("code") == "no_observed_feature_values"]
@@ -1269,3 +1269,81 @@ def test_cardinality_excludes_missing_and_singleton_class_counts() -> None:
     assert result.summary["high_cardinality_features"] == ["at"]
     assert result.summary["class_imbalance_ratio"] == 30.0
     assert result.summary["redundancy_threshold"] == 0.0
+
+
+def test_regression_findings_distinguish_minimum_support_and_constant_inputs() -> None:
+    """Explain unavailable correlations at two and three pairs without flagging valid results."""
+    frame = pd.DataFrame(
+        {
+            "signal": [0, 1, 2, 3, 4, 5],
+            "constant": [7, 7, 7, np.nan, np.nan, np.nan],
+            "sparse": [1, 2, np.nan, np.nan, np.nan, np.nan],
+            "category": ["x", "y", None, None, None, None],
+            "target": [3, 3, 4, 5, 6, 7],
+        }
+    )
+    result = diagnose(frame, ["signal", "constant", "sparse", "category"], "target", "regression")
+    findings = result.summary["findings"]
+    for scope, code, support, metrics in [
+        ("constant", "constant_input", 3, ("Pearson r", "Spearman rho")),
+        ("sparse", "insufficient_paired_support", 2, ("Pearson r", "Spearman rho")),
+        ("category", "constant_numeric_response", 2, ("Eta",)),
+        (("signal", "constant"), "constant_input", 3, ("Pearson |r|", "Spearman |rho|")),
+        (("signal", "sparse"), "insufficient_paired_support", 2, ("Pearson |r|", "Spearman |rho|")),
+    ]:
+        observed = [
+            item for item in findings if item["scope"] == scope and item.get("metric") in metrics
+        ]
+        assert observed == [
+            {"scope": scope, "code": code, "support": support, "metric": metric, "severity": "info"}
+            for metric in metrics
+        ]
+    assert not any(item["scope"] == "signal" for item in findings)
+
+
+def test_nonfinite_correlation_is_distinct_from_constant_and_valid_rank_evidence(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Report a failed Pearson estimate separately when both variables have two levels."""
+    from types import SimpleNamespace
+
+    def undefined(*args: object) -> SimpleNamespace:
+        """Simulate a nonfinite library statistic on an otherwise eligible pair."""
+        return SimpleNamespace(statistic=np.nan)
+
+    monkeypatch.setattr("eda_studio.diagnostics.associations.pearsonr", undefined)
+    frame = pd.DataFrame({"x": [1, 2] * 4, "target": [3, 4] * 4})
+    result = diagnose(frame, ["x"], "target", "regression")
+    assert result.summary["n_pairs_flagged"] == 0
+    assert isclose(float(result.feature_report.iloc[0]["Spearman rho"]), 1.0)
+    assert result.summary["findings"] == [
+        {
+            "scope": "x",
+            "code": "nonfinite_association",
+            "support": 8,
+            "metric": "Pearson r",
+            "severity": "info",
+        }
+    ]
+
+
+def test_regression_defaults_use_only_valid_targets_and_reproducible_mi_settings(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Pass the documented estimator settings and aligned rows after numeric target coercion."""
+    settings: list[tuple[object, object]] = []
+
+    def estimate(matrix: object, target: object, **options: object) -> list[float]:
+        """Record the actual estimator boundary and supply one score for the sole predictor."""
+        np.testing.assert_array_equal(matrix, [[0], [1], [3], [5], [6]])
+        np.testing.assert_array_equal(target, [10, 11, 13, 15, 16])
+        settings.append((options["n_neighbors"], options["random_state"]))
+        return [0.25]
+
+    monkeypatch.setattr("sklearn.feature_selection.mutual_info_regression", estimate)
+    frame = pd.DataFrame(
+        {"x": range(7), "target": ["10", "11", "invalid", "13", "-inf", "15", "16"]}
+    )
+    result = diagnose(frame, ["x"], "target", "regression")
+    assert result.summary["n_rows_dropped_for_target"] == 2
+    assert settings == [(3, 42)]

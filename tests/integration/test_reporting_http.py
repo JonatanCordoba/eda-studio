@@ -16,6 +16,8 @@ from eda_studio.config import DEMO_DATA, DEMO_REPORT
 from eda_studio.data.schema import dataframe_signature
 from eda_studio.data.sources import read_dataset
 from eda_studio.reporting.storage import (
+    benchmark_experiment_id,
+    decode_json,
     load_matching_benchmark,
     publish_report_pair,
     read_report_bytes,
@@ -115,7 +117,9 @@ def test_benchmark_transaction_rejects_aliased_outputs(tmp_path: Path) -> None:
     path = tmp_path / "benchmark.json"
     alias = tmp_path / "report.json"
     alias.symlink_to(path)
-    with pytest.raises(ValueError, match="different paths"):
+    with pytest.raises(
+        ValueError, match=r"^Benchmark and analysis report outputs must be different paths\.$"
+    ):
         publish_report_pair(path, path, alias, alias)
 
 
@@ -174,6 +178,8 @@ def test_invalid_publication_journal_cannot_attach_a_benchmark(
     benchmark = write_report({"new": True}, tmp_path / "benchmark.json")
     lock = next(tmp_path.glob("*.lock"))
     lock.with_suffix(".pending").write_text(journal, encoding="utf-8")
+    with pytest.raises(ValueError, match="^Invalid report transaction journal$"):
+        read_report_bytes(benchmark)
     assert load_matching_benchmark(benchmark, "sample", "target", "classification", [], []) is None
 
 
@@ -251,6 +257,9 @@ def test_benchmark_is_attached_only_when_signature_target_and_task_match(tmp_pat
     assert matched["recommendation"]["benchmark_available"] is True
     assert matched["meta"]["benchmark_match"] == "compatible_history"
     assert matched["recommendation"]["existing_cv_leader"]["model"] == "LogisticRegression"
+    signature = dataframe_signature(frame)
+    assert load_matching_benchmark(path, signature, "revenue", "classification", [], []) is None
+    assert load_matching_benchmark(path, signature, "churn", "regression", [], []) is None
     stale = build_analysis_report(frame, "revenue", "regression", benchmark_path=path)
     assert stale["recommendation"]["benchmark_available"] is False
     # The same data/target/task with different dtype overrides must not reuse a stale benchmark.
@@ -403,7 +412,7 @@ def test_stage_is_local_utf8_and_removed_on_abandonment(tmp_path: Path) -> None:
     with ExitStack() as stages:
         staged = stage_report({"label": "café"}, destination, stages)
         assert staged.parent.parent == destination.parent
-        assert '"label": "café"' in staged.read_text(encoding="utf-8")
+        assert staged.read_bytes() == '{\n  "label": "café"\n}'.encode()
         assert destination.read_bytes() == b"previous"
     assert not staged.parent.exists()
     assert destination.read_bytes() == b"previous"
@@ -447,4 +456,73 @@ def test_interrupted_pair_survives_directory_sync_failure(
         write_report({"version": 3}, path)
         assert read_report_bytes(path) == path.read_bytes()
         assert json.loads(path.read_bytes()) == {"version": 3}
+    assert not list(tmp_path.rglob("*.pending"))
+
+
+@pytest.mark.parametrize(
+    ("token", "reason"),
+    [
+        ('{"nested":{"score":0,"score":1}}', "Duplicate JSON object key"),
+        ('{"score":1e999}', "Nonfinite JSON number"),
+        ('{"score":NaN}', "Unsupported JSON constant: NaN"),
+        ('{"score":-Infinity}', "Unsupported JSON constant: -Infinity"),
+    ],
+)
+def test_report_decoder_identifies_invalid_evidence(token: str, reason: str) -> None:
+    """Distinguish ambiguous keys, overflow and nonstandard numeric constants."""
+    with pytest.raises(ValueError) as error:
+        decode_json(token)
+    assert str(error.value) == reason
+
+
+def test_experiment_identity_requires_canonical_finite_json() -> None:
+    """Ignore key ordering but refuse to fingerprint nonportable numeric parameters."""
+    identity = benchmark_experiment_id({"design": {"alpha": 0.0, "depth": 3}, "target": "cost"})
+    assert identity == benchmark_experiment_id(
+        {"target": "cost", "design": {"depth": 3, "alpha": 0.0}}
+    )
+    with pytest.raises(ValueError, match="JSON"):
+        benchmark_experiment_id({"design": {"alpha": float("inf")}, "target": "cost"})
+
+
+def test_corrupt_rollback_snapshot_blocks_reads_and_replacement(tmp_path: Path) -> None:
+    """Reject malformed encoded rollback bytes even if permissive decoding yields valid JSON."""
+    report = write_report({"generation": 2}, tmp_path / "report.json")
+    before = report.read_bytes()
+    journal = next(tmp_path.glob("*.lock")).with_suffix(".pending")
+    # Removing the stray punctuation would silently turn this into an empty JSON object.
+    record = json.dumps({"previous": "!e30=", "marker": str(tmp_path / "uncommitted")})
+    journal.write_text(record, encoding="utf-8")
+    with pytest.raises(ValueError):
+        read_report_bytes(report)
+    with pytest.raises(ValueError):
+        write_report({"generation": 3}, report)
+    assert report.read_bytes() == before
+    assert journal.read_text(encoding="utf-8") == record
+
+
+def test_pair_journals_use_local_private_atomic_replacements(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Keep rollback data private and rename each journal on its destination filesystem."""
+    benchmark = write_report({"generation": 1}, tmp_path / "deep" / "scores" / "benchmark.json")
+    report = write_report({"generation": 1}, tmp_path / "other" / "dashboard" / "report.json")
+    replace = Path.replace
+    parents: set[Path] = set()
+
+    def check_journal(path: Path, destination: Path) -> Path:
+        """Inspect each staged rollback file immediately before its atomic rename."""
+        if destination.suffix == ".pending":
+            assert path.stat().st_dev == destination.parent.stat().st_dev
+            assert path.is_relative_to(destination.parent)
+            assert path.stat().st_mode & 0o777 == 0o600
+            parents.add(destination.parent)
+        return replace(path, destination)
+
+    monkeypatch.setattr(Path, "replace", check_journal)
+    with ExitStack() as stages:
+        left = stage_report({"generation": 2}, benchmark, stages)
+        right = stage_report({"generation": 2}, report, stages)
+        publish_report_pair(left, benchmark, right, report)
+    assert parents == {benchmark.parent, report.parent}
     assert not list(tmp_path.rglob("*.pending"))
