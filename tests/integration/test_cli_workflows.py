@@ -104,6 +104,7 @@ def test_analysis_and_benchmark_cli(
     after = json.loads(report.read_text(encoding="utf-8"))
     saved = json.loads(benchmark.read_text(encoding="utf-8"))
     assert after["meta"]["features"] == ["x", "category"]
+    assert after["meta"]["source_name"] == source.name
     assert after["recommendation"]["benchmark_available"] is True
     assert after["meta"]["benchmark_match"] == "exact_experiment"
     assert saved["summary"]["cv"] == "GroupKFold"
@@ -311,6 +312,57 @@ def test_report_rejects_invalid_selection(
     """Fail before analysis for malformed datasets and invalid selections."""
     with pytest.raises(ValueError, match=message):
         build_analysis_report(frame, target, "classification", benchmark_path=None, **options)
+
+
+def test_analysis_cli_marks_requested_category_override(
+    source: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Honor an explicit nominal interpretation of a numerically stored predictor."""
+    output = tmp_path / "analysis.json"
+    monkeypatch.setattr(
+        sys,
+        "argv",
+        [
+            "eda-studio",
+            "--input",
+            str(source),
+            "--target",
+            "target",
+            "--categorical",
+            "x",
+            "--output",
+            str(output),
+        ],
+    )
+    with warnings.catch_warnings():
+        main()
+    report = json.loads(output.read_text(encoding="utf-8"))
+    roles = {item["feature"]: item["role"] for item in report["overview"]["schema"]}
+    assert roles["x"] == "Categorical feature (override)"
+    assert roles["category"] == "Categorical feature"
+    assert report["meta"]["benchmark_available"] is False
+
+
+def test_benchmark_application_identifies_missing_target(tmp_path: Path) -> None:
+    """Identify both the missing target and its source without writing reports."""
+    output = tmp_path / "benchmark.json"
+    report = tmp_path / "report.json"
+    with pytest.raises(ValueError, match=r"^Target 'absent' does not exist in sample\.csv\.$"):
+        run_benchmark(
+            pd.DataFrame({"x": range(8), "target": [0, 1] * 4}),
+            "absent",
+            "classification",
+            source_name="sample.csv",
+            categorical=[],
+            exclude=[],
+            group_column=None,
+            cv_splits=2,
+            tree_estimators=10,
+            output=output,
+            report_output=report,
+        )
+    assert not output.exists()
+    assert not report.exists()
 
 
 @pytest.mark.parametrize(

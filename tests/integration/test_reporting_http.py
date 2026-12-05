@@ -3,9 +3,11 @@
 import json
 import os
 from contextlib import ExitStack
+from fcntl import LOCK_EX
 from http.server import ThreadingHTTPServer
 from pathlib import Path
 from threading import Thread
+from typing import BinaryIO
 from urllib.request import Request, urlopen
 
 import pandas as pd
@@ -15,6 +17,7 @@ from eda_studio.application import build_analysis_report
 from eda_studio.config import DEMO_DATA, DEMO_REPORT
 from eda_studio.data.schema import dataframe_signature
 from eda_studio.data.sources import read_dataset
+from eda_studio.reporting import storage
 from eda_studio.reporting.storage import (
     benchmark_experiment_id,
     decode_json,
@@ -526,3 +529,41 @@ def test_pair_journals_use_local_private_atomic_replacements(
         publish_report_pair(left, benchmark, right, report)
     assert parents == {benchmark.parent, report.parent}
     assert not list(tmp_path.rglob("*.pending"))
+
+
+def test_publication_locks_ignore_relative_path_spelling(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Keep the same acquisition order for writers that name the same destinations differently."""
+    benchmark = write_report({"generation": 0}, tmp_path / "z-model" / "benchmark.json")
+    analysis = write_report({"generation": 0}, tmp_path / "a-dashboard" / "analysis.json")
+    monkeypatch.chdir(tmp_path)
+    real_flock = storage.flock
+    acquired: list[Path] = []
+
+    def record_lock(handle: BinaryIO, operation: int) -> None:
+        """Record lock identities while exercising real flock and publication."""
+        if operation == LOCK_EX:
+            path = handle.name
+            assert isinstance(path, str)
+            acquired.append(Path(path).resolve())
+        real_flock(handle, operation)
+
+    monkeypatch.setattr(storage, "flock", record_lock)
+    orders: list[tuple[Path, ...]] = []
+    for generation, (bench_path, report_path) in enumerate(
+        [(benchmark, analysis.relative_to(tmp_path)), (benchmark.relative_to(tmp_path), analysis)],
+        1,
+    ):
+        with ExitStack() as stages:
+            left = stage_report({"generation": generation}, bench_path, stages)
+            right = stage_report({"generation": generation}, report_path, stages)
+            publish_report_pair(left, bench_path, right, report_path)
+        orders.append(tuple(acquired))
+        acquired.clear()
+        for destination in (benchmark, analysis):
+            assert json.loads(destination.read_bytes()) == {"generation": generation}
+
+    assert orders[0] == orders[1]
+    assert len(orders[0]) == 2
+    assert {path.parent for path in orders[0]} == {benchmark.parent, analysis.parent}

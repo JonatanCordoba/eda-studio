@@ -256,11 +256,17 @@ def test_cv_group_alignment(frame: pd.DataFrame) -> None:
             train_groups: set[int] = {retained[int(i)] for i in train}
             test_groups: set[int] = {retained[int(i)] for i in test}
             assert train_groups.isdisjoint(test_groups)
-    with pytest.raises(ValueError, match="one value per"):
+    with pytest.raises(
+        ValueError,
+        match=f"^{escape('groups must have one value per original row or one value per row remaining after invalid targets are removed.')}$",
+    ):
         materialize_cv(
             frame, X, y, "target", "classification", positions, 3, 42, GroupKFold(n_splits=3), [0]
         )
-    with pytest.raises(ValueError, match="missing values"):
+    with pytest.raises(
+        ValueError,
+        match=f"^{escape('groups contains missing values after target-row filtering.')}$",
+    ):
         materialize_cv(
             frame,
             X,
@@ -273,7 +279,9 @@ def test_cv_group_alignment(frame: pd.DataFrame) -> None:
             GroupKFold(n_splits=3),
             [None, *retained[1:]],
         )
-    with pytest.raises(ValueError, match="explicit group-aware"):
+    with pytest.raises(
+        ValueError, match=f"^{escape('Groups require an explicit group-aware splitter.')}$"
+    ):
         materialize_cv(frame, X, y, "target", "classification", positions, 3, 42, None, retained)
 
 
@@ -283,21 +291,28 @@ def test_cv_class_support_and_temporal_order(frame: pd.DataFrame) -> None:
     even = np.arange(0, 12, 2, dtype=np.intp)
     odd = np.arange(1, 12, 2, dtype=np.intp)
     bad = FixedSplitter([(even, odd), (odd, even)])
-    with pytest.raises(ValueError, match="support for every class"):
+    with pytest.raises(
+        ValueError, match=f"^{escape('Every classification fold needs support for every class.')}$"
+    ):
         materialize_cv(frame, X, y, "target", "classification", positions, 2, 42, bad, None)
     complete = np.array([0, 1, 2, 3], dtype=np.intp)
     single_class = np.array([4, 6, 8, 10], dtype=np.intp)
     valid_fold = (complete, np.array([4, 5, 6, 7], dtype=np.intp))
     for fold in ((complete, single_class), (single_class, complete)):
         splitter = FixedSplitter([fold, valid_fold])
-        with pytest.raises(ValueError, match="support for every class"):
+        with pytest.raises(
+            ValueError,
+            match=f"^{escape('Every classification fold needs support for every class.')}$",
+        ):
             materialize_cv(
                 frame, X, y, "target", "classification", positions, 2, 42, splitter, None
             )
     short = FixedSplitter([(even, odd[:1]), (odd, even[:1])])
-    with pytest.raises(ValueError, match="at least two rows"):
+    with pytest.raises(
+        ValueError, match=f"^{escape('Regression R² requires at least two rows in each fold.')}$"
+    ):
         materialize_cv(frame, X, y, "target", "regression", positions, 2, 42, short, None)
-    with pytest.raises(ValueError, match="Temporal fold"):
+    with pytest.raises(ValueError, match=f"^{escape('Temporal fold violates row ordering.')}$"):
         materialize_cv(
             frame,
             X,
@@ -310,7 +325,10 @@ def test_cv_class_support_and_temporal_order(frame: pd.DataFrame) -> None:
             ReversedTimeSplitter(n_splits=2),
             None,
         )
-    with pytest.raises(TypeError, match="split method"):
+    with pytest.raises(
+        TypeError,
+        match=f"^{escape('cv must be a scikit-learn-compatible splitter with a split method.')}$",
+    ):
         materialize_cv(
             frame,
             X,
@@ -349,7 +367,10 @@ def test_class_support_summary_lists_at_most_five_unsupported_classes() -> None:
     examples = message.split("(rarest classes: ", 1)[1].split(").", 1)[0].split(", ")
     assert len(set(examples)) == len(examples) == 5
     assert set(examples) <= {f"{label!r}: 1" for label in unsupported}
-    assert "Every class needs at least 2 observations" in message
+    assert (
+        "Every class needs at least 2 observations. Choose the correct target, "
+        "merge rare labels only when they are semantically equivalent, or collect more observations."
+    ) in message
     assert "only when they are semantically equivalent" in message
     assert message.endswith("or collect more observations.")
 
@@ -471,7 +492,7 @@ def test_rare_nominal_labels_do_not_suggest_regression() -> None:
 def test_materialize_cv_rejects_insufficient_regression_folds(frame: pd.DataFrame) -> None:
     """Reject an infeasible split count at the lower-level public CV boundary."""
     X, y, positions = prepare_analysis_frame(frame, ["x"], "target", "regression")
-    with pytest.raises(ValueError, match=r"cv_splits must be >= 2\."):
+    with pytest.raises(ValueError, match=r"^cv_splits must be >= 2\.$"):
         materialize_cv(frame, X, y, "target", "regression", positions, 1, 42, None, None)
 
 
@@ -505,7 +526,9 @@ def test_regression_requires_four_valid_rows_for_two_partitions(valid_rows: int)
         benchmark_candidates(frame, ["x"], "target", "regression", tree_estimators=10)
     positions = np.arange(1, valid_rows + 1, dtype=np.intp)
     eligible = frame.iloc[positions]
-    with pytest.raises(ValueError, match="at least four valid target rows"):
+    with pytest.raises(
+        ValueError, match=f"^{escape('Regression CV requires at least four valid target rows.')}$"
+    ):
         materialize_cv(
             frame,
             eligible[["x"]],
@@ -521,8 +544,13 @@ def test_regression_requires_four_valid_rows_for_two_partitions(valid_rows: int)
 
 
 def test_regression_reports_reduction_to_feasible_folds() -> None:
-    """Keep support, fold design and benchmark results consistent after reduction."""
-    frame = pd.DataFrame({"x": range(7), "target": [np.nan, 1.0, 2.0, 4.0, 8.0, 16.0, 32.0]})
+    """Reduce folds after coercing numeric strings and excluding unusable targets."""
+    frame = pd.DataFrame(
+        {
+            "x": range(8),
+            "target": ["not measured", "1.0", "2.0", "4.0", "8.0", "16.0", "32.0", "inf"],
+        }
+    )
     result = benchmark_candidates(frame, ["x"], "target", "regression", tree_estimators=10)
     assert result.summary["n_rows"] == 6
     assert result.summary["requested_cv_splits"] == 5
