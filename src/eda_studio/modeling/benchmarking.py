@@ -275,5 +275,5 @@ def _validate_min_frequency(min_frequency: object) -> None:
         raise TypeError("min_frequency must be an integer count or a float fraction.")
     if isinstance(min_frequency, int) and min_frequency < 1:
         raise ValueError("Integer min_frequency must be >= 1.")
-    if isinstance(min_frequency, float) and not 0.0 < min_frequency <= 1.0:
-        raise ValueError("Float min_frequency must be in the interval (0, 1].")
+    if isinstance(min_frequency, float) and not 0.0 < min_frequency < 1.0:
+        raise ValueError("Float min_frequency must be in the interval (0, 1).")

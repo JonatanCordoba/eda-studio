@@ -6,10 +6,10 @@ from collections.abc import Iterable, Iterator
 from hashlib import sha256
 from importlib.metadata import version
 from io import StringIO
-from math import isclose, sqrt
+from math import inf, isclose, nan, nextafter, sqrt
 from re import escape
 from struct import pack
-from typing import Any, cast
+from typing import Any, TypedDict, cast
 
 import numpy as np
 import pandas as pd
@@ -102,14 +102,6 @@ def test_runtime_schema_rejects_untyped_input(frame: pd.DataFrame) -> None:
         ({"cv_splits": 1}, ValueError, "cv_splits must be >= 2."),
         ({"tree_estimators": 9}, ValueError, "tree_estimators must be >= 10."),
         ({"max_categories": 1}, ValueError, "max_categories must be >= 2."),
-        (
-            {"min_frequency": True},
-            TypeError,
-            "min_frequency must be an integer count or a float fraction.",
-        ),
-        ({"min_frequency": 0}, ValueError, "Integer min_frequency must be >= 1."),
-        ({"min_frequency": 0.0}, ValueError, "Float min_frequency must be in the interval (0, 1]."),
-        ({"min_frequency": 1.1}, ValueError, "Float min_frequency must be in the interval (0, 1]."),
     ],
 )
 def test_benchmark_rejects_invalid_options(
@@ -120,27 +112,96 @@ def test_benchmark_rejects_invalid_options(
         benchmark_candidates(frame, ["x"], "target", "classification", **options)
 
 
-@pytest.mark.parametrize("min_frequency", [1, 0.5], ids=["one-count", "fraction"])
-def test_benchmark_accepts_minimum_category_cap(
-    frame: pd.DataFrame, min_frequency: int | float
+FLOAT_FREQUENCY_ERROR = "Float min_frequency must be in the interval (0, 1)."
+FREQUENCY_TYPE_ERROR = "min_frequency must be an integer count or a float fraction."
+
+
+@pytest.mark.parametrize("categorical", [False, True], ids=["numeric-only", "categorical"])
+@pytest.mark.parametrize(
+    ("frequency", "error", "message"),
+    [
+        pytest.param(0, ValueError, "Integer min_frequency must be >= 1.", id="zero-count"),
+        pytest.param(-1, ValueError, "Integer min_frequency must be >= 1.", id="negative-count"),
+        pytest.param(0.0, ValueError, FLOAT_FREQUENCY_ERROR, id="zero-fraction"),
+        pytest.param(-0.1, ValueError, FLOAT_FREQUENCY_ERROR, id="negative-fraction"),
+        pytest.param(1.0, ValueError, FLOAT_FREQUENCY_ERROR, id="upper-boundary"),
+        pytest.param(nextafter(1.0, inf), ValueError, FLOAT_FREQUENCY_ERROR, id="above-boundary"),
+        pytest.param(nan, ValueError, FLOAT_FREQUENCY_ERROR, id="nan"),
+        pytest.param(inf, ValueError, FLOAT_FREQUENCY_ERROR, id="positive-infinity"),
+        pytest.param(-inf, ValueError, FLOAT_FREQUENCY_ERROR, id="negative-infinity"),
+        pytest.param(True, TypeError, FREQUENCY_TYPE_ERROR, id="true"),
+        pytest.param(False, TypeError, FREQUENCY_TYPE_ERROR, id="false"),
+        pytest.param("0.5", TypeError, FREQUENCY_TYPE_ERROR, id="string"),
+        pytest.param(None, TypeError, FREQUENCY_TYPE_ERROR, id="none"),
+    ],
+)
+def test_benchmark_rejects_invalid_frequency_before_cv(
+    frame: pd.DataFrame,
+    categorical: bool,
+    frequency: object,
+    error: type[Exception],
+    message: str,
+    monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    """Accept the minimum category cap and minimum count and a valid fraction."""
+    """Reject invalid frequencies before fold materialization or estimator work."""
+
+    def unexpected(*args: object, **kwargs: object) -> None:
+        """Fail if validation reaches fold or estimator work."""
+        pytest.fail("Benchmark started fold or estimator work for an invalid min_frequency")
+
+    for name in ("materialize_cv", "candidate_estimators", "cross_validate"):
+        monkeypatch.setattr(f"eda_studio.modeling.benchmarking.{name}", unexpected)
+    features = ["x", "z"] if categorical else ["x"]
+    with pytest.raises(error, match=f"^{escape(message)}$"):
+        benchmark_candidates(
+            frame,
+            features,
+            "target",
+            "classification",
+            categorical_features=["z"] if categorical else None,
+            min_frequency=cast(int | float, frequency),
+        )
+
+
+class FrequencyOptions(TypedDict, total=False):
+    """Represent an omitted or explicitly supplied benchmark frequency."""
+
+    min_frequency: int | float
+
+
+@pytest.mark.parametrize("categorical", [False, True], ids=["numeric-only", "categorical"])
+@pytest.mark.parametrize(
+    ("options", "expected"),
+    [
+        pytest.param({}, 0.01, id="default"),
+        pytest.param({"min_frequency": 1}, 1, id="one-count"),
+        pytest.param({"min_frequency": 0.5}, 0.5, id="fraction"),
+        pytest.param({"min_frequency": nextafter(1.0, 0.0)}, nextafter(1.0, 0.0), id="below-one"),
+        pytest.param({"min_frequency": nextafter(0.0, 1.0)}, nextafter(0.0, 1.0), id="above-zero"),
+    ],
+)
+def test_benchmark_preserves_supported_frequency_options(
+    frame: pd.DataFrame, categorical: bool, options: FrequencyOptions, expected: int | float
+) -> None:
+    """Run both real pipelines and preserve the exact value and type in experiment design."""
     report = benchmark_candidates(
         frame,
-        ["z"],
+        ["x", "z"] if categorical else ["x"],
         "target",
         "classification",
-        categorical_features=["z"],
+        categorical_features=["z"] if categorical else None,
         cv_splits=2,
         tree_estimators=10,
         max_categories=2,
-        min_frequency=min_frequency,
+        **options,
     )
     design = report.summary["experiment_design"]
     assert design["max_categories"] == 2
-    assert design["min_frequency"] == min_frequency
-    assert type(design["min_frequency"]) is type(min_frequency)
+    assert design["min_frequency"] == expected
+    assert type(design["min_frequency"]) is type(expected)
+    assert report.summary["n_categorical_features"] == int(categorical)
     assert len(report.scores) > 1
+    assert column_series(report.scores, "Failed Folds").eq(0).all()
 
 
 class FixedSplitter:
