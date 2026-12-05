@@ -27,8 +27,22 @@ from eda_studio.reporting.storage import benchmark_experiment_id, decode_json
 
 
 @pytest.fixture
-def endpoint(tmp_path: Path) -> Iterator[int]:
+def endpoint(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Iterator[int]:
     """Start an isolated real HTTP listener with private artifact paths."""
+    parent_dispatch = ThreadingHTTPServer.process_request
+
+    def dispatch(
+        listener: ThreadingHTTPServer, connection: socket.socket, address: tuple[str, int]
+    ) -> None:
+        """Verify socket handoff on the accept thread before starting a real worker."""
+        # A broken handoff must close the accepted connection through the server's
+        # normal error path. Sending invalid arguments to a daemon thread instead
+        # can generate an unrelated pytest teardown failure.
+        assert isinstance(connection, socket.socket)
+        assert connection.getpeername() == address
+        parent_dispatch(listener, connection, address)
+
+    monkeypatch.setattr(ThreadingHTTPServer, "process_request", dispatch)
     server = dashboard.DashboardHTTPServer(
         ("127.0.0.1", 0),
         dashboard.make_handler(tmp_path / "report.json", tmp_path / "benchmark.json"),
