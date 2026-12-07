@@ -62,7 +62,12 @@ def _validate_entry(record: dict[str, object], mutation: Mutation, name: str) ->
 
 
 def approved_exclusions(
-    path: Path | None, outcomes: dict[str, Mutation], lock_hash: str, root: Path = Path(".")
+    path: Path | None,
+    outcomes: dict[str, Mutation],
+    lock_hash: str,
+    root: Path = Path("."),
+    *,
+    registered: set[str] | None = None,
 ) -> dict[str, str]:
     """Validate every supplied exclusion before changing any score denominator."""
     if path is None:
@@ -89,4 +94,6 @@ def approved_exclusions(
             raise ValueError(f"Stale disposition source file: {name}")
         if mutation.exit_code != 1:
             exclusions[name] = disposition
+    if registered is not None:
+        registered.update(seen)
     return exclusions

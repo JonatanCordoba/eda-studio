@@ -21,6 +21,7 @@ from mutation_evidence import (
     require_version,
     verify_generated,
 )
+from mutation_reviews import reviewed_survivors
 from verify_support import file_hash, load_json
 
 
@@ -128,6 +129,7 @@ def check_scores(
     outcomes: dict[str, Mutation],
     critical: set[str],
     dispositions: dict[str, str],
+    permitted: frozenset[str] = frozenset(),
 ) -> None:
     """Report raw counts and apply exact scores and the critical-survivor gate."""
     errors: list[str] = []
@@ -142,7 +144,11 @@ def check_scores(
         survived = sum(outcomes[name].exit_code == 0 for name in valid)
         unresolved = len(valid) - killed - survived
         denominator = killed + survived
+        survivors = {name for name in valid if outcomes[name].exit_code == 0}
+        blocking = survivors - permitted
         summary = {
+            "accepted_survivors": sorted(survivors & permitted),
+            "blocking_critical": sorted(blocking & critical),
             "raw_exit_codes": dict(raw),
             "approved_dispositions": dict(Counter(dispositions[name] for name in excluded)),
             "killed": killed,
@@ -155,8 +161,10 @@ def check_scores(
             errors.append(f"{label}: {unresolved} unresolved valid outcomes")
         if not denominator or killed * 100 < minimum * denominator:
             errors.append(f"{label}: {killed}/{denominator} falls below {minimum}%")
-        if label == "critical" and survived:
-            errors.append(f"critical: {survived} survivors require remediation or approval")
+        if label == "critical" and blocking:
+            errors.append(
+                f"critical: {len(blocking)} survivors require remediation or exact owner review"
+            )
     if errors:
         raise ValueError("\n".join(errors))
 
@@ -180,8 +188,12 @@ def evaluate(
         for name, mutation in outcomes.items()
         if (functions := scope[mutation.source]) is None or mutation.function in functions
     }
-    exclusions = approved_exclusions(dispositions, outcomes, file_hash(root / "uv.lock"), root)
-    check_scores(outcomes, critical, exclusions)
+    registered: set[str] = set()
+    exclusions = approved_exclusions(
+        dispositions, outcomes, file_hash(root / "uv.lock"), root, registered=registered
+    )
+    permitted = reviewed_survivors(root, outcomes, registered)
+    check_scores(outcomes, critical, exclusions, frozenset(permitted))
 
 
 def main() -> None:
