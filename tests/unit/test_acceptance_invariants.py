@@ -1,0 +1,152 @@
+"""Exercise analytical support, category identity and reproducible benchmark evidence."""
+
+import hashlib
+import json
+import math
+import struct
+from decimal import Decimal
+from fractions import Fraction
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+
+from eda_studio.application import build_analysis_report
+from eda_studio.data.schema import dataframe_signature, typed_dataframe_signature
+from eda_studio.diagnostics.associations import mutual_information_scores
+from eda_studio.diagnostics.distributions import distribution_for_column, scale_extreme_series
+from eda_studio.diagnostics.strategies import diagnose
+from eda_studio.modeling.benchmarking import benchmark_candidates
+
+
+def test_history_respects_semantic_override(tmp_path: Path) -> None:
+    """Reject numeric history when the same bytes now describe a nominal predictor."""
+    frame = pd.DataFrame({"x": [1, 2] * 5, "target": ["cold", "hot"] * 5})
+    history = tmp_path / "prior.json"
+    history.write_text(
+        json.dumps(
+            {
+                "data_signature": dataframe_signature(frame),
+                "target": "target",
+                "target_type": "classification",
+                "scores": [{"Model": "DummyClassifier", "Mean Balanced Accuracy": 0.5}],
+                "summary": {"primary_metric": "Mean Balanced Accuracy"},
+            }
+        )
+    )
+    report = build_analysis_report(
+        frame, "target", "classification", categorical_features=["x"], benchmark_path=history
+    )
+    assert report["benchmark"] is None
+    row = report["associations"]["feature_target"][0]
+    assert row["Theil's U (target | feature)"] == 1.0
+    assert row["Bias-corrected Cramer's V"] == 1.0
+    numeric = diagnose(frame, ["x"], "target", "classification")
+    assert numeric.feature_report.iloc[0]["Eta"] == 1.0
+
+
+def test_support_survives_preceding_complete_profile() -> None:
+    """Exclude infinities on either side and keep later singleton profile findings."""
+    frame = pd.DataFrame(
+        {
+            "full": range(6),
+            "left": [1.0, 2.0, -np.inf, np.nan, np.nan, np.nan],
+            "right": [1.0, 2.0, 3.0, -np.inf, np.nan, np.nan],
+            "single": [1.0] + [np.nan] * 5,
+            "target": range(6),
+        }
+    )
+    findings = diagnose(frame, ["full", "left", "right", "single"], "target", "regression").summary[
+        "findings"
+    ]
+    report = build_analysis_report(
+        frame[["single", "target"]], "target", "regression", benchmark_path=None
+    )
+    schema = {r["feature"]: r for r in report["overview"]["schema"]}
+    assert schema["single"]["unique_pct"] == 100
+    assert any(
+        f["scope"] == "single" and f.get("metric") == "Std" and f["support"] == 1 for f in findings
+    )
+    for pair in (("left", "right"), ("full", "right")):
+        support = [
+            f["support"]
+            for f in findings
+            if f["scope"] == pair and f.get("metric") == "Pearson |r|"
+        ]
+        if pair[0] == "left":
+            assert support == [2]
+        else:
+            assert not support
+    assert any(
+        f["scope"] == ("full", "left") and f.get("metric") == "Pearson |r|" and f["support"] == 2
+        for f in findings
+    )
+
+
+def test_extreme_scaling_keeps_alignment_and_finite_support() -> None:
+    """Preserve nonconsecutive row labels and missing values across the scaling boundary."""
+    for exponent in (-451, -450, 450, 451):
+        value = math.ldexp(0.75, exponent)
+        series = pd.Series([value, pd.NA, -value], index=[9, 4, 7], dtype="Float64")
+        scaled, power = scale_extreme_series(series)
+        assert power == (exponent if abs(exponent) > 450 else 0)
+        assert scaled.index.equals(series.index) and pd.isna(scaled.loc[4])
+        assert math.ldexp(float(scaled.loc[9]), power) == value
+        assert math.ldexp(float(scaled.loc[7]), power) == -value
+
+
+def test_category_labels_and_exact_plot_budget() -> None:
+    """Keep equal numeric values together and avoid an empty overflow bucket."""
+    series = pd.Series([1, "1", Decimal("1.0"), Fraction(1, 1)], dtype=object)
+    # Equal numeric scalars form one group, text forms a second.
+    result = distribution_for_column(
+        series, is_target=False, task_type="classification", top_categories=2
+    )
+    assert result["plot_categories"] == result["categories"]
+    assert sorted(r["count"] for r in result["categories"]) == [1, 3]
+
+
+def test_missing_category_cannot_alias_real_sentinel() -> None:
+    """A label collision must preserve all discrete information, including the missing group."""
+    sentinel = "__MODEL_SELECTION_MISSING__"
+    values = [sentinel, "_", None] * 8
+    scores = mutual_information_scores(
+        pd.DataFrame({"x": values}), pd.Series([0, 1, 2] * 8), [], ["x"], "classification", 3, 42
+    )
+    assert math.isclose(scores["x"], math.log(3))
+
+
+def test_object_identity_includes_defining_module() -> None:
+    """Same-named nominal scalar classes in different modules must remain distinguishable."""
+    first = type("Label", (str,), {"__module__": "first"})
+    second = type("Label", (str,), {"__module__": "second"})
+    a = pd.DataFrame({"x": [first("v")]})
+    b = pd.DataFrame({"x": [second("v")]})
+    assert typed_dataframe_signature(a, "shared") != typed_dataframe_signature(b, "shared")
+
+
+def test_seeded_folds_and_serialized_pipeline() -> None:
+    """Check ordered seed-13 partitions and typed constructor evidence on a real mixed fit."""
+    frame = pd.DataFrame(
+        {
+            "x": [1.0, 2.0, -np.inf, 4.0, 5.0, 6.0, 7.0, 8.0],
+            "c": ["a", "b", None, "d"] * 2,
+            "y": [0, 1] * 4,
+        }
+    )
+    result = benchmark_candidates(
+        frame, ["x", "c"], "y", "classification", cv_splits=2, random_state=13, tree_estimators=10
+    )
+    design = result.summary["experiment_design"]
+    train = (2, 3, 5, 6)
+    test = (0, 1, 4, 7)
+    stream = b"".join(struct.pack("<5q", 4, *part) for part in (train, test, test, train))
+    assert design["folds_sha256"] == hashlib.sha256(stream).hexdigest()
+    pipeline = design["pipelines"]["DummyClassifier"]
+    assert pipeline["class"] == "sklearn.pipeline.Pipeline"
+    params = pipeline["parameters"]
+    assert "model" not in params
+    transforms = params["steps"][0][1]["parameters"]["transformers"]
+    categorical = transforms[1][1]["parameters"]["steps"]
+    assert categorical[0][1]["parameters"]["missing_values"] == {"float": "nan"}
+    assert categorical[1][1]["parameters"]["dtype"] == {"type": "numpy.float64"}

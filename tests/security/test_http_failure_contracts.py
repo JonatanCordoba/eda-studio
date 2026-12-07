@@ -891,3 +891,85 @@ def test_upload_at_exact_size_limit_preserves_unicode(
     )
     assert status == 200
     assert json.loads(payload)["report"]["meta"]["source_name"] == "café.csv"
+
+
+def test_same_origin_and_authority_components(endpoint: int) -> None:
+    """Admit a real localhost origin while rejecting query and fragment authorities."""
+    host = f"localhost:{endpoint}"
+    headers = {"Host": host, "Origin": f"http://{host}"}
+    assert request(endpoint, "GET", "/api/health", headers=headers)[0] == 200
+    for suffix in ("?query", "#fragment"):
+        assert request(endpoint, "GET", "/api/health", headers={"Host": host + suffix})[0] == 403
+
+
+def test_transfer_coding_is_rejected_before_analysis(endpoint: int) -> None:
+    """Reject transfer coding even for an otherwise valid JSON upload with a length."""
+    headers = {"Content-Type": "application/json", "Transfer-Encoding": "identity"}
+    assert request(endpoint, "POST", "/api/analyze", json.dumps(upload()), headers)[0] == 415
+
+
+def test_resource_ceiling_reaches_worker(endpoint: int, monkeypatch: pytest.MonkeyPatch) -> None:
+    """Both inclusive maxima must reach worker dispatch without fitting a large model."""
+    commands: list[list[str]] = []
+
+    def worker(command: list[str], **options: object) -> subprocess.CompletedProcess[str]:
+        """Capture bounded arguments and simulate a failed external job."""
+        commands.append(command)
+        return subprocess.CompletedProcess(command, 1)
+
+    monkeypatch.setattr(subprocess, "run", worker)
+    body = json.dumps(upload() | {"cv_splits": 10, "tree_estimators": 1000})
+    assert (
+        request(endpoint, "POST", "/api/benchmark", body, {"Content-Type": "application/json"})[0]
+        == 422
+    )
+    assert "--cv-splits=10" in commands[0] and "--tree-estimators=1000" in commands[0]
+
+
+def test_nonfinite_response_fails_closed(endpoint: int, monkeypatch: pytest.MonkeyPatch) -> None:
+    """Never emit a nonstandard numeric token if a report collaborator returns infinity."""
+
+    def invalid(*args: object, **kwargs: object) -> dict[str, object]:
+        """Inject an invalid analytical value."""
+        return {"bad": float("inf")}
+
+    def sink(report: dict[str, object], path: Path) -> Path:
+        """Isolate wire serialization from the independent file serializer."""
+        return path
+
+    monkeypatch.setattr(dashboard, "build_analysis_report", invalid)
+    monkeypatch.setattr(dashboard, "write_report", sink)
+    status, body = request(
+        endpoint, "POST", "/api/analyze", json.dumps(upload()), {"Content-Type": "application/json"}
+    )
+    assert status == 400 and b"Infinity" not in body
+
+
+def test_dashboard_defaults(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """Check the default loopback port, report destinations, handler and opt-in browser."""
+    monkeypatch.chdir(tmp_path)
+
+    def listen(
+        address: tuple[str, int], handler: type[dashboard.DashboardHandler]
+    ) -> dashboard.DashboardHTTPServer:
+        """Inspect the public startup settings without reserving a fixed machine port."""
+        assert address == ("127.0.0.1", 8765)
+        assert issubclass(handler, dashboard.DashboardHandler)
+        assert handler.report_path == tmp_path / "reports/latest/report.json"
+        assert handler.benchmark_path == tmp_path / "reports/latest/benchmark.json"
+        return listener((address[0], 0), handler)
+
+    def stop(server: ThreadingHTTPServer, poll_interval: float = 0.5) -> None:
+        """Return immediately after binding the ephemeral test listener."""
+
+    listener = dashboard.DashboardHTTPServer
+    monkeypatch.setattr(dashboard, "DashboardHTTPServer", listen)
+    monkeypatch.setattr(ThreadingHTTPServer, "serve_forever", stop)
+
+    def unexpected_thread(**options: object) -> Thread:
+        """Fail synchronously before any unrequested browser thread can race teardown."""
+        raise AssertionError("Browser launch requires explicit opt-in")
+
+    monkeypatch.setattr(dashboard, "Thread", unexpected_thread)
+    with warnings.catch_warnings():
+        dashboard.serve_dashboard()
