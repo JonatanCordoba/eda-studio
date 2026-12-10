@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import sys
 from collections import Counter
 from datetime import datetime
 from pathlib import Path
@@ -100,6 +101,8 @@ def validate_manifest(
         or worker_count < 1
         or original.get("run") != ["run", "--max-children", str(worker_count)]
         or original.get("results") != ["results", "--all", "true"]
+        or type(manifest.get("run_exit_code")) is not int
+        or type(manifest.get("results_exit_code")) is not int
         or manifest.get("run_exit_code") != 0
         or manifest.get("results_exit_code") != 0
         or manifest.get("completed") is not True
@@ -129,10 +132,12 @@ def check_scores(
     outcomes: dict[str, Mutation],
     critical: set[str],
     dispositions: dict[str, str],
-    permitted: frozenset[str] = frozenset(),
+    root: Path | None = None,
+    registered: set[str] | None = None,
 ) -> None:
     """Report raw counts and apply exact scores and the critical-survivor gate."""
     errors: list[str] = []
+    summaries: dict[str, tuple[dict[str, object], set[str]]] = {}
     for label, scope, minimum in (
         ("overall", set(outcomes), 90),
         ("critical", critical, 95),
@@ -145,10 +150,7 @@ def check_scores(
         unresolved = len(valid) - killed - survived
         denominator = killed + survived
         survivors = {name for name in valid if outcomes[name].exit_code == 0}
-        blocking = survivors - permitted
-        summary = {
-            "accepted_survivors": sorted(survivors & permitted),
-            "blocking_critical": sorted(blocking & critical),
+        summary: dict[str, object] = {
             "raw_exit_codes": dict(raw),
             "approved_dispositions": dict(Counter(dispositions[name] for name in excluded)),
             "killed": killed,
@@ -156,11 +158,20 @@ def check_scores(
             "unresolved": unresolved,
             "denominator": denominator,
         }
-        print(label, json.dumps(summary, sort_keys=True))
+        summaries[label] = (summary, survivors)
         if unresolved:
             errors.append(f"{label}: {unresolved} unresolved valid outcomes")
         if not denominator or killed * 100 < minimum * denominator:
             errors.append(f"{label}: {killed}/{denominator} falls below {minimum}%")
+    conflicts = set(dispositions) | (registered or set())
+    permitted: set[str] = (
+        reviewed_survivors(root, outcomes, conflicts) if root is not None else set()
+    )
+    for label, (summary, survivors) in summaries.items():
+        blocking = survivors - permitted
+        summary["accepted_survivors"] = sorted(survivors & permitted)
+        summary["blocking_critical"] = sorted(blocking & critical)
+        print(label, json.dumps(summary, sort_keys=True))
         if label == "critical" and blocking:
             errors.append(
                 f"critical: {len(blocking)} survivors require remediation or exact owner review"
@@ -177,6 +188,8 @@ def evaluate(
     dispositions: Path | None = None,
 ) -> None:
     """Validate the same-run raw results and evaluate all blocking mutation outcomes."""
+    if sys.version_info[:3] != (3, 12, 1):
+        raise ValueError("Mutation verification requires Python 3.12.1")
     require_version()
     scope = inventory(root)
     outcomes, raw_hashes = load_metadata(metadata, set(scope))
@@ -192,8 +205,7 @@ def evaluate(
     exclusions = approved_exclusions(
         dispositions, outcomes, file_hash(root / "uv.lock"), root, registered=registered
     )
-    permitted = reviewed_survivors(root, outcomes, registered)
-    check_scores(outcomes, critical, exclusions, frozenset(permitted))
+    check_scores(outcomes, critical, exclusions, root, registered)
 
 
 def main() -> None:

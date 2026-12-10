@@ -150,3 +150,54 @@ def test_seeded_folds_and_serialized_pipeline() -> None:
     categorical = transforms[1][1]["parameters"]["steps"]
     assert categorical[0][1]["parameters"]["missing_values"] == {"float": "nan"}
     assert categorical[1][1]["parameters"]["dtype"] == {"type": "numpy.float64"}
+
+
+def test_nominal_association_does_not_require_sortable_categories() -> None:
+    """Association and information metrics must accept incomparable nominal labels."""
+    from datetime import date
+
+    from eda_studio.diagnostics.associations import (
+        correlation_ratio,
+        cramers_v_bias_corrected,
+        theils_u,
+    )
+
+    x = pd.Series([date(2020, 1, 1), 1] * 12, dtype=object)
+    y = pd.Series([date(2021, 1, 1), 2] * 12, dtype=object)
+    values = pd.Series([0, 1] * 12)
+    assert cramers_v_bias_corrected(x, y) == 1
+    assert theils_u(x, y) == 1
+    assert correlation_ratio(x, values) == 1
+    assert math.isclose(
+        mutual_information_scores(pd.DataFrame({"x": x}), y, [], ["x"], "classification", 3, 42)[
+            "x"
+        ],
+        math.log(2),
+    )
+
+
+def test_perfect_associations_remain_inside_the_unit_interval() -> None:
+    """Roundoff on perfectly associated, unbalanced tables cannot exceed one."""
+    from eda_studio.diagnostics.associations import cramers_v_bias_corrected, theils_u
+
+    for count, other in [(88, 77), (12, 13)]:
+        labels = pd.Series(["first"] * count + ["other"] * other)
+        assert 0.999999999999 <= cramers_v_bias_corrected(labels, labels) <= 1
+        assert 0.999999999999 <= theils_u(labels, labels) <= 1
+
+
+def test_numeric_associations_preserve_rank_and_direction() -> None:
+    """Compare signed monotone feature-target and absolute feature-pair evidence."""
+    frame = pd.DataFrame(
+        {"curved": [-1, -2, -4, -8, -16, -32], "linear": range(6), "target": range(6)}
+    )
+    result = diagnose(frame, ["curved", "linear"], "target", "regression")
+    row = result.feature_report.set_index("Feature").loc["curved"]
+    pearson: object = row["Pearson r"]
+    assert isinstance(pearson, float) and -1 < pearson < 0
+    spearman: object = row["Spearman rho"]
+    assert isinstance(spearman, float) and math.isclose(spearman, -1)
+    pair = result.pair_report.iloc[0]
+    assert str(pair["Metric"]) == "Spearman |rho|"
+    association: object = pair["Association"]
+    assert isinstance(association, float | int) and math.isclose(association, 1)

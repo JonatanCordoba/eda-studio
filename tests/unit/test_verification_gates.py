@@ -291,6 +291,27 @@ def test_manifest_rejects_stale_candidate_same_inventory_and_targeted_scope(tmp_
     _save(manifest, record)
     validate_manifest(manifest, report, root, mutations, {})
 
+    for invalid in (
+        {"completed": False},
+        {"run_exit_code": False},
+        {"witnesses": dict[str, str]()},
+    ):
+        _save(manifest, record | invalid)
+        with pytest.raises(ValueError):
+            validate_manifest(manifest, report, root, mutations, {})
+    _save(manifest, record)
+    witness.unlink()
+    with pytest.raises(ValueError, match="Missing or foreign"):
+        validate_manifest(manifest, report, root, mutations, {})
+    _save(
+        witness,
+        {
+            "mutation": MUTANT,
+            "exit_code": 1,
+            "outcomes": [["tests/test_example.py::test_sample", "call", "failed"]],
+        },
+    )
+
     test.write_text("changed test", encoding="utf-8")
     with pytest.raises(ValueError, match="Candidate identity"):
         validate_manifest(manifest, report, root, mutations, {})

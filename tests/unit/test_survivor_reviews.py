@@ -63,7 +63,7 @@ def test_counted_review(
     outcomes = {str(i): replace(M, exit_code=1) for i in range(19)} | {"a": M}
     allowed = frozenset(reviewed_survivors(tmp_path, outcomes, set()))
     assert allowed == {"a"}
-    check_scores(outcomes, set(outcomes), {}, allowed)
+    check_scores(outcomes, set(outcomes), {}, tmp_path)
     lines = capsys.readouterr().out.splitlines()
     assert len(lines) == 2
     for line in lines:
@@ -75,18 +75,18 @@ def test_counted_review(
             report["accepted_survivors"],
         ) == (20, 19, 1, ["a"])
     with pytest.raises(ValueError, match="18/19"):
-        check_scores(outcomes, set(outcomes) - {"1"}, {}, allowed)
+        check_scores(outcomes, set(outcomes) - {"1"}, {}, tmp_path)
     with pytest.raises(ValueError, match="overall: 8/9"):
         check_scores(
-            {k: v for k, v in outcomes.items() if k == "a" or int(k) < 8}, {"1"}, {}, allowed
+            {k: v for k, v in outcomes.items() if k == "a" or int(k) < 8}, {"1"}, {}, tmp_path
         )
     outcomes["a"] = replace(M, exit_code=1)
     assert reviewed_survivors(tmp_path, outcomes, set()) == set()
-    check_scores(outcomes, set(outcomes), {})
+    check_scores(outcomes, set(outcomes), {}, tmp_path)
     assert '"killed": 20' in capsys.readouterr().out
     outcomes["b"] = M
     with pytest.raises(ValueError, match="1 survivors require"):
-        check_scores(outcomes, set(outcomes), {}, allowed)
+        check_scores(outcomes, set(outcomes), {}, tmp_path)
 
 
 @pytest.mark.parametrize(
