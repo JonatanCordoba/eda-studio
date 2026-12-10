@@ -289,3 +289,17 @@ def test_default_benchmark_preserves_module_identity_and_tree_budget() -> None:
     assert result.summary["experiment_design"]["tree_estimators"] == 200
     scores = result.scores.set_index("Model")["Mean Balanced Accuracy"]
     assert scores.at["LogisticRegression"] == 1
+
+
+def test_missing_bucket_preserves_information_rank_ties() -> None:
+    """Keep the same rank for identical nominal partitions with an explicit or missing label."""
+    labels = [0, 2, 0, 2, 0, 3, 3, 1, 1, 2, 0, 2]
+    frame = pd.DataFrame(
+        {
+            "observed": [str(v) for v in labels],
+            "has_missing": [str(v) if v != 3 else None for v in labels],
+            "target": [1, 0, 0, 1, 1, 2, 1, 2, 2, 1, 2, 0],
+        }
+    )
+    result = diagnose(frame, ["observed", "has_missing"], "target", "classification")
+    assert sorted(result.feature_report["MI Rank"].tolist()) == [1.0, 1.0]
