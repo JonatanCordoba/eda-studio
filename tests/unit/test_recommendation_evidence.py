@@ -330,3 +330,28 @@ def test_equal_correlation_magnitudes_do_not_suggest_a_shape_model() -> None:
         "Spearman magnitude" in reason or "not exhaustive" in reason
         for reason in result["rationale"]
     )
+
+
+def test_absent_missing_rates_do_not_flag_features() -> None:
+    """Keep unmeasured missingness out of the high-missingness recommendation."""
+    source = diagnostic()
+    source.column_report = pd.DataFrame({"Feature": ["x1", "x2"]})
+    result = build_model_recommendation(source)
+    assert result["high_missing_features"] == []
+    assert not any("fit imputers" in line for line in result["rationale"])
+
+
+def test_overview_without_optional_notes_retains_measured_missingness() -> None:
+    """Report the measured missing fraction even when the diagnostic has no notes."""
+    from eda_studio.application import diagnose_and_recommend
+    from eda_studio.diagnostics.profiling import overview
+
+    frame = pd.DataFrame({"x1": [1.0, None, 3.0, 4.0], "target": [0, 1, 2, 3]})
+    source = diagnose_and_recommend(frame, ["x1"], "target", "regression", n_neighbors=1)
+    source.summary.pop("notes", None)
+    summary, _, _, _ = overview(frame, "target", "regression", None, [], source)
+    quality = summary["quality"]
+    assert quality["notes"] == []
+    assert quality["missing_cells"] == 1
+    assert quality["missing_pct"] == 12.5
+    assert quality["columns_with_missing"] == ["x1"]

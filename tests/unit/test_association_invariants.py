@@ -351,3 +351,14 @@ def test_mutual_information_rejects_misaligned_estimator_results(
     frame = pd.DataFrame({"a": range(6), "b": range(6)})
     with pytest.raises(ValueError, match="zip"):
         mutual_information_scores(frame, pd.Series(range(6)), ["a", "b"], [], "regression", 2, 42)
+
+
+@pytest.mark.parametrize("sign", [-1.0, 1.0])
+def test_pearson_retains_small_signed_covariance(sign: float) -> None:
+    """Preserve the sole nonzero cross-product beside much larger observations."""
+    delta = sign * 2.0**-60
+    x = pd.Series([0.0, 1.0, delta, -1.0, 0.0])
+    y = pd.Series([0.0, 0.0, 1.0, 0.0, -1.0])
+    # The centered cross-product is delta because y sums to zero.
+    expected = delta / math.sqrt(2.0 * (2.0 + 0.8 * delta**2))
+    assert math.isclose(safe_corr(x, y, "pearson"), expected, rel_tol=1e-12, abs_tol=0.0)
