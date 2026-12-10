@@ -3,10 +3,13 @@
 import hashlib
 import json
 import math
+import signal
 import struct
+import sys
 from decimal import Decimal
 from fractions import Fraction
 from pathlib import Path
+from types import FrameType
 
 import numpy as np
 import pandas as pd
@@ -110,9 +113,24 @@ def test_missing_category_cannot_alias_real_sentinel() -> None:
     """A label collision must preserve all discrete information, including the missing group."""
     sentinel = "__MODEL_SELECTION_MISSING__"
     values = [sentinel, "_", None] * 8
-    scores = mutual_information_scores(
-        pd.DataFrame({"x": values}), pd.Series([0, 1, 2] * 8), [], ["x"], "classification", 3, 42
-    )
+    frame = pd.DataFrame({"x": values})
+    target = pd.Series([0, 1, 2] * 8)
+
+    def expired(signum: int, context: FrameType | None) -> None:
+        """Fail the test call if allocating a missing label fails to progress."""
+        raise AssertionError("Cannot resolve a real-label and missing-category collision")
+
+    # Mutmut runs this call on the main thread under POSIX. Bound the analytical
+    # assertion so an endless collision produces a call failure before a worker timeout.
+    if sys.platform != "win32":
+        previous = signal.signal(signal.SIGALRM, expired)
+        timer = signal.setitimer(signal.ITIMER_REAL, 0.5)
+    try:
+        scores = mutual_information_scores(frame, target, [], ["x"], "classification", 3, 42)
+    finally:
+        if sys.platform != "win32":
+            signal.setitimer(signal.ITIMER_REAL, *timer)
+            signal.signal(signal.SIGALRM, previous)
     assert math.isclose(scores["x"], math.log(3))
 
 
