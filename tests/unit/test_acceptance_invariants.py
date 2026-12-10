@@ -13,6 +13,7 @@ from types import FrameType
 
 import numpy as np
 import pandas as pd
+import pytest
 
 from eda_studio.application import build_analysis_report
 from eda_studio.data.schema import dataframe_signature, typed_dataframe_signature
@@ -219,3 +220,72 @@ def test_numeric_associations_preserve_rank_and_direction() -> None:
     assert str(pair["Metric"]) == "Spearman |rho|"
     association: object = pair["Association"]
     assert isinstance(association, float | int) and math.isclose(association, 1)
+
+
+def test_category_display_collisions_keep_distinct_labels_and_counts() -> None:
+    """Display indistinguishable nominal values under distinct report labels."""
+    from enum import Enum
+
+    class Alias(Enum):
+        """Distinct category identities that share one display label."""
+
+        FIRST = 1
+        SECOND = 2
+
+        def __str__(self) -> str:
+            """Return the common display label."""
+            return "label"
+
+    series = pd.Series(["label", Alias.FIRST, Alias.SECOND, None, 5], dtype=object)
+    result = distribution_for_column(series, is_target=False, task_type="classification")
+    counts = {row["category"]: row["count"] for row in result["categories"]}
+    assert counts == {"label": 1, "label (2)": 1, "label (3)": 1, "(Missing)": 1, "5": 1}
+
+
+def test_singleton_numeric_profile_after_singleton_nominal() -> None:
+    """Keep recording unavailable statistics after a nominal feature with no finding."""
+    frame = pd.DataFrame(
+        {
+            "nominal": ["single", None, None, None, None, None],
+            "numeric": [1.0, np.nan, np.nan, np.nan, np.nan, np.nan],
+            "target": range(6),
+        }
+    )
+    report = diagnose(frame, ["nominal", "numeric"], "target", "regression")
+    assert report.column_report["Feature"].tolist() == ["nominal", "numeric"]
+    assert any(
+        row["scope"] == "numeric" and row.get("metric") == "Std" and row["support"] == 1
+        for row in report.summary["findings"]
+    )
+
+
+def test_diagnostics_default_pair_budget(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Disclose the default feature cap without computing thousands of pair metrics."""
+    from eda_studio.diagnostics import strategies
+
+    def empty_pairs(*args: object) -> pd.DataFrame:
+        """Isolate pair calculation after the scope has been selected."""
+        return pd.DataFrame()
+
+    monkeypatch.setattr(strategies, "_pair_associations", empty_pairs)
+    features = [f"c{i}" for i in range(101)]
+    frame = pd.DataFrame({name: ["constant"] * 6 for name in features} | {"target": list(range(6))})
+    report = diagnose(frame, features, "target", "regression")
+    assert report.summary["pairwise_truncated"]
+    assert report.summary["pairwise_features_evaluated"] == features[:100]
+
+
+def test_default_benchmark_preserves_module_identity_and_tree_budget() -> None:
+    """Distinguish same-looking scalar classes across modules using real held-out folds."""
+    left = type("Category", (str,), {"__module__": "first_domain"})
+    right = type("Category", (str,), {"__module__": "other_domain"})
+    frame = pd.DataFrame(
+        {
+            "category": pd.Series([left("value"), right("value")] * 8, dtype=object),
+            "target": [0, 1] * 8,
+        }
+    )
+    result = benchmark_candidates(frame, ["category"], "target", "classification", cv_splits=2)
+    assert result.summary["experiment_design"]["tree_estimators"] == 200
+    scores = result.scores.set_index("Model")["Mean Balanced Accuracy"]
+    assert scores.at["LogisticRegression"] == 1

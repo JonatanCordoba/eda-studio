@@ -420,6 +420,7 @@ def test_benchmark_worker_failure(
 
 
 @pytest.mark.parametrize("identity", ["exact", "wrong_typed_data"])
+@pytest.mark.usefixtures("ascii_text_default")
 def test_benchmark_worker_only_publishes_fresh_verified_outputs(
     endpoint: int, tmp_path: Path, monkeypatch: pytest.MonkeyPatch, identity: str
 ) -> None:
@@ -427,7 +428,7 @@ def test_benchmark_worker_only_publishes_fresh_verified_outputs(
     values = upload()
     values.update(
         {
-            "csv": "x,label,omit,target\n1,a,u,0\n2,b,u,1\n3,a,u,0\n4,b,u,1\n5,a,u,0\n6,b,u,1\n",
+            "csv": "x,label,omit,target\n1,été,u,0\n2,b,u,1\n3,a,u,0\n4,b,u,1\n5,a,u,0\n6,b,u,1\n",
             "filename": "analysis café.csv",
             "categorical_features": ["label"],
             "excluded_features": ["omit"],
@@ -508,7 +509,7 @@ def test_benchmark_worker_only_publishes_fresh_verified_outputs(
         assert staged_csv.parent not in {tmp_path, *staging}
         assert not staged_report.exists() and not staged_benchmark.exists()
         staging.append(staged_csv.parent)
-        staged_report.write_text(json.dumps(expected_report), encoding="utf-8")
+        staged_report.write_text(json.dumps(expected_report, ensure_ascii=False), encoding="utf-8")
         staged_benchmark.write_text(json.dumps(expected_benchmark), encoding="utf-8")
         return subprocess.CompletedProcess(command, 0, "private stdout", "private stderr")
 
@@ -973,3 +974,46 @@ def test_dashboard_defaults(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> 
     monkeypatch.setattr(dashboard, "Thread", unexpected_thread)
     with warnings.catch_warnings():
         dashboard.serve_dashboard()
+
+
+def test_upload_csv_is_required(endpoint: int, tmp_path: Path) -> None:
+    """Reject a missing CSV before attempting to parse or publish a report."""
+    fields = upload()
+    fields.pop("csv")
+    status, body = request(
+        endpoint, "POST", "/api/analyze", json.dumps(fields), {"Content-Type": "application/json"}
+    )
+    assert status == 400
+    assert json.loads(body) == {"error": "CSV content is empty."}
+    assert not (tmp_path / "report.json").exists()
+
+
+def test_upload_bom_preserves_column_names(endpoint: int) -> None:
+    """Remove an initial byte order mark without stripping a legitimate column prefix."""
+    fields = upload()
+    headers = {"Content-Type": "application/json"}
+    fields["csv"] = "\ufeffXylophone,target\n1,0\n2,1\n3,0\n4,1\n5,0\n6,1\n"
+    status, body = request(endpoint, "POST", "/api/analyze", json.dumps(fields), headers)
+    assert status == 200
+    assert json.loads(body)["report"]["meta"]["features"] == ["Xylophone"]
+
+    fields["csv"] = "\ufeffx,x,target\n1,2,0\n2,3,1\n3,4,0\n4,5,1\n5,6,0\n6,7,1\n"
+    status, body = request(endpoint, "POST", "/api/analyze", json.dumps(fields), headers)
+    assert status == 400
+    assert "unique non-empty column names" in json.loads(body)["error"]
+
+
+def test_health_requires_authority_and_logs_response_status(
+    endpoint: int, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """Reject a request without an authority and retain its actual status in the access log."""
+    conn = HTTPConnection("127.0.0.1", endpoint, timeout=5)
+    try:
+        conn.putrequest("GET", "/api/health", skip_host=True)
+        conn.endheaders()
+        response = conn.getresponse()
+        assert response.status == 403
+        assert json.loads(response.read()) == {"error": "Non-local request rejected."}
+    finally:
+        conn.close()
+    assert '"GET /api/health HTTP/1.1" 403 ' in capsys.readouterr().out

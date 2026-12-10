@@ -407,6 +407,7 @@ def test_benchmark_endpoint_executes_runner_and_refreshes_matching_report(tmp_pa
         thread.join(timeout=3)
 
 
+@pytest.mark.usefixtures("ascii_text_default")
 def test_stage_is_local_utf8_and_removed_on_abandonment(tmp_path: Path) -> None:
     """Keep staged Unicode output on the destination filesystem and clean up on exit."""
     destination = tmp_path / "nested" / "report.json"
@@ -567,3 +568,13 @@ def test_publication_locks_ignore_relative_path_spelling(
     assert orders[0] == orders[1]
     assert len(orders[0]) == 2
     assert {path.parent for path in orders[0]} == {benchmark.parent, analysis.parent}
+
+
+def test_directory_sync_rejects_a_regular_file(tmp_path: Path) -> None:
+    """Enforce directory-only synchronization for publication and recovery."""
+    path = tmp_path / "regular"
+    path.write_bytes(b"preserve")
+    # This test verifies the directory descriptor boundary shared by both operations.
+    with pytest.raises(NotADirectoryError):
+        storage._sync_directory(path)  # pyright: ignore[reportPrivateUsage]
+    assert path.read_bytes() == b"preserve"
