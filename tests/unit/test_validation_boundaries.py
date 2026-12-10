@@ -9,12 +9,13 @@ from io import StringIO
 from math import inf, isclose, nan, nextafter, sqrt
 from re import escape
 from struct import pack
-from typing import Any, TypedDict, cast
+from typing import Any, Protocol, TypedDict, cast
 
 import numpy as np
 import pandas as pd
 import pytest
 from numpy.typing import NDArray
+from sklearn.impute import SimpleImputer
 from sklearn.model_selection import GroupKFold, KFold, StratifiedKFold, TimeSeriesSplit
 from sklearn.pipeline import Pipeline
 
@@ -713,6 +714,14 @@ def test_benchmark_ranks_finite_scores_by_task_primary_metric(
     }
 
 
+class CategoricalImputer(Protocol):
+    """The array-returning categorical interface of the pinned imputer."""
+
+    def fit_transform(self, values: pd.DataFrame) -> NDArray[np.object_]:
+        """Fit and impute the supplied training-fold frame."""
+        ...
+
+
 def test_benchmark_passes_the_same_validated_folds_to_every_estimator(
     frame: pd.DataFrame, monkeypatch: pytest.MonkeyPatch
 ) -> None:
@@ -736,6 +745,14 @@ def test_benchmark_passes_the_same_validated_folds_to_every_estimator(
         assert labels.nunique() == 5
         assert labels.isna().sum() == 2
         assert labels.iloc[2] != "__MISSING__"
+        # The estimator's imputer must recognize the missing values on its actual fold input.
+        first_fold = column_series(X.iloc[folds[0][0]], "category").to_frame()
+        imputer = cast(
+            CategoricalImputer, SimpleImputer(strategy="constant", fill_value="__MISSING__")
+        )
+        imputed = imputer.fit_transform(first_fold)
+        assert imputed[3, 0] == "__MISSING__"
+        assert imputed[2, 0] != "__MISSING__"
         assert len(y) == 12
         expected = kwargs["cv"]
         assert isinstance(expected, list) and len(cast(list[object], expected)) == len(folds)

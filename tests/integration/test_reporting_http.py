@@ -578,3 +578,25 @@ def test_directory_sync_rejects_a_regular_file(tmp_path: Path) -> None:
     with pytest.raises(NotADirectoryError):
         storage._sync_directory(path)  # pyright: ignore[reportPrivateUsage]
     assert path.read_bytes() == b"preserve"
+
+
+def test_mixed_nominal_dataset_attaches_existing_benchmark_history(tmp_path: Path) -> None:
+    """Keep the saved signature for a mixed object predictor with a missing value."""
+    frame = pd.DataFrame(
+        {
+            "label": pd.Series([1, 1.0, "1", True, None, "x"], dtype=object),
+            "target": [0, 1, 0, 1, 0, 1],
+        }
+    )
+    history = {
+        # Signature persisted by the prior compatible-history report format on the pinned runtime.
+        "data_signature": "4f359bfe8d20c295f9b6a6f0f11c9827ab6cc74cc1ea70ab9fa4e8a78961e4ce",
+        "target": "target",
+        "target_type": "classification",
+        "scores": [{"Model": "DummyClassifier", "Mean Balanced Accuracy": 0.5}],
+        "summary": {"primary_metric": "Mean Balanced Accuracy"},
+    }
+    path = write_report(history, tmp_path / "historical-benchmark.json")
+    report = build_analysis_report(frame, "target", "classification", benchmark_path=path)
+    assert report["meta"]["benchmark_match"] == "compatible_history"
+    assert report["benchmark"] == history

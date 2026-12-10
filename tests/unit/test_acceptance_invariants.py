@@ -303,3 +303,21 @@ def test_missing_bucket_preserves_information_rank_ties() -> None:
     )
     result = diagnose(frame, ["observed", "has_missing"], "target", "classification")
     assert sorted(result.feature_report["MI Rank"].tolist()) == [1.0, 1.0]
+
+
+def test_unavailable_pair_magnitudes_keep_numeric_schema() -> None:
+    """Expose uncomputed metrics as numeric missing values in the public pair table."""
+    frame = pd.DataFrame({"a": ["x", "y"] * 4, "b": ["m", "m", "n", "n"] * 2, "target": [0, 1] * 4})
+    result = diagnose(frame, ["a", "b"], "target", "classification")
+    missing = result.pair_report[["Pearson |r|", "Spearman |rho|", "Eta"]]
+    assert missing.select_dtypes(include="number").columns.tolist() == missing.columns.tolist()
+    assert missing.isna().to_numpy().all()
+
+
+def test_unused_declared_class_does_not_divide_by_zero() -> None:
+    """Represent the imbalance ratio as unavailable when a declared class has zero support."""
+    classes = pd.Categorical(["a", "b"] * 5, categories=["a", "b", "unseen"])
+    frame = pd.DataFrame({"x": range(10), "target": classes})
+    result = diagnose(frame, ["x"], "target", "classification")
+    assert result.summary["n_rows_used"] == 10
+    assert result.summary["class_imbalance_ratio"] is None

@@ -572,6 +572,7 @@ def test_connection_budget_releases_slots_after_dispatch_failure(
     """A failed thread start frees capacity and excess connections stay out of dispatch."""
     monkeypatch.setattr(dashboard, "MAX_HTTP_CONNECTIONS", 1)
     accepted: list[socket.socket] = []
+    worker_failures: list[tuple[socket.socket, tuple[str, int]]] = []
 
     def dispatch(
         server: ThreadingHTTPServer, connection: socket.socket, address: tuple[str, int]
@@ -587,6 +588,13 @@ def test_connection_budget_releases_slots_after_dispatch_failure(
         """Exercise the fallback cleanup after the parent thread handler fails."""
         raise OSError("connection cleanup failed")
 
+    def record_error(
+        server: ThreadingHTTPServer, connection: socket.socket, address: tuple[str, int]
+    ) -> None:
+        """Record which admitted connection failed cleanup."""
+        worker_failures.append((connection, address))
+
+    monkeypatch.setattr(ThreadingHTTPServer, "handle_error", record_error)
     monkeypatch.setattr(ThreadingHTTPServer, "process_request", dispatch)
     monkeypatch.setattr(ThreadingHTTPServer, "process_request_thread", failed_cleanup)
     handler = dashboard.make_handler(tmp_path / "report.json", tmp_path / "benchmark.json")
@@ -608,6 +616,7 @@ def test_connection_budget_releases_slots_after_dispatch_failure(
                 finally:
                     server.process_request_thread(active, address)
             assert active.fileno() == -1
+            assert worker_failures == [(active, address)]
             server.process_request(failed, address)
             assert accepted == [failed, active, failed]
             server.process_request_thread(failed, address)
