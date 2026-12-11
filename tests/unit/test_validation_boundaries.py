@@ -728,7 +728,14 @@ def test_benchmark_passes_the_same_validated_folds_to_every_estimator(
     """Require real estimator evaluation to reuse the caller's validated disjoint folds."""
     from eda_studio.modeling import benchmarking
 
-    source_labels = [1, "1", "__MISSING__", None, "builtins.int:1", "segment"] * 2
+    class MissingLabel(float):
+        """A missing scalar with no defined representation as a category."""
+
+        def __format__(self, format_spec: str) -> str:
+            """Fail if the benchmark tries to generate a label for an absent value."""
+            raise ValueError("Missing observations cannot be encoded as labels.")
+
+    source_labels = [1, "1", "__MISSING__", MissingLabel(nan), "builtins.int:1", "segment"] * 2
     frame = frame.assign(category=pd.Series(source_labels, index=frame.index, dtype=object))
     folds = [
         (np.arange(0, 6, dtype=np.intp), np.arange(6, 12, dtype=np.intp)),

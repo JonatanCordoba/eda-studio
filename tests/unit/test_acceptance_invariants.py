@@ -1,5 +1,7 @@
 """Exercise analytical support, category identity and reproducible benchmark evidence."""
 
+from __future__ import annotations
+
 import hashlib
 import json
 import math
@@ -10,12 +12,15 @@ from decimal import Decimal
 from fractions import Fraction
 from pathlib import Path
 from types import FrameType
+from typing import Any
 
 import numpy as np
 import pandas as pd
 import pytest
+from pandas.util import hash_pandas_object
 
 from eda_studio.application import build_analysis_report
+from eda_studio.data import schema
 from eda_studio.data.schema import dataframe_signature, typed_dataframe_signature
 from eda_studio.diagnostics.associations import mutual_information_scores
 from eda_studio.diagnostics.distributions import distribution_for_column, scale_extreme_series
@@ -321,3 +326,20 @@ def test_unused_declared_class_does_not_divide_by_zero() -> None:
     result = diagnose(frame, ["x"], "target", "classification")
     assert result.summary["n_rows_used"] == 10
     assert result.summary["class_imbalance_ratio"] is None
+
+
+@pytest.mark.parametrize("byte_order", ["<u8", ">u8"])
+def test_typed_signature_preserves_hash_byte_order(
+    monkeypatch: pytest.MonkeyPatch, byte_order: str
+) -> None:
+    """Require the same persisted identity for either byte order of pandas hash values."""
+    frame = pd.DataFrame({"label": pd.Series([1, "1", None], dtype=object)})
+
+    def ordered_hashes(values: pd.Series[Any], *, index: bool) -> pd.Series[Any]:
+        """Emulate host byte order while preserving every real pandas hash value."""
+        return hash_pandas_object(values, index=index).astype(np.dtype(byte_order))
+
+    monkeypatch.setattr(schema, "hash_pandas_object", ordered_hashes)
+    assert typed_dataframe_signature(frame, "shared") == (
+        "6880a19f8c081a34da2a65884ee9b9bc708e8d2cc06678f886fcbdcb1f559f2d"
+    )
