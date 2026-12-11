@@ -1026,3 +1026,29 @@ def test_health_requires_authority_and_logs_response_status(
     finally:
         conn.close()
     assert '"GET /api/health HTTP/1.1" 403 ' in capsys.readouterr().out
+
+
+def test_explicit_response_reason_reaches_the_client() -> None:
+    """Preserve the caller's status phrase through the dashboard response override."""
+
+    class StatusHandler(dashboard.DashboardHandler):
+        """Emit a standard status with a caller-provided explanation."""
+
+        def do_GET(self) -> None:
+            """Send a response with no body and an explicit reason."""
+            self.send_response(204, "No report selected")
+            self.end_headers()
+
+    with ThreadingHTTPServer(("127.0.0.1", 0), StatusHandler) as server:
+        thread = Thread(target=server.handle_request, daemon=True)
+        thread.start()
+        client = HTTPConnection("127.0.0.1", server.server_port, timeout=5)
+        try:
+            client.request("GET", "/")
+            with client.getresponse() as response:
+                assert response.status == 204
+                assert response.reason == "No report selected"
+                assert response.read() == b""
+        finally:
+            client.close()
+            thread.join(timeout=5)

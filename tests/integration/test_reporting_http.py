@@ -532,12 +532,19 @@ def test_pair_journals_use_local_private_atomic_replacements(
     assert not list(tmp_path.rglob("*.pending"))
 
 
+@pytest.mark.parametrize("nested", [False, True])
 def test_publication_locks_ignore_relative_path_spelling(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, nested: bool
 ) -> None:
     """Keep the same acquisition order for writers that name the same destinations differently."""
     benchmark = write_report({"generation": 0}, tmp_path / "z-model" / "benchmark.json")
-    analysis = write_report({"generation": 0}, tmp_path / "a-dashboard" / "analysis.json")
+    parent = tmp_path / "a-dashboard"
+    if nested:
+        # A child directory can sort between two suffixes of the same lock stem.
+        # Writers must agree on the order of the actual lock paths across versions.
+        (lock,) = benchmark.parent.glob("*.lock")
+        parent = lock.with_suffix(".a")
+    analysis = write_report({"generation": 0}, parent / "analysis.json")
     monkeypatch.chdir(tmp_path)
     real_flock = storage.flock
     acquired: list[Path] = []
@@ -565,7 +572,7 @@ def test_publication_locks_ignore_relative_path_spelling(
         for destination in (benchmark, analysis):
             assert json.loads(destination.read_bytes()) == {"generation": generation}
 
-    assert orders[0] == orders[1]
+    assert orders[0] == orders[1] == tuple(sorted(orders[0]))
     assert len(orders[0]) == 2
     assert {path.parent for path in orders[0]} == {benchmark.parent, analysis.parent}
 
@@ -600,3 +607,17 @@ def test_mixed_nominal_dataset_attaches_existing_benchmark_history(tmp_path: Pat
     report = build_analysis_report(frame, "target", "classification", benchmark_path=path)
     assert report["meta"]["benchmark_match"] == "compatible_history"
     assert report["benchmark"] == history
+
+
+def test_report_rejects_loss_of_a_column_during_json_conversion() -> None:
+    """Reject a truncated record when pandas encodes two distinct names as the same key."""
+    frame = pd.DataFrame({"a": range(8), "a\x00suffix": range(8, 16), "target": [0, 1] * 4})
+    with pytest.raises(ValueError):
+        build_analysis_report(frame, "target", "classification", benchmark_path=None)
+
+
+def test_report_preserves_distinct_unicode_column_names() -> None:
+    """Keep Kelvin sign and Latin K distinct even though Python normalizes identifiers."""
+    frame = pd.DataFrame({"K": range(8), "\N{KELVIN SIGN}": range(8, 16), "target": [0, 1] * 4})
+    report = build_analysis_report(frame, "target", "classification", benchmark_path=None)
+    assert report["overview"]["head"][0] == {"K": 0, "\N{KELVIN SIGN}": 8, "target": 0}
