@@ -6,7 +6,7 @@ import os
 import resource
 import signal
 from contextlib import ExitStack
-from fcntl import LOCK_EX
+from fcntl import LOCK_EX, LOCK_NB
 from http.server import ThreadingHTTPServer
 from pathlib import Path
 from threading import Thread
@@ -626,6 +626,19 @@ def test_report_preserves_distinct_unicode_column_names() -> None:
     assert report["overview"]["head"][0] == {"K": 0, "\N{KELVIN SIGN}": 8, "target": 0}
 
 
+@pytest.fixture
+def uncontended_publication(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Fail immediately if a single writer tries to acquire the same exclusive lock twice."""
+    lock = storage.flock
+
+    def acquire(handle: BinaryIO, operation: int) -> None:
+        """Use the real filesystem lock with immediate contention reporting."""
+        lock(handle, operation | LOCK_NB)
+
+    monkeypatch.setattr(storage, "flock", acquire)
+
+
+@pytest.mark.usefixtures("uncontended_publication")
 def test_pair_publication_directory_exposes_only_public_entries(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
@@ -653,6 +666,7 @@ def test_pair_publication_directory_exposes_only_public_entries(
     assert visible_entries() == public
 
 
+@pytest.mark.usefixtures("uncontended_publication")
 def test_pair_commit_requires_no_additional_payload_bytes(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
