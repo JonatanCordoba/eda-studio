@@ -362,3 +362,11 @@ def test_pearson_retains_small_signed_covariance(sign: float) -> None:
     # The centered cross-product is delta because y sums to zero.
     expected = delta / math.sqrt(2.0 * (2.0 + 0.8 * delta**2))
     assert math.isclose(safe_corr(x, y, "pearson"), expected, rel_tol=1e-12, abs_tol=0.0)
+
+
+def test_theils_u_respects_lower_bound_near_independence() -> None:
+    """Keep roundoff in an almost independent two-by-two table within the metric bounds."""
+    counts = [4721, 4722, 4720, 4721]
+    left = pd.Series(np.repeat([0, 0, 1, 1], counts))
+    right = pd.Series(np.repeat([0, 1, 0, 1], counts))
+    assert 0.0 <= theils_u(left, right) <= 1.0
