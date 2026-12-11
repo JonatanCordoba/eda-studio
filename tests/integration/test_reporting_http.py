@@ -1,7 +1,10 @@
 """Regression tests for reporting http."""
 
+import glob
 import json
 import os
+import resource
+import signal
 from contextlib import ExitStack
 from fcntl import LOCK_EX
 from http.server import ThreadingHTTPServer
@@ -621,3 +624,59 @@ def test_report_preserves_distinct_unicode_column_names() -> None:
     frame = pd.DataFrame({"K": range(8), "\N{KELVIN SIGN}": range(8, 16), "target": [0, 1] * 4})
     report = build_analysis_report(frame, "target", "classification", benchmark_path=None)
     assert report["overview"]["head"][0] == {"K": 0, "\N{KELVIN SIGN}": 8, "target": 0}
+
+
+def test_pair_publication_directory_exposes_only_public_entries(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Default directory discovery sees only public destinations throughout publication."""
+    benchmark = tmp_path / "benchmark.json"
+    analysis = tmp_path / "analysis.json"
+    sync = os.fsync
+    public = {benchmark.name, analysis.name}
+
+    def visible_entries() -> set[str]:
+        """List entries using ordinary shell wildcard semantics."""
+        return set(glob.glob("*", root_dir=tmp_path))
+
+    def sync_and_observe(fd: int) -> None:
+        """Check the directory while staged files, journals and the commit marker are live."""
+        sync(fd)
+        assert visible_entries() <= public
+
+    with ExitStack() as stages:
+        staged_benchmark = stage_report({"v": 1}, benchmark, stages)
+        staged_analysis = stage_report({"v": 2}, analysis, stages)
+        assert not visible_entries()
+        monkeypatch.setattr(os, "fsync", sync_and_observe)
+        publish_report_pair(staged_benchmark, benchmark, staged_analysis, analysis)
+    assert visible_entries() == public
+
+
+def test_pair_commit_requires_no_additional_payload_bytes(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """A metadata-only commit can complete when new marker files have a zero-byte allowance."""
+    benchmark, analysis = tmp_path / "benchmark.json", tmp_path / "analysis.json"
+    rename = Path.replace
+    limits = resource.getrlimit(resource.RLIMIT_FSIZE)
+
+    def limit_after_install(path: Path, destination: Path) -> Path:
+        """Restrict new file sizes once the second payload reaches its destination."""
+        installed = rename(path, destination)
+        if destination == analysis:
+            resource.setrlimit(resource.RLIMIT_FSIZE, (0, limits[1]))
+        return installed
+
+    with ExitStack() as stages:
+        staged_benchmark = stage_report({"v": 1}, benchmark, stages)
+        staged_analysis = stage_report({"v": 2}, analysis, stages)
+        monkeypatch.setattr(Path, "replace", limit_after_install)
+        previous_handler = signal.signal(signal.SIGXFSZ, signal.SIG_IGN)
+        try:
+            publish_report_pair(staged_benchmark, benchmark, staged_analysis, analysis)
+        finally:
+            resource.setrlimit(resource.RLIMIT_FSIZE, limits)
+            signal.signal(signal.SIGXFSZ, previous_handler)
+    assert json.loads(benchmark.read_bytes()) == {"v": 1}
+    assert json.loads(analysis.read_bytes()) == {"v": 2}

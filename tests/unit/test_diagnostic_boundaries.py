@@ -15,7 +15,7 @@ from eda_studio.contracts import DiagnosticReport, TargetType
 from eda_studio.data.schema import column_series
 from eda_studio.diagnostics.associations import cramers_v_bias_corrected, mutual_information_scores
 from eda_studio.diagnostics.distributions import distribution_for_column
-from eda_studio.diagnostics.profiling import column_profile
+from eda_studio.diagnostics.profiling import column_profile, overview
 from eda_studio.diagnostics.strategies import diagnose
 from eda_studio.modeling.recommendations import build_model_recommendation, recommend
 
@@ -1347,3 +1347,35 @@ def test_regression_defaults_use_only_valid_targets_and_reproducible_mi_settings
     result = diagnose(frame, ["x"], "target", "regression")
     assert result.summary["n_rows_dropped_for_target"] == 2
     assert settings == [(3, 42)]
+
+
+def test_regression_information_preserves_equal_targets_across_precision() -> None:
+    """Identical observations and tie-breaking seeds give the same MI across input precisions."""
+    values = np.random.default_rng(0).integers(0, 6, size=32)
+    features = pd.DataFrame({"x": values})
+
+    def score(dtype: str) -> float:
+        """Evaluate exactly representable integer observations stored in the specified dtype."""
+        target = pd.Series(values, dtype=dtype)
+        return mutual_information_scores(features, target, ["x"], [], "regression", 3, 42)["x"]
+
+    reference = score("float64")
+    assert reference > 0
+    assert isclose(score("Float32"), reference)
+    assert isclose(score("float16"), reference)
+
+
+def test_single_observation_overview_reports_all_cells_missing() -> None:
+    """A one-cell original-data summary counts the sole missing cell as 100 percent."""
+    diagnostic = DiagnosticReport(
+        feature_report=pd.DataFrame(),
+        pair_report=pd.DataFrame(),
+        column_report=pd.DataFrame(),
+        summary={},
+        recommendation=recommend("regression", 1, 0, [], [], [], None, None),
+    )
+    report, *_ = overview(
+        pd.DataFrame({"y": [float("nan")]}), "y", "regression", [], [], diagnostic
+    )
+    assert report["quality"]["missing_cells"] == 1
+    assert report["quality"]["missing_pct"] == report["schema"][0]["missing_pct"] == 100.0
