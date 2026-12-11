@@ -105,6 +105,17 @@ def test_extreme_scaling_keeps_alignment_and_finite_support(dtype: str) -> None:
         assert math.ldexp(float(scaled.loc[7]), power) == -value
 
 
+def test_extreme_scaling_reads_immutable_float_buffers() -> None:
+    """Scale finite values and retain missing support when the source buffer is immutable."""
+    value = math.ldexp(0.75, 500)
+    raw = np.array([value, np.nan, -value], dtype=np.float64).tobytes()
+    values = pd.Series(np.frombuffer(raw, dtype=np.float64), copy=False)
+    scaled, exponent = scale_extreme_series(values)
+    assert exponent == 500
+    assert scaled.iloc[0] == 0.75 and scaled.iloc[2] == -0.75
+    assert pd.isna(scaled.iloc[1])
+
+
 def test_category_labels_and_exact_plot_budget() -> None:
     """Keep equal numeric values together and avoid an empty overflow bucket."""
     series = pd.Series([1, "1", Decimal("1.0"), Fraction(1, 1)], dtype=object)
