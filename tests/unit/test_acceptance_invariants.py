@@ -92,11 +92,12 @@ def test_support_survives_preceding_complete_profile() -> None:
     )
 
 
-def test_extreme_scaling_keeps_alignment_and_finite_support() -> None:
+@pytest.mark.parametrize("dtype", ["Float64", "object"])
+def test_extreme_scaling_keeps_alignment_and_finite_support(dtype: str) -> None:
     """Preserve nonconsecutive row labels and missing values across the scaling boundary."""
     for exponent in (-451, -450, 450, 451):
         value = math.ldexp(0.75, exponent)
-        series = pd.Series([value, pd.NA, -value], index=[9, 4, 7], dtype="Float64")
+        series = pd.Series([value, pd.NA, -value], index=[9, 4, 7], dtype=dtype)
         scaled, power = scale_extreme_series(series)
         assert power == (exponent if abs(exponent) > 450 else 0)
         assert scaled.index.equals(series.index) and pd.isna(scaled.loc[4])
