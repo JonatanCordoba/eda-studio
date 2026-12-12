@@ -8,6 +8,7 @@ import pandas as pd
 from numpy.typing import NDArray
 
 from .base import BaseEstimator
+from .metrics import Scorer
 
 type Fold = tuple[NDArray[np.intp], NDArray[np.intp]]
 
@@ -70,7 +71,7 @@ def cross_validate(
     y: pd.Series[Any],
     *,
     cv: Sequence[Fold],
-    scoring: Mapping[str, str],
+    scoring: Mapping[str, str | Scorer],
     return_train_score: bool = False,
     n_jobs: int | None = None,
     error_score: float | Literal["raise"] = ...,

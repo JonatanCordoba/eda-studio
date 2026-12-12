@@ -177,12 +177,14 @@ function renderDistributionCards(items) {
   $('distributionGrid').innerHTML=items.map(item=>{
     const title=`Distribution — ${item.feature}`;
     const chart=item.kind==='numeric'?renderHistogram(item,item.feature):renderCategorical(item,item.feature);
-    const details=item.kind==='numeric'&&item.box?`n=${fmt(item.count,0)} · mean=${fmt(item.box.mean)} · median=${fmt(item.box.median)} · SD=${fmt(item.box.std)} · skew=${fmt(item.box.skewness)} · IQR outliers=${fmt(item.box.iqr_outlier_count,0)}`:`${fmt(item.unique,0)} unique levels · n=${fmt(item.count,0)}`;
+    const details=item.kind==='numeric'&&!item.box?'No finite observations':item.kind==='numeric'?`n=${fmt(item.count,0)} · mean=${fmt(item.box.mean)} · median=${fmt(item.box.median)} · SD=${fmt(item.box.std)} · skew=${fmt(item.box.skewness)} · IQR outliers=${fmt(item.box.iqr_outlier_count,0)}`:`${fmt(item.unique,0)} unique levels · n=${fmt(item.count,0)}`;
     const fullTable=item.kind==='numeric'
       ? makeTable((item.bins||[]).map((b,i)=>({bin:i+1,range:b.label,count:b.count})),[{key:'bin',label:'Bin',numeric:true},{key:'range',label:'Value range'},{key:'count',label:'Frequency',numeric:true}])
       : makeTable(item.categories||[],[{key:'category',label:'Category'},{key:'count',label:'Count',numeric:true}]);
+    const infinity=item.positive_infinity||item.negative_infinity
+      ? ` · +∞ ${fmt(item.positive_infinity,0)} · −∞ ${fmt(item.negative_infinity,0)}` : '';
     const tableLabel=item.kind==='numeric'?'View all histogram bins':'View all category frequencies';
-    return `<article class="chart-card"><h4 class="chart-title">${esc(title)}</h4><p class="chart-subtitle">${esc(item.dtype)} · ${esc(item.kind)} · missing ${fmt(item.missing,0)}</p>${chart}<div class="chart-caption"><span>${esc(details)}</span><span>${item.missing?`Missing ${item.missing}`:'No missing'}</span></div><details class="distribution-details"><summary>${tableLabel}</summary><div class="table-wrap">${fullTable}</div></details></article>`;
+    return `<article class="chart-card"><h4 class="chart-title">${esc(title)}</h4><p class="chart-subtitle">${esc(item.dtype)} · ${esc(item.kind)} · missing ${fmt(item.missing,0)}${esc(infinity)}</p>${chart}<div class="chart-caption"><span>${esc(details)}</span><span>${item.missing?`Missing ${item.missing}`:'No missing'}</span></div><details class="distribution-details"><summary>${tableLabel}</summary><div class="table-wrap">${fullTable}</div></details></article>`;
   }).join('');
 }
 function renderOverview(report) {

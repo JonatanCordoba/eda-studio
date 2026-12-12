@@ -498,6 +498,9 @@ def _undefined_profile(profile: pd.DataFrame, rows_used: int) -> list[UndefinedS
         elif numeric and support == 1:
             metrics = ("Std",)
             code = "insufficient_support"
+        elif numeric and pd.isna(row["Std"]):
+            metrics = ("Std",)
+            code = "outside_float_range"
         else:
             continue
         findings.extend(

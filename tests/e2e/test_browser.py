@@ -18,7 +18,7 @@ def test_browser_upload_diagnostics(tmp_path: Path) -> None:
     thread.start()
     source = tmp_path / "synthetic.csv"
     rows = "".join(f"{value},{value * 2},{(value - 1) % 2}\n" for value in range(1, 9))
-    source.write_text("x,paired,target\n" + rows, encoding="utf-8")
+    source.write_text("x,paired,target\n" + rows.replace("1,2,0\n", "inf,2,0\n"), encoding="utf-8")
     try:
         with sync_playwright() as playwright:
             # CI uses the pinned browser; developers can explicitly select a local installation.
@@ -55,7 +55,9 @@ def test_browser_upload_diagnostics(tmp_path: Path) -> None:
                 assert pending.value.json()["report"]["meta"]["target"] == "target"
                 assert (tmp_path / "report.json").is_file()
                 assert not (tmp_path / "benchmark.json").exists()
+                expect(page.locator("#describeTable")).to_contain_text("positive_infinity")
                 page.locator("#tabExplore").click()
+                expect(page.locator("#distributionGrid")).to_contain_text("+∞ 1")
                 expect(page.locator("#pairHeatmap .heatmap-diagonal").first).to_have_css(
                     "background-color", "rgb(51, 65, 85)"
                 )

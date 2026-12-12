@@ -86,6 +86,27 @@ For categorical features and classification targets:
 -   Support for integer-coded columns explicitly configured as
     categorical.
 
+**Numerical inputs and finite support**
+
+The DataFrame API supports real NumPy numeric columns, pandas nullable
+Int/UInt 8, 16, 32 and 64, Float32 and Float64, and real numeric pandas
+sparse columns. The dense payload of all sparse columns is limited to
+64 MiB per input, budgeting at least eight bytes per cell before expansion.
+This limit covers the materialized values, not total process memory.
+Analytics use float64 precision. Integers above 2⁵³ may round in derived
+statistics. Keep identifiers categorical. Existing numeric coercion of
+object values applies where a numeric role is requested. Booleans,
+categorical overrides and classification labels keep their semantic roles.
+Complex numbers and unverified numeric extension arrays are unsupported.
+
+Numeric distributions and original descriptive statistics use finite
+observations per column. `count` reports this support, `missing` counts
+actual nulls, and `positive_infinity` and `negative_infinity` count each
+excluded sign separately. Preview cells use the strings `+Infinity` and
+`-Infinity`. Zero remains an observation. Undefined statistics carry
+a null and a reason, including insufficient support or a result beyond
+the finite range. Histograms count each finite observation once.
+
 **Feature ↔ target relationships**
 
 -   Association metrics selected according to variable types.
@@ -141,6 +162,15 @@ When matching benchmark results already exist, the dashboard can display
 them alongside the recommendations. Results are only displayed when the
 dataset signature, target, task, categorical overrides, and
 excluded-feature configuration match.
+
+Binary benchmarks use the higher of the two ordered class labels as a
+technical default, including 1 for 0/1 and right for left/right. This
+choice has no business meaning. Both ROC-AUC and non-interpolated
+average precision use the fitted estimator's class order to orient
+decision scores or, when unavailable, select the probability column.
+The experiment identity includes this convention and the effective
+positive class in `design.binary_ranking`. Historical binary ranking
+scores without matching provenance cannot be attached to a new report.
 
 Without matching empirical results, the dashboard makes that limitation
 explicit rather than presenting a statistical recommendation as a proven

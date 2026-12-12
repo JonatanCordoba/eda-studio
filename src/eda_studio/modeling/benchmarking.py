@@ -26,8 +26,8 @@ from eda_studio.data.schema import (
     validate_inputs,
 )
 from eda_studio.modeling.estimators import candidate_estimators
+from eda_studio.modeling.metrics import binary_ranking, summarize_scores, undefined_score_aggregates
 from eda_studio.modeling.metrics import scoring as metric_scoring
-from eda_studio.modeling.metrics import summarize_scores, undefined_score_aggregates
 from eda_studio.modeling.preprocessing import make_hgb_preprocessor, make_preprocessor
 from eda_studio.modeling.validation import CVSplitter, materialize_cv
 
@@ -144,6 +144,7 @@ def benchmark_candidates(
         "cv_splits": len(cv_indices),
         "requested_cv_splits": cv_splits,
         "experiment_design": {
+            **({"binary_ranking": ranking} if (ranking := binary_ranking(target_type, y)) else {}),
             "splitter": f"{type(cv).__module__}.{type(cv).__qualname__}",
             "folds_sha256": _fold_signature(valid_positions, cv_indices),
             "fold_sizes": [[len(train), len(test)] for train, test in cv_indices],

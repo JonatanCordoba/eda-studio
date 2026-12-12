@@ -13,6 +13,7 @@ from sklearn.model_selection import GroupKFold
 
 from eda_studio.contracts import BenchmarkReport, DiagnosticReport, TargetType
 from eda_studio.data.schema import (
+    check_sparse_budget,
     column_names,
     column_series,
     dataframe_signature,
@@ -24,6 +25,7 @@ from eda_studio.data.schema import (
 from eda_studio.diagnostics.profiling import overview
 from eda_studio.diagnostics.strategies import diagnose
 from eda_studio.modeling.benchmarking import benchmark_candidates
+from eda_studio.modeling.metrics import binary_ranking
 from eda_studio.modeling.recommendations import build_model_recommendation, recommend
 from eda_studio.reporting.builders import assemble_report
 from eda_studio.reporting.storage import (
@@ -130,6 +132,16 @@ def build_analysis_report(
         typed_data_signature=typed_dataframe_signature(df, signature),
         expected_experiment_id=expected_experiment_id,
     )
+    if benchmark and any(
+        "Mean Average Precision" in row or "Mean Roc Auc" in row for row in benchmark["scores"]
+    ):
+        design: object = benchmark.get("experiment", {}).get("design")
+        expected = binary_ranking(parse_task_type(task_type), column_series(df, target))
+        if (
+            not isinstance(design, dict)
+            or cast(dict[str, object], design).get("binary_ranking") != expected
+        ):
+            benchmark = None
     recommendation = build_model_recommendation(diagnostic, benchmark)
     report = assemble_report(
         df,
@@ -200,6 +212,7 @@ def run_benchmark(
         raise ValueError(f"Target {target!r} does not exist in {source_name}.")
     if output.resolve() == report_output.resolve():
         raise ValueError("Benchmark and analysis report outputs must be different paths.")
+    check_sparse_budget(len(frame), frame.dtypes)
     excluded = list(exclude)
     if target in excluded:
         raise ValueError("The target column cannot be excluded.")

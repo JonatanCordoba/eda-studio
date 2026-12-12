@@ -152,11 +152,10 @@ def test_preprocessing_configuration(numeric: list[str], categorical: list[str])
 def test_scoring_definitions() -> None:
     """Require correct scorer names and binary versus multiclass eligibility."""
     base = {"balanced_accuracy": "balanced_accuracy", "f1_macro": "f1_macro"}
-    assert scoring("classification", pd.Series([0, 1, 0])) == {
-        **base,
-        "roc_auc": "roc_auc",
-        "average_precision": "average_precision",
-    }
+    binary = scoring("classification", pd.Series([0, 1, 0]))
+    assert callable(binary.pop("roc_auc"))
+    assert callable(binary.pop("average_precision"))
+    assert binary == base
     assert scoring("classification", pd.Series([0, 1, 2])) == base
     assert scoring("classification", pd.Series([0, 0])) == base
     assert scoring("regression", pd.Series([0.1, 0.2])) == {

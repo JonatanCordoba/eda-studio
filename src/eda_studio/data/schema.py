@@ -14,6 +14,20 @@ from pandas.util import hash_pandas_object
 
 from eda_studio.contracts import TargetType
 
+# Limit the dense analytical payload of sparse columns before allocating arrays.
+MAX_SPARSE_BYTES = 64 * 1024 * 1024
+
+
+def check_sparse_budget(rows: int, dtypes: Iterable[object]) -> None:
+    """Bound sparse expansion across a frame, including implicit fill positions."""
+    required = sum(
+        max(8, np.dtype(dtype.type).itemsize)
+        for dtype in dtypes
+        if isinstance(dtype, pd.SparseDtype)
+    )
+    if rows * required > MAX_SPARSE_BYTES:
+        raise ValueError("Sparse materialization exceeds the dense byte limit.")
+
 
 def validate_inputs(
     df: pd.DataFrame,
@@ -40,6 +54,7 @@ def validate_inputs(
     if target not in df.columns:
         raise ValueError(f"Target column {target!r} is not present in df.")
 
+    check_sparse_budget(len(df), df.dtypes)
     return _validate_feature_columns(df, features, target, categorical_features)
 
 
@@ -157,7 +172,18 @@ def column_series(frame: pd.DataFrame, name: str) -> pd.Series[Any]:
 
 def numeric_series(series: pd.Series[Any]) -> pd.Series[Any]:
     """Coerce numeric data while preserving the original Series index."""
-    return require_series(pd.to_numeric(series, errors="coerce"))
+    dtype = series.dtype
+    if isinstance(dtype, pd.SparseDtype):
+        check_sparse_budget(len(series), [dtype])
+        # SparseArray cannot replace nonfinite entries in place. Retain implicit fills.
+        series = pd.Series(series.to_numpy(), index=series.index, name=series.name)
+    elif isinstance(dtype, pd.api.extensions.ExtensionDtype) and is_numeric_feature(series):
+        if not isinstance(series.array, pd.arrays.IntegerArray | pd.arrays.FloatingArray):
+            raise TypeError(f"Unsupported numerical extension dtype {dtype}")
+    result = require_series(pd.to_numeric(series, errors="coerce"))
+    if pd.api.types.is_complex_dtype(result.dtype):
+        raise TypeError("Numeric analysis requires real values.")
+    return result
 
 
 def require_frame(value: object) -> pd.DataFrame:

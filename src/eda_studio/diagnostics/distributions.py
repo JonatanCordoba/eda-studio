@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from collections.abc import Callable
-from math import frexp, ldexp
+from math import frexp, isfinite, ldexp
 from typing import Any, TypedDict, cast
 
 import numpy as np
@@ -14,7 +14,9 @@ from eda_studio.data.schema import numeric_series
 
 # Without weights and with density disabled, histogram returns integer counts
 # and floating-point bin edges. Narrow only this documented overload.
-_CountHistogram = Callable[[NDArray[np.float64], int], tuple[NDArray[np.intp], NDArray[np.float64]]]
+_CountHistogram = Callable[
+    [NDArray[np.float64], NDArray[np.float64]], tuple[NDArray[np.intp], NDArray[np.float64]]
+]
 
 
 class CategoryCount(TypedDict):
@@ -31,7 +33,8 @@ def scale_extreme_series(values: pd.Series[Any]) -> tuple[pd.Series[Any], int]:
     _, exponent = frexp(float(largest))
     # This leaves room for both squaring and summing a large float64 sample.
     if abs(exponent) <= 450:
-        return values, 0
+        # Fractional median imputation is invalid in nullable integer storage.
+        return pd.Series(sample, index=values.index, name=values.name), 0
     return pd.Series(np.ldexp(sample, -exponent), index=values.index), exponent
 
 
@@ -87,77 +90,15 @@ def distribution_for_column(
         or not pd.api.types.is_numeric_dtype(series.dtype)
     )
     if not categorical:
-        values = np.asarray(
-            numeric_series(series)
-            .replace([np.inf, -np.inf], np.nan)
-            .dropna()
-            .to_numpy(dtype=float),
-            dtype=np.float64,
-        )
-        if values.size == 0:
-            return {
-                "kind": "numeric",
-                "count": 0,
-                "missing": int(series.isna().sum()),
-                "bins": [],
-                "box": None,
-                "undefined": {"box": "no_finite_observations"},
-            }
-        counts, edges = cast(_CountHistogram, np.histogram)(
-            values, min(bins, max(1, int(np.sqrt(values.size))))
-        )
-        histogram = [
-            {
-                "left": float(edges[i]),
-                "right": float(edges[i + 1]),
-                "count": int(counts[i]),
-                "label": f"{edges[i]:.3g} \u2013 {edges[i + 1]:.3g}",
-            }
-            for i in range(len(counts))
-        ]
-        quantiles = np.quantile(values, [0, 0.25, 0.5, 0.75, 1])
-        q1, median, q3 = float(quantiles[1]), float(quantiles[2]), float(quantiles[3])
-        iqr = q3 - q1
-        lower_fence, upper_fence = q1 - 1.5 * iqr, q3 + 1.5 * iqr
-        # Use an exact power-of-two scale before raising deviations to powers.
-        # Only the mean and sample standard deviation carry the input units.
-        _, exponent = frexp(float(np.max(np.abs(values))))
-        scaled = np.ldexp(values, -exponent)
-        numeric_sample = pd.Series(scaled)
-        constant = bool(quantiles[0] == quantiles[4])
-        undefined = {}
-        for statistic, minimum in (("std", 2), ("skewness", 3), ("kurtosis", 4)):
-            if values.size < minimum:
-                undefined[statistic] = "insufficient_support"
-            elif statistic != "std" and constant:
-                undefined[statistic] = "zero_variance"
+        sample = numeric_series(series).to_numpy(dtype=np.float64, na_value=np.nan)
+        finite = sample[np.isfinite(sample)]
         return {
             "kind": "numeric",
-            "count": int(values.size),
+            "count": int(finite.size),
             "missing": int(series.isna().sum()),
-            "bins": histogram,
-            "box": {
-                "min": float(quantiles[0]),
-                "q1": q1,
-                "median": median,
-                "q3": q3,
-                "max": float(quantiles[4]),
-                "iqr": float(iqr),
-                "lower_iqr_fence": float(lower_fence),
-                "upper_iqr_fence": float(upper_fence),
-                "iqr_outlier_count": int(np.sum((values < lower_fence) | (values > upper_fence))),
-                "mean": ldexp(float(np.mean(scaled, axis=None, dtype=np.float64)), exponent),
-                "std": ldexp(float(np.std(scaled, axis=None, dtype=np.float64, ddof=1)), exponent)
-                if "std" not in undefined
-                else None,
-                "skewness": float(cast(float, numeric_sample.skew()))
-                if "skewness" not in undefined
-                else None,
-                "kurtosis": float(cast(float, numeric_sample.kurt()))
-                if "kurtosis" not in undefined
-                else None,
-            },
-            "undefined": undefined,
+            "positive_infinity": int(np.count_nonzero(sample == np.inf)),
+            "negative_infinity": int(np.count_nonzero(sample == -np.inf)),
+            **_finite_distribution(finite, bins),
         }
 
     all_counts = _category_counts(series)
@@ -178,3 +119,71 @@ def distribution_for_column(
         "plot_categories": plotted,
         "unique": int(series.nunique(dropna=True)),
     }
+
+
+def _finite_distribution(values: NDArray[np.float64], bins: int) -> dict[str, Any]:
+    """Compute equal-width counts and sample moments on finite observations only."""
+    if not values.size:
+        return {"bins": [], "box": None, "undefined": {"box": "no_finite_observations"}}
+
+    _, exponent = frexp(float(np.max(np.abs(values))))
+    scaled = np.ldexp(values, -exponent)
+    numeric_sample = pd.Series(scaled)
+    # Extended intermediates keep interpolation and fences finite even for opposite extrema.
+    quantiles = np.quantile(values.astype(np.longdouble), [0, 0.25, 0.5, 0.75, 1])
+    minimum, q1, median, q3, maximum = quantiles
+    iqr = q3 - q1
+    lower, upper = q1 - 1.5 * iqr, q3 + 1.5 * iqr
+    undefined: dict[str, str] = {}
+    for statistic, required in (("std", 2), ("skewness", 3), ("kurtosis", 4)):
+        if values.size < required:
+            undefined[statistic] = "insufficient_support"
+        elif statistic != "std" and minimum == maximum:
+            undefined[statistic] = "zero_variance"
+    box: dict[str, float | int | None] = {
+        "min": float(minimum),
+        "q1": float(q1),
+        "median": float(median),
+        "q3": float(q3),
+        "max": float(maximum),
+        "iqr": float(iqr),
+        "lower_iqr_fence": float(lower),
+        "upper_iqr_fence": float(upper),
+        "iqr_outlier_count": int(np.count_nonzero((values < lower) | (values > upper))),
+        "mean": ldexp(float(scaled.mean()), exponent),
+        "std": float(np.ldexp(np.longdouble(scaled.std(ddof=1)), exponent))
+        if "std" not in undefined
+        else None,
+        "skewness": float(cast(float, numeric_sample.skew()))
+        if "skewness" not in undefined
+        else None,
+        "kurtosis": float(cast(float, numeric_sample.kurt()))
+        if "kurtosis" not in undefined
+        else None,
+    }
+    for key, result in box.items():
+        if result is not None and not isfinite(result):
+            box[key] = None
+            undefined[key] = "outside_float_range"
+    return {"bins": _histogram(values, bins), "box": box, "undefined": undefined}
+
+
+def _histogram(values: NDArray[np.float64], bins: int) -> list[dict[str, float | int | str]]:
+    """Use representable edges, collapsing zero-width intervals near float limits."""
+    size = min(bins, max(1, int(np.sqrt(values.size))))
+    lo, hi = np.longdouble(values.min()), np.longdouble(values.max())
+    if lo == hi:
+        lo, hi = lo - 0.5, hi + 0.5
+    edges = np.unique(np.linspace(lo, hi, size + 1).astype(np.float64))
+    if edges.size == 1:
+        edges = np.repeat(edges, 2)
+    counts, _ = cast(_CountHistogram, np.histogram)(values, edges)
+    return [
+        {
+            "left": float(edges[i]),
+            "right": float(edges[i + 1]),
+            "count": int(count),
+            "label": f"{edges[i]:.3g} \u2013 {edges[i + 1]:.3g}",
+        }
+        for i, count in enumerate(counts)
+    ]

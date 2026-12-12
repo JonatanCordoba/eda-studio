@@ -53,6 +53,8 @@ def test_undefined_associations_and_empty_distribution() -> None:
         "kind": "numeric",
         "count": 0,
         "missing": 2,
+        "positive_infinity": 0,
+        "negative_infinity": 0,
         "bins": [],
         "box": None,
         "undefined": {"box": "no_finite_observations"},

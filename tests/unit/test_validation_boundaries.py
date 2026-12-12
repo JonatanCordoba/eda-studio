@@ -614,7 +614,13 @@ def test_benchmark_ranks_finite_scores_by_task_primary_metric(
         assert column_series(X, "coded").dtype == object
         assert len(y) == len(X) == 12
         assert options["n_jobs"] is None
-        assert options["scoring"] == scoring(task, y)
+        requested = cast(dict[str, object], options["scoring"])
+        expected = scoring(task, y)
+        assert requested.keys() == expected.keys()
+        for name_key, scorer in expected.items():
+            assert (
+                callable(requested[name_key]) if callable(scorer) else requested[name_key] == scorer
+            )
         timing = np.array([0.125, 0.375], dtype=np.float64)
         primary = "neg_rmse" if regression else "balanced_accuracy"
         return {"fit_time": timing, "score_time": timing} | {

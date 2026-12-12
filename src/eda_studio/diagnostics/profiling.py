@@ -4,15 +4,23 @@ from __future__ import annotations
 
 import json
 from collections.abc import Sequence
-from math import isfinite, ldexp
+from math import isfinite, isinf, ldexp
 from typing import Any, SupportsFloat, cast
 
 import numpy as np
 import pandas as pd
 
 from eda_studio.contracts import DiagnosticReport
-from eda_studio.data.schema import column_names, column_series, numeric_series
+from eda_studio.data.schema import column_names, column_series, is_numeric_feature, numeric_series
 from eda_studio.diagnostics.distributions import distribution_for_column, scale_extreme_series
+
+
+def _sample_deviation(values: pd.Series[Any], exponent: int) -> float:
+    """Restore sample units or leave an unrepresentable deviation undefined."""
+    try:
+        return ldexp(float(values.std()), exponent)
+    except OverflowError:
+        return np.nan
 
 
 def column_profile(X: pd.DataFrame, features: list[str], numeric_cols: list[str]) -> pd.DataFrame:
@@ -35,7 +43,7 @@ def column_profile(X: pd.DataFrame, features: list[str], numeric_cols: list[str]
                     "Mean": ldexp(float(numeric_values.mean()), exponent)
                     if not numeric_values.empty
                     else np.nan,
-                    "Std": ldexp(float(numeric_values.std()), exponent)
+                    "Std": _sample_deviation(numeric_values, exponent)
                     if len(numeric_values) > 1
                     else np.nan,
                     "Min": ldexp(float(numeric_values.min()), exponent)
@@ -99,22 +107,51 @@ def _records(frame: pd.DataFrame) -> list[dict[str, Any]]:
     return records
 
 
-def _describe_original(frame: pd.DataFrame) -> pd.DataFrame:
-    """Describe source columns without losing finite dispersion at extreme scales."""
-    scaled = frame.copy(deep=False)
-    exponents: dict[str, int] = {}
-    for column in column_names(frame):
-        values = column_series(frame, column)
-        if pd.api.types.is_float_dtype(values.dtype):
-            normalized, exponent = scale_extreme_series(values)
-            if exponent:
-                scaled[column] = normalized
-                exponents[column] = exponent
-    describe = scaled.describe(include="all").T
-    for column, exponent in exponents.items():
-        for metric in ("mean", "std", "min", "25%", "50%", "75%", "max"):
-            describe.at[column, metric] = ldexp(cast(float, describe.at[column, metric]), exponent)
-    return describe
+def _describe_original(frame: pd.DataFrame, distributions: list[dict[str, Any]]) -> pd.DataFrame:
+    """Reuse finite box statistics and reduce other columns one at a time."""
+    summaries: list[pd.Series[Any]] = []
+    for item in distributions:
+        name = item["feature"]
+        source = column_series(frame, name)
+        if not is_numeric_feature(source):
+            summaries.append(source.describe())
+            continue
+        # Numeric class labels and overrides retain a categorical chart but the
+        # original-data summary still describes their physical storage.
+        if item["kind"] == "categorical":
+            item = distribution_for_column(source, is_target=False, task_type="regression")
+        box: dict[str, float | None] = item["box"] or {}
+        summaries.append(
+            pd.Series(
+                {
+                    "count": item["count"],
+                    "mean": box.get("mean"),
+                    "std": box.get("std"),
+                    "min": box.get("min"),
+                    "25%": box.get("q1"),
+                    "50%": box.get("median"),
+                    "75%": box.get("q3"),
+                    "max": box.get("max"),
+                    "missing": item["missing"],
+                    "positive_infinity": item["positive_infinity"],
+                    "negative_infinity": item["negative_infinity"],
+                    "undefined": item["undefined"].get("box") or item["undefined"].get("std"),
+                },
+                name=name,
+            )
+        )
+    return pd.concat(summaries, axis=1).T
+
+
+def _preview(frame: pd.DataFrame) -> list[dict[str, Any]]:
+    """Show signed infinity as explicit text while keeping missing cells null."""
+    head = frame.head(5)
+    records = _records(head)
+    for row, values in zip(records, head.itertuples(index=False, name=None), strict=True):
+        for name, value in zip(row, values, strict=True):
+            if isinstance(value, float | np.floating) and isinf(float(cast(SupportsFloat, value))):
+                row[name] = "+Infinity" if value > 0 else "-Infinity"
+    return records
 
 
 def overview(
@@ -126,7 +163,7 @@ def overview(
     diagnostic: DiagnosticReport,
 ) -> tuple[dict[str, Any], list[dict[str, Any]], list[dict[str, Any]], list[dict[str, Any]]]:
     """Compute original-data summaries and convert diagnostics into records."""
-    missing_total = int(df.isna().sum().sum())
+    missing_total = 0
     missing_cells = int(df.shape[0] * df.shape[1])
     schema: list[dict[str, Any]] = []
     distributions: list[dict[str, Any]] = []
@@ -135,6 +172,7 @@ def overview(
     for column in column_names(df):
         series = column_series(df, column)
         non_null = int(series.notna().sum())
+        missing_total += len(series) - non_null
         unique = int(series.nunique(dropna=True))
         unique_ratio = float(unique / max(non_null, 1))
         dtype = str(series.dtype)
@@ -190,12 +228,12 @@ def overview(
             }
         )
 
-    describe = _describe_original(df)
+    describe = _describe_original(df, distributions)
     describe.insert(0, "Feature", describe.index.astype(str))
     describe = describe.reset_index(drop=True)
 
     # Always represent the original first five rows, not only rows with a valid target.
-    head = _records(df.head(5))
+    head = _preview(df)
     column_quality = _records(diagnostic.column_report)
     feature_target = _records(diagnostic.feature_report)
     feature_feature = _records(diagnostic.pair_report)

@@ -2,22 +2,54 @@
 
 from __future__ import annotations
 
-from collections.abc import Mapping
+from collections.abc import Callable, Mapping
 from typing import Any
 
 import numpy as np
 import pandas as pd
 from numpy.typing import NDArray
+from sklearn.base import BaseEstimator
+from sklearn.metrics import average_precision_score, make_scorer, roc_auc_score
 
 from eda_studio.contracts import TargetType, UndefinedStatistic
 
+type Scorer = Callable[[BaseEstimator, pd.DataFrame, pd.Series[Any]], float]
+_RESPONSE = ("decision_function", "predict_proba")
 
-def scoring(target_type: TargetType, y: pd.Series[Any]) -> dict[str, str]:
-    """Return the existing task-specific scikit-learn score definitions."""
+
+def binary_ranking(target_type: TargetType, y: pd.Series[Any]) -> dict[str, object]:
+    """Bind the technical default to the higher ordered label, independent of frequency."""
+    if target_type != "classification" or y.nunique() != 2:
+        return {}
+    return {
+        "positive_class": max(y.dropna().tolist()),
+        "convention": "higher ordered class (technical default)",
+        "response_priority": list(_RESPONSE),
+    }
+
+
+def _binary_auc(
+    y: pd.Series[Any], scores: NDArray[np.float64], *, pos_label: str | int | float
+) -> float:
+    """Evaluate ROC-AUC against the same event as AP, after scorer orientation."""
+    return roc_auc_score(y.eq(pos_label).to_numpy(dtype=bool), scores)
+
+
+def scoring(target_type: TargetType, y: pd.Series[Any]) -> dict[str, str | Scorer]:
+    """Use the estimator's fitted class order for probability and margin orientation."""
     if target_type == "classification":
-        scoring = {"balanced_accuracy": "balanced_accuracy", "f1_macro": "f1_macro"}
-        if y.nunique() == 2:
-            scoring.update({"roc_auc": "roc_auc", "average_precision": "average_precision"})
+        scoring: dict[str, str | Scorer] = {
+            "balanced_accuracy": "balanced_accuracy",
+            "f1_macro": "f1_macro",
+        }
+        if ranking := binary_ranking(target_type, y):
+            for name, metric in (
+                ("roc_auc", _binary_auc),
+                ("average_precision", average_precision_score),
+            ):
+                scoring[name] = make_scorer(
+                    metric, response_method=_RESPONSE, pos_label=ranking["positive_class"]
+                )
         return scoring
     return {
         "r2": "r2",
@@ -35,7 +67,7 @@ def _finite_scores(values: NDArray[np.float64]) -> NDArray[np.float64]:
 def summarize_scores(
     model_name: str,
     result: dict[str, NDArray[np.float64]],
-    scoring: dict[str, str],
+    scoring: Mapping[str, str | Scorer],
     *,
     undefined: Mapping[str, NDArray[np.bool_]] | None = None,
 ) -> dict[str, Any]:
