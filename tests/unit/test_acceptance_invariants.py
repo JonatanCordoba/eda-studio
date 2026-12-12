@@ -170,9 +170,21 @@ def test_seeded_folds_and_serialized_pipeline() -> None:
             "y": [0, 1] * 4,
         }
     )
-    result = benchmark_candidates(
-        frame, ["x", "c"], "y", "classification", cv_splits=2, random_state=13, tree_estimators=10
-    )
+    # The ambient stream must give different folds if the requested seed is dropped.
+    ambient = np.random.get_state()
+    try:
+        np.random.seed(0)
+        result = benchmark_candidates(
+            frame,
+            ["x", "c"],
+            "y",
+            "classification",
+            cv_splits=2,
+            random_state=13,
+            tree_estimators=10,
+        )
+    finally:
+        np.random.set_state(ambient)
     design = result.summary["experiment_design"]
     train = (2, 3, 5, 6)
     test = (0, 1, 4, 7)
