@@ -78,6 +78,12 @@ class DashboardHTTPServer(ThreadingHTTPServer):
             self._connection_slots.release()
             raise
 
+    def handle_error(
+        self, request: socket | tuple[bytes, socket], client_address: tuple[str, int]
+    ) -> None:
+        """Keep peer addresses, file paths and exception details out of transport diagnostics."""
+        print("[web] handler failure", flush=True)
+
     def process_request_thread(
         self, request: socket | tuple[bytes, socket], client_address: tuple[str, int]
     ) -> None:
@@ -175,12 +181,38 @@ def _benchmark_command(
     return command
 
 
+_PUBLIC_ROUTES = frozenset(
+    {
+        "/",
+        "/index.html",
+        "/styles.css",
+        "/app.js",
+        "/api/health",
+        "/api/report",
+        "/api/analyze",
+        "/api/benchmark",
+    }
+)
+_RESPONSE_CATEGORIES = {
+    400: "validation",
+    403: "forbidden",
+    404: "missing",
+    413: "too_large",
+    415: "framing",
+    422: "worker_failed",
+    500: "server_failure",
+    503: "unavailable",
+    504: "worker_timeout",
+}
+
+
 class DashboardHandler(BaseHTTPRequestHandler):
     """Local dashboard API and static resources."""
 
     report_path: Path
     benchmark_path: Path
     benchmark_lock: Lock
+    admission = "none"
     timeout = 10.0  # Bound stalled socket I/O independently of benchmark execution.
 
     def send_response(self, code: int, message: str | None = None) -> None:
@@ -292,8 +324,10 @@ class DashboardHandler(BaseHTTPRequestHandler):
             self._json(404, {"error": "Unknown API endpoint."})
             return
         if not self.benchmark_lock.acquire(blocking=False):
+            self.admission = "busy"
             self._json(503, {"error": "An analysis or benchmark is already in progress."})
             return
+        self.admission = "admitted"
         operation = "benchmark" if path == "/api/benchmark" else "analysis"
         try:
             request = self._read_upload()
@@ -415,9 +449,19 @@ class DashboardHandler(BaseHTTPRequestHandler):
                 )
         self._json(200, {"status": "ok", "report": report})
 
+    def log_request(self, code: int | str = "-", size: int | str = "-") -> None:
+        """Record only fixed route categories and the actual per-request admission outcome."""
+        method = self.command if self.command in {"GET", "POST", "HEAD"} else "other"
+        path = getattr(self, "path", "").partition("?")[0]
+        route = path if path in _PUBLIC_ROUTES else "other"
+        status = int(code) if isinstance(code, int) else 0
+        category = _RESPONSE_CATEGORIES.get(status, "response")
+        print(f"[web] {method} {route} {status} {self.admission} {category}", flush=True)
+        self.admission = "none"
+
     def log_message(self, format: str, *args: object) -> None:
-        """Write the standard local HTTP access log."""
-        print(f"[web] {self.address_string()} - {format % args}")
+        """Omit raw request lines and parser messages from standard-library error logging."""
+        print("[web] transport error", flush=True)
 
 
 def make_handler(report_path: Path, benchmark_path: Path) -> type[BaseHTTPRequestHandler]:

@@ -1,8 +1,10 @@
 """Analytical regression oracles for association invariants."""
 
+from __future__ import annotations
+
 import math
 from types import SimpleNamespace
-from typing import Literal
+from typing import Any, Literal
 
 import numpy as np
 import pandas as pd
@@ -10,6 +12,7 @@ import pytest
 from numpy.typing import NDArray
 
 from eda_studio.contracts import TargetType
+from eda_studio.diagnostics import associations
 from eda_studio.diagnostics.associations import (
     correlation_ratio,
     cramers_v_bias_corrected,
@@ -370,3 +373,27 @@ def test_theils_u_respects_lower_bound_near_independence() -> None:
     left = pd.Series(np.repeat([0, 0, 1, 1], counts))
     right = pd.Series(np.repeat([0, 1, 0, 1], counts))
     assert 0.0 <= theils_u(left, right) <= 1.0
+
+
+def test_mi_preserves_numeric_storage_with_signed_infinities(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Keep numerical storage through infinity masking and verify real median-imputed MI."""
+    frame = pd.DataFrame({"x": [np.inf, 2, 4, np.nan, -np.inf, 3, 5, 6]})
+    target = pd.Series([0, 1] * 4)
+    imputed = pd.DataFrame({"x": [4.0, 2, 4, 4, 4, 3, 5, 6]})
+    expected = mutual_information_scores(imputed, target, ["x"], [], "classification", 2, 17)
+    scale = associations.scale_extreme_series
+    observed: list[pd.Series[Any]] = []
+
+    def observe(values: pd.Series[Any]) -> tuple[pd.Series[Any], int]:
+        """Observe the predictor at the numeric buffer boundary without replacing scaling."""
+        observed.append(values)
+        return scale(values)
+
+    monkeypatch.setattr(associations, "scale_extreme_series", observe)
+    scores = mutual_information_scores(frame, target, ["x"], [], "classification", 2, 17)
+    predictor = observed[0]
+    assert pd.api.types.is_numeric_dtype(predictor.dtype)
+    assert predictor.isna().tolist() == [True, False, False, True, True, False, False, False]
+    assert scores == expected

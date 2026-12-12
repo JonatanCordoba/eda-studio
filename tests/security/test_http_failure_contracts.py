@@ -10,10 +10,11 @@ import sys
 import warnings
 from collections.abc import Iterator
 from concurrent.futures import ThreadPoolExecutor
+from contextlib import redirect_stdout
 from email.utils import parsedate_to_datetime
 from http.client import HTTPConnection, HTTPMessage
 from http.server import ThreadingHTTPServer
-from io import BytesIO, StringIO
+from io import BytesIO, StringIO, TextIOWrapper
 from pathlib import Path
 from threading import Event, Thread
 from typing import Any, TextIO
@@ -266,7 +267,7 @@ def test_benchmark_resource_limits(
 
 
 def test_upload_slot_is_acquired_before_body_parsing(
-    endpoint: int, monkeypatch: pytest.MonkeyPatch
+    endpoint: int, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
 ) -> None:
     """A busy analysis rejects a second upload and leaves health checks available."""
     entered = Event()
@@ -299,6 +300,13 @@ def test_upload_slot_is_acquired_before_body_parsing(
         assert first.result(timeout=10)[0] == 200
     monkeypatch.setattr(dashboard, "read_csv_stream", parse)
     assert request(endpoint, "POST", "/api/analyze", body, headers)[0] == 200
+    assert capsys.readouterr().out.splitlines() == [
+        "[web] POST /api/analyze 503 busy unavailable",
+        "[web] POST /api/benchmark 503 busy unavailable",
+        "[web] GET /api/health 200 none response",
+        "[web] POST /api/analyze 200 admitted response",
+        "[web] POST /api/analyze 200 admitted response",
+    ]
 
 
 @pytest.mark.parametrize(
@@ -344,7 +352,12 @@ def test_json_decoder_rejects_duplicate_nested_names() -> None:
     ],
 )
 def test_benchmark_worker_failure(
-    endpoint: int, tmp_path: Path, monkeypatch: pytest.MonkeyPatch, outcome: str, expected: int
+    endpoint: int,
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    outcome: str,
+    expected: int,
+    capsys: pytest.CaptureFixture[str],
 ) -> None:
     """Test transport handling of worker failures without actually waiting for a timeout."""
     report = tmp_path / "report.json"
@@ -412,6 +425,11 @@ def test_benchmark_worker_failure(
     }
     assert json.loads(body) == {"error": expected_error[expected]}
     assert b"private traceback" not in body
+    category = {422: "worker_failed", 500: "server_failure", 504: "worker_timeout"}[expected]
+    assert (
+        capsys.readouterr().out.strip()
+        == f"[web] POST /api/benchmark {expected} admitted {category}"
+    )
     assert not (tmp_path / "benchmark.json").exists()
     if before is not None:
         assert report.read_bytes() == before
@@ -594,7 +612,7 @@ def test_connection_budget_releases_slots_after_dispatch_failure(
         """Record which admitted connection failed cleanup."""
         worker_failures.append((connection, address))
 
-    monkeypatch.setattr(ThreadingHTTPServer, "handle_error", record_error)
+    monkeypatch.setattr(dashboard.DashboardHTTPServer, "handle_error", record_error)
     monkeypatch.setattr(ThreadingHTTPServer, "process_request", dispatch)
     monkeypatch.setattr(ThreadingHTTPServer, "process_request_thread", failed_cleanup)
     handler = dashboard.make_handler(tmp_path / "report.json", tmp_path / "benchmark.json")
@@ -1025,7 +1043,7 @@ def test_health_requires_authority_and_logs_response_status(
         assert json.loads(response.read()) == {"error": "Non-local request rejected."}
     finally:
         conn.close()
-    assert '"GET /api/health HTTP/1.1" 403 ' in capsys.readouterr().out
+    assert capsys.readouterr().out.strip() == "[web] GET /api/health 403 none forbidden"
 
 
 def test_explicit_response_reason_reaches_the_client() -> None:
@@ -1052,3 +1070,85 @@ def test_explicit_response_reason_reaches_the_client() -> None:
         finally:
             client.close()
             thread.join(timeout=5)
+
+
+def test_http_diagnostics_hide_untrusted_request_data(
+    endpoint: int, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """Prevent path, query, identity, header, body and raw method leakage on error paths."""
+    headers = {"Authorization": "Bearer private-token", "Content-Type": "application/json"}
+    assert request(endpoint, "GET", "/api/health?secret=private-query", None, headers)[0] == 200
+    assert request(endpoint, "GET", "/private-name", None, headers)[0] == 404
+    assert request(endpoint, "PRIVATE", "/another-private-name", None, headers)[0] == 501
+    assert request(endpoint, "POST", "/api/analyze", "private-body", headers)[0] == 400
+    assert capsys.readouterr().out.splitlines() == [
+        "[web] GET /api/health 200 none response",
+        "[web] transport error",
+        "[web] GET other 404 none missing",
+        "[web] transport error",
+        "[web] other other 501 none response",
+        "[web] POST /api/analyze 400 admitted validation",
+    ]
+
+
+def test_unhandled_transport_error_omits_client_and_exception(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """Preserve a fixed failure event without recording private exception details."""
+    handler = dashboard.make_handler(tmp_path / "report.json", tmp_path / "benchmark.json")
+    with (
+        dashboard.DashboardHTTPServer(("127.0.0.1", 0), handler) as server,
+        socket.socket() as conn,
+    ):
+        try:
+            raise OSError("private dataset filename")
+        except OSError:
+            server.handle_error(conn, ("127.0.0.1", 1234))
+    output = capsys.readouterr()
+    assert output.out.strip() == "[web] handler failure" and not output.err
+
+
+def test_diagnostics_reach_redirected_output_before_shutdown(
+    endpoint: int, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Make sanitized response and parser events observable while the listener is running."""
+    buffer = BytesIO()
+    with TextIOWrapper(buffer, encoding="utf-8") as output, monkeypatch.context() as patch:
+        patch.setattr(sys, "stdout", output)
+        assert request(endpoint, "HEAD", "/api/report")[0] == 501
+        assert buffer.getvalue().splitlines() == [
+            b"[web] transport error",
+            b"[web] HEAD /api/report 501 none response",
+        ]
+        with socket.create_connection(("127.0.0.1", endpoint), timeout=5) as conn:
+            conn.sendall(b"private-invalid-line\r\n")
+            while conn.recv(4096):
+                pass
+        assert buffer.getvalue().splitlines()[2:] == [
+            b"[web] transport error",
+            b"[web] other other 400 none validation",
+        ]
+
+
+def test_standalone_diagnostics_are_immediate_and_do_not_reuse_admission(tmp_path: Path) -> None:
+    """Verify standalone logging callbacks even before a request path or status is available."""
+    handler = dashboard.DashboardHandler.__new__(dashboard.DashboardHandler)
+    handler.command = "POST"
+    handler.admission = "busy"
+    buffer = BytesIO()
+    with (
+        dashboard.DashboardHTTPServer(("127.0.0.1", 0), type(handler)) as server,
+        socket.socket() as conn,
+        TextIOWrapper(buffer, encoding="utf-8") as output,
+        redirect_stdout(output),
+    ):
+        handler.log_request(503)
+        handler.log_request()
+        assert buffer.getvalue().splitlines() == [
+            b"[web] POST other 503 busy unavailable",
+            b"[web] POST other 0 none response",
+        ]
+        handler.log_message("private path %s", tmp_path)
+        assert buffer.getvalue().splitlines()[-1] == b"[web] transport error"
+        server.handle_error(conn, ("127.0.0.1", 1234))
+        assert buffer.getvalue().splitlines()[-1] == b"[web] handler failure"

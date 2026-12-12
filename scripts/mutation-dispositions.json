@@ -1789,7 +1789,7 @@
       "previous_reviewed_commit": null,
       "prior_source_sha256": "68df96f80d22aab9f4c361da51f93667b439595945d12fadd772d7b32ddef31d",
       "proof_dependency_fingerprints": {
-        "repo/src/eda_studio/server.py": "3d85755929c01a04e9dd9e993d373879b005773a3a9aef8313f46e38c98ab70d"
+        "repo/src/eda_studio/server.py": "b6c17a82d18cd29dfd45613db39e79f618a53d872f809c24c59b666184f5da1e"
       },
       "reason": "The mutant changes only the casing of the Embedder-Policy field name.",
       "renewal_evidence_sha256": "5ad8aa703f4ea2b77e0212ba2a46888b19ba51d3fd4a84c4c0530c86f5df481e",
@@ -1797,7 +1797,7 @@
       "reviewed_commit": "8bfa2fde26c5be9de539a094137ab365a02a0e90",
       "reviewer": "Repository owner",
       "source": "src/eda_studio/server.py",
-      "source_sha256": "3d85755929c01a04e9dd9e993d373879b005773a3a9aef8313f46e38c98ab70d",
+      "source_sha256": "b6c17a82d18cd29dfd45613db39e79f618a53d872f809c24c59b666184f5da1e",
       "state": "owner-approved",
       "supported_domain": "HTTP field interpretation by standards-compliant recipients; raw header spelling may differ.",
       "variant_sha256": "d0f8f47addbeb12bcba2221d4a3d738bf27a508051039ce8370808b04f9f7b7a"
@@ -1816,7 +1816,7 @@
       "previous_reviewed_commit": null,
       "prior_source_sha256": "68df96f80d22aab9f4c361da51f93667b439595945d12fadd772d7b32ddef31d",
       "proof_dependency_fingerprints": {
-        "repo/src/eda_studio/server.py": "3d85755929c01a04e9dd9e993d373879b005773a3a9aef8313f46e38c98ab70d"
+        "repo/src/eda_studio/server.py": "b6c17a82d18cd29dfd45613db39e79f618a53d872f809c24c59b666184f5da1e"
       },
       "reason": "The mutant changes only the casing of the Embedder-Policy field name.",
       "renewal_evidence_sha256": "5ad8aa703f4ea2b77e0212ba2a46888b19ba51d3fd4a84c4c0530c86f5df481e",
@@ -1824,7 +1824,7 @@
       "reviewed_commit": "8bfa2fde26c5be9de539a094137ab365a02a0e90",
       "reviewer": "Repository owner",
       "source": "src/eda_studio/server.py",
-      "source_sha256": "3d85755929c01a04e9dd9e993d373879b005773a3a9aef8313f46e38c98ab70d",
+      "source_sha256": "b6c17a82d18cd29dfd45613db39e79f618a53d872f809c24c59b666184f5da1e",
       "state": "owner-approved",
       "supported_domain": "HTTP field interpretation by standards-compliant recipients; raw header spelling may differ.",
       "variant_sha256": "f071e025522fa848eb56a00de489a21e780b3c09279a7a38c8ef82acb1358968"
@@ -1843,7 +1843,7 @@
       "previous_reviewed_commit": "1a1679e13b55754989fc5e9541e55ebf971431c7",
       "prior_source_sha256": "68df96f80d22aab9f4c361da51f93667b439595945d12fadd772d7b32ddef31d",
       "proof_dependency_fingerprints": {
-        "repo/src/eda_studio/server.py": "3d85755929c01a04e9dd9e993d373879b005773a3a9aef8313f46e38c98ab70d"
+        "repo/src/eda_studio/server.py": "b6c17a82d18cd29dfd45613db39e79f618a53d872f809c24c59b666184f5da1e"
       },
       "proposal_file": "pending-casts.json",
       "proposal_sha256": "2337a9d2e5d14c10325718c9bca5bdc4d9aa47eef6ef79b1ee408b0307934be9",
@@ -1854,7 +1854,7 @@
       "reviewed_commit": "8bfa2fde26c5be9de539a094137ab365a02a0e90",
       "reviewer": "Repository owner",
       "source": "src/eda_studio/server.py",
-      "source_sha256": "3d85755929c01a04e9dd9e993d373879b005773a3a9aef8313f46e38c98ab70d",
+      "source_sha256": "b6c17a82d18cd29dfd45613db39e79f618a53d872f809c24c59b666184f5da1e",
       "state": "owner-approved",
       "supported_domain": "Standard runtime bindings and supported inputs. The reviewed type expression list[object] and None evaluate without observable effects. Strict typing still applies to maintained code.",
       "variant_sha256": "afd1a62f7438a7e7efa1ab5e8de59282fb272d25a36cf272a7b1f3ab8412822a"
@@ -1873,7 +1873,7 @@
       "previous_reviewed_commit": "1a1679e13b55754989fc5e9541e55ebf971431c7",
       "prior_source_sha256": "68df96f80d22aab9f4c361da51f93667b439595945d12fadd772d7b32ddef31d",
       "proof_dependency_fingerprints": {
-        "repo/src/eda_studio/server.py": "3d85755929c01a04e9dd9e993d373879b005773a3a9aef8313f46e38c98ab70d"
+        "repo/src/eda_studio/server.py": "b6c17a82d18cd29dfd45613db39e79f618a53d872f809c24c59b666184f5da1e"
       },
       "proposal_file": "pending-casts.json",
       "proposal_sha256": "2337a9d2e5d14c10325718c9bca5bdc4d9aa47eef6ef79b1ee408b0307934be9",
@@ -1884,7 +1884,7 @@
       "reviewed_commit": "8bfa2fde26c5be9de539a094137ab365a02a0e90",
       "reviewer": "Repository owner",
       "source": "src/eda_studio/server.py",
-      "source_sha256": "3d85755929c01a04e9dd9e993d373879b005773a3a9aef8313f46e38c98ab70d",
+      "source_sha256": "b6c17a82d18cd29dfd45613db39e79f618a53d872f809c24c59b666184f5da1e",
       "state": "owner-approved",
       "supported_domain": "Standard runtime bindings and supported inputs. The reviewed type expression dict[str, object] and None evaluate without observable effects. Strict typing still applies to maintained code.",
       "variant_sha256": "5b4b54a80deb9de296899ac86037b960c67f92af3ad9baa0d393a46b830e7645"
@@ -1903,7 +1903,7 @@
       "previous_reviewed_commit": "1a1679e13b55754989fc5e9541e55ebf971431c7",
       "prior_source_sha256": "68df96f80d22aab9f4c361da51f93667b439595945d12fadd772d7b32ddef31d",
       "proof_dependency_fingerprints": {
-        "repo/src/eda_studio/server.py": "3d85755929c01a04e9dd9e993d373879b005773a3a9aef8313f46e38c98ab70d"
+        "repo/src/eda_studio/server.py": "b6c17a82d18cd29dfd45613db39e79f618a53d872f809c24c59b666184f5da1e"
       },
       "proposal_file": "pending-casts.json",
       "proposal_sha256": "2337a9d2e5d14c10325718c9bca5bdc4d9aa47eef6ef79b1ee408b0307934be9",
@@ -1914,7 +1914,7 @@
       "reviewed_commit": "8bfa2fde26c5be9de539a094137ab365a02a0e90",
       "reviewer": "Repository owner",
       "source": "src/eda_studio/server.py",
-      "source_sha256": "3d85755929c01a04e9dd9e993d373879b005773a3a9aef8313f46e38c98ab70d",
+      "source_sha256": "b6c17a82d18cd29dfd45613db39e79f618a53d872f809c24c59b666184f5da1e",
       "state": "owner-approved",
       "supported_domain": "Standard runtime bindings and supported inputs. The reviewed type expression tuple[object, ...] and None evaluate without observable effects. Strict typing still applies to maintained code.",
       "variant_sha256": "4515cc511e3248538a9dd1ce8522f27005de7ebec1b0f56b93ac527203154f17"
@@ -1933,7 +1933,7 @@
       "previous_reviewed_commit": "1a1679e13b55754989fc5e9541e55ebf971431c7",
       "prior_source_sha256": "68df96f80d22aab9f4c361da51f93667b439595945d12fadd772d7b32ddef31d",
       "proof_dependency_fingerprints": {
-        "repo/src/eda_studio/server.py": "3d85755929c01a04e9dd9e993d373879b005773a3a9aef8313f46e38c98ab70d"
+        "repo/src/eda_studio/server.py": "b6c17a82d18cd29dfd45613db39e79f618a53d872f809c24c59b666184f5da1e"
       },
       "proposal_file": "pending-fields.json",
       "proposal_sha256": "7a679ce29beb8a8989713c45f1eaf3592368ff38263c6d80db22fe9c4b0e8953",
@@ -1944,7 +1944,7 @@
       "reviewed_commit": "8bfa2fde26c5be9de539a094137ab365a02a0e90",
       "reviewer": "Repository owner",
       "source": "src/eda_studio/server.py",
-      "source_sha256": "3d85755929c01a04e9dd9e993d373879b005773a3a9aef8313f46e38c98ab70d",
+      "source_sha256": "b6c17a82d18cd29dfd45613db39e79f618a53d872f809c24c59b666184f5da1e",
       "state": "owner-approved",
       "supported_domain": "HTTP field-name semantics under RFC 9110 section 5.1. Only capitalization varies. Values must match. Byte-sensitive casing is outside this approval.",
       "variant_sha256": "4ffc48536fddf6d9c59cea3a094b478b59f00869a15b9bc5d0c18c7c895b98c2"
@@ -1963,7 +1963,7 @@
       "previous_reviewed_commit": "1a1679e13b55754989fc5e9541e55ebf971431c7",
       "prior_source_sha256": "68df96f80d22aab9f4c361da51f93667b439595945d12fadd772d7b32ddef31d",
       "proof_dependency_fingerprints": {
-        "repo/src/eda_studio/server.py": "3d85755929c01a04e9dd9e993d373879b005773a3a9aef8313f46e38c98ab70d"
+        "repo/src/eda_studio/server.py": "b6c17a82d18cd29dfd45613db39e79f618a53d872f809c24c59b666184f5da1e"
       },
       "proposal_file": "pending-fields.json",
       "proposal_sha256": "7a679ce29beb8a8989713c45f1eaf3592368ff38263c6d80db22fe9c4b0e8953",
@@ -1974,7 +1974,7 @@
       "reviewed_commit": "8bfa2fde26c5be9de539a094137ab365a02a0e90",
       "reviewer": "Repository owner",
       "source": "src/eda_studio/server.py",
-      "source_sha256": "3d85755929c01a04e9dd9e993d373879b005773a3a9aef8313f46e38c98ab70d",
+      "source_sha256": "b6c17a82d18cd29dfd45613db39e79f618a53d872f809c24c59b666184f5da1e",
       "state": "owner-approved",
       "supported_domain": "HTTP field-name semantics under RFC 9110 section 5.1. Only capitalization varies. Values must match. Byte-sensitive casing is outside this approval.",
       "variant_sha256": "51946a5981b7f3b12424fdd380831f5ddb3a0572f6b707e076943c1bc2a3b4d4"
@@ -1993,7 +1993,7 @@
       "previous_reviewed_commit": "1a1679e13b55754989fc5e9541e55ebf971431c7",
       "prior_source_sha256": "68df96f80d22aab9f4c361da51f93667b439595945d12fadd772d7b32ddef31d",
       "proof_dependency_fingerprints": {
-        "repo/src/eda_studio/server.py": "3d85755929c01a04e9dd9e993d373879b005773a3a9aef8313f46e38c98ab70d"
+        "repo/src/eda_studio/server.py": "b6c17a82d18cd29dfd45613db39e79f618a53d872f809c24c59b666184f5da1e"
       },
       "proposal_file": "pending-fields.json",
       "proposal_sha256": "7a679ce29beb8a8989713c45f1eaf3592368ff38263c6d80db22fe9c4b0e8953",
@@ -2004,7 +2004,7 @@
       "reviewed_commit": "8bfa2fde26c5be9de539a094137ab365a02a0e90",
       "reviewer": "Repository owner",
       "source": "src/eda_studio/server.py",
-      "source_sha256": "3d85755929c01a04e9dd9e993d373879b005773a3a9aef8313f46e38c98ab70d",
+      "source_sha256": "b6c17a82d18cd29dfd45613db39e79f618a53d872f809c24c59b666184f5da1e",
       "state": "owner-approved",
       "supported_domain": "HTTP field-name semantics under RFC 9110 section 5.1. Only capitalization varies. Values must match. Byte-sensitive casing is outside this approval.",
       "variant_sha256": "be4f9a039a469a6de5e3ab04c270abbc767a54e9418cb6d04f1a4bdba3a68196"
@@ -2023,7 +2023,7 @@
       "previous_reviewed_commit": "1a1679e13b55754989fc5e9541e55ebf971431c7",
       "prior_source_sha256": "68df96f80d22aab9f4c361da51f93667b439595945d12fadd772d7b32ddef31d",
       "proof_dependency_fingerprints": {
-        "repo/src/eda_studio/server.py": "3d85755929c01a04e9dd9e993d373879b005773a3a9aef8313f46e38c98ab70d"
+        "repo/src/eda_studio/server.py": "b6c17a82d18cd29dfd45613db39e79f618a53d872f809c24c59b666184f5da1e"
       },
       "proposal_file": "pending-fields.json",
       "proposal_sha256": "7a679ce29beb8a8989713c45f1eaf3592368ff38263c6d80db22fe9c4b0e8953",
@@ -2034,7 +2034,7 @@
       "reviewed_commit": "8bfa2fde26c5be9de539a094137ab365a02a0e90",
       "reviewer": "Repository owner",
       "source": "src/eda_studio/server.py",
-      "source_sha256": "3d85755929c01a04e9dd9e993d373879b005773a3a9aef8313f46e38c98ab70d",
+      "source_sha256": "b6c17a82d18cd29dfd45613db39e79f618a53d872f809c24c59b666184f5da1e",
       "state": "owner-approved",
       "supported_domain": "HTTP field-name semantics under RFC 9110 section 5.1. Only capitalization varies. Values must match. Byte-sensitive casing is outside this approval.",
       "variant_sha256": "134fbfded14aba8fc16cc2048bce5cb7f4c8fdf38e81fcafa16e2edb4d99b257"
@@ -2053,7 +2053,7 @@
       "previous_reviewed_commit": "1a1679e13b55754989fc5e9541e55ebf971431c7",
       "prior_source_sha256": "68df96f80d22aab9f4c361da51f93667b439595945d12fadd772d7b32ddef31d",
       "proof_dependency_fingerprints": {
-        "repo/src/eda_studio/server.py": "3d85755929c01a04e9dd9e993d373879b005773a3a9aef8313f46e38c98ab70d"
+        "repo/src/eda_studio/server.py": "b6c17a82d18cd29dfd45613db39e79f618a53d872f809c24c59b666184f5da1e"
       },
       "proposal_file": "pending-fields.json",
       "proposal_sha256": "7a679ce29beb8a8989713c45f1eaf3592368ff38263c6d80db22fe9c4b0e8953",
@@ -2064,7 +2064,7 @@
       "reviewed_commit": "8bfa2fde26c5be9de539a094137ab365a02a0e90",
       "reviewer": "Repository owner",
       "source": "src/eda_studio/server.py",
-      "source_sha256": "3d85755929c01a04e9dd9e993d373879b005773a3a9aef8313f46e38c98ab70d",
+      "source_sha256": "b6c17a82d18cd29dfd45613db39e79f618a53d872f809c24c59b666184f5da1e",
       "state": "owner-approved",
       "supported_domain": "HTTP field-name semantics under RFC 9110 section 5.1. Only capitalization varies. Values must match. Byte-sensitive casing is outside this approval.",
       "variant_sha256": "a015d747fbb775c913c67051688b501ed046286d1f63b1f87ff6e90cd31ea4a0"
@@ -2083,7 +2083,7 @@
       "previous_reviewed_commit": "1a1679e13b55754989fc5e9541e55ebf971431c7",
       "prior_source_sha256": "68df96f80d22aab9f4c361da51f93667b439595945d12fadd772d7b32ddef31d",
       "proof_dependency_fingerprints": {
-        "repo/src/eda_studio/server.py": "3d85755929c01a04e9dd9e993d373879b005773a3a9aef8313f46e38c98ab70d"
+        "repo/src/eda_studio/server.py": "b6c17a82d18cd29dfd45613db39e79f618a53d872f809c24c59b666184f5da1e"
       },
       "proposal_file": "pending-fields.json",
       "proposal_sha256": "7a679ce29beb8a8989713c45f1eaf3592368ff38263c6d80db22fe9c4b0e8953",
@@ -2094,7 +2094,7 @@
       "reviewed_commit": "8bfa2fde26c5be9de539a094137ab365a02a0e90",
       "reviewer": "Repository owner",
       "source": "src/eda_studio/server.py",
-      "source_sha256": "3d85755929c01a04e9dd9e993d373879b005773a3a9aef8313f46e38c98ab70d",
+      "source_sha256": "b6c17a82d18cd29dfd45613db39e79f618a53d872f809c24c59b666184f5da1e",
       "state": "owner-approved",
       "supported_domain": "HTTP field-name semantics under RFC 9110 section 5.1. Only capitalization varies. Values must match. Byte-sensitive casing is outside this approval.",
       "variant_sha256": "750696fe8ee8778c90b3391d6ef466133236ab45f875027eb776b0227329c1d5"
@@ -2113,7 +2113,7 @@
       "previous_reviewed_commit": "1a1679e13b55754989fc5e9541e55ebf971431c7",
       "prior_source_sha256": "68df96f80d22aab9f4c361da51f93667b439595945d12fadd772d7b32ddef31d",
       "proof_dependency_fingerprints": {
-        "repo/src/eda_studio/server.py": "3d85755929c01a04e9dd9e993d373879b005773a3a9aef8313f46e38c98ab70d"
+        "repo/src/eda_studio/server.py": "b6c17a82d18cd29dfd45613db39e79f618a53d872f809c24c59b666184f5da1e"
       },
       "proposal_file": "pending-fields.json",
       "proposal_sha256": "7a679ce29beb8a8989713c45f1eaf3592368ff38263c6d80db22fe9c4b0e8953",
@@ -2124,7 +2124,7 @@
       "reviewed_commit": "8bfa2fde26c5be9de539a094137ab365a02a0e90",
       "reviewer": "Repository owner",
       "source": "src/eda_studio/server.py",
-      "source_sha256": "3d85755929c01a04e9dd9e993d373879b005773a3a9aef8313f46e38c98ab70d",
+      "source_sha256": "b6c17a82d18cd29dfd45613db39e79f618a53d872f809c24c59b666184f5da1e",
       "state": "owner-approved",
       "supported_domain": "HTTP field-name semantics under RFC 9110 section 5.1. Only capitalization varies. Values must match. Byte-sensitive casing is outside this approval.",
       "variant_sha256": "8891d42071dfe10ab3730c0674cb68b57b472a31a9424e89d3eed1eb81744e81"
@@ -2143,7 +2143,7 @@
       "previous_reviewed_commit": "1a1679e13b55754989fc5e9541e55ebf971431c7",
       "prior_source_sha256": "68df96f80d22aab9f4c361da51f93667b439595945d12fadd772d7b32ddef31d",
       "proof_dependency_fingerprints": {
-        "repo/src/eda_studio/server.py": "3d85755929c01a04e9dd9e993d373879b005773a3a9aef8313f46e38c98ab70d"
+        "repo/src/eda_studio/server.py": "b6c17a82d18cd29dfd45613db39e79f618a53d872f809c24c59b666184f5da1e"
       },
       "proposal_file": "pending-fields.json",
       "proposal_sha256": "7a679ce29beb8a8989713c45f1eaf3592368ff38263c6d80db22fe9c4b0e8953",
@@ -2154,7 +2154,7 @@
       "reviewed_commit": "8bfa2fde26c5be9de539a094137ab365a02a0e90",
       "reviewer": "Repository owner",
       "source": "src/eda_studio/server.py",
-      "source_sha256": "3d85755929c01a04e9dd9e993d373879b005773a3a9aef8313f46e38c98ab70d",
+      "source_sha256": "b6c17a82d18cd29dfd45613db39e79f618a53d872f809c24c59b666184f5da1e",
       "state": "owner-approved",
       "supported_domain": "HTTP field-name semantics under RFC 9110 section 5.1. Only capitalization varies. Values must match. Byte-sensitive casing is outside this approval.",
       "variant_sha256": "de61f50c5db709b87be0530e0c98fb18cfb9cd11865b542d5e9600800ac2c3b5"
@@ -2173,7 +2173,7 @@
       "previous_reviewed_commit": "1a1679e13b55754989fc5e9541e55ebf971431c7",
       "prior_source_sha256": "68df96f80d22aab9f4c361da51f93667b439595945d12fadd772d7b32ddef31d",
       "proof_dependency_fingerprints": {
-        "repo/src/eda_studio/server.py": "3d85755929c01a04e9dd9e993d373879b005773a3a9aef8313f46e38c98ab70d"
+        "repo/src/eda_studio/server.py": "b6c17a82d18cd29dfd45613db39e79f618a53d872f809c24c59b666184f5da1e"
       },
       "proposal_file": "pending-fields.json",
       "proposal_sha256": "7a679ce29beb8a8989713c45f1eaf3592368ff38263c6d80db22fe9c4b0e8953",
@@ -2184,7 +2184,7 @@
       "reviewed_commit": "8bfa2fde26c5be9de539a094137ab365a02a0e90",
       "reviewer": "Repository owner",
       "source": "src/eda_studio/server.py",
-      "source_sha256": "3d85755929c01a04e9dd9e993d373879b005773a3a9aef8313f46e38c98ab70d",
+      "source_sha256": "b6c17a82d18cd29dfd45613db39e79f618a53d872f809c24c59b666184f5da1e",
       "state": "owner-approved",
       "supported_domain": "HTTP field-name semantics under RFC 9110 section 5.1. Only capitalization varies. Values must match. Byte-sensitive casing is outside this approval.",
       "variant_sha256": "f4687bc03af28da974147c75b0263fef1b58c4bbd55b91c4c1d96cd708a24c38"
@@ -2203,7 +2203,7 @@
       "previous_reviewed_commit": "1a1679e13b55754989fc5e9541e55ebf971431c7",
       "prior_source_sha256": "68df96f80d22aab9f4c361da51f93667b439595945d12fadd772d7b32ddef31d",
       "proof_dependency_fingerprints": {
-        "repo/src/eda_studio/server.py": "3d85755929c01a04e9dd9e993d373879b005773a3a9aef8313f46e38c98ab70d"
+        "repo/src/eda_studio/server.py": "b6c17a82d18cd29dfd45613db39e79f618a53d872f809c24c59b666184f5da1e"
       },
       "proposal_file": "pending-fields.json",
       "proposal_sha256": "7a679ce29beb8a8989713c45f1eaf3592368ff38263c6d80db22fe9c4b0e8953",
@@ -2214,7 +2214,7 @@
       "reviewed_commit": "8bfa2fde26c5be9de539a094137ab365a02a0e90",
       "reviewer": "Repository owner",
       "source": "src/eda_studio/server.py",
-      "source_sha256": "3d85755929c01a04e9dd9e993d373879b005773a3a9aef8313f46e38c98ab70d",
+      "source_sha256": "b6c17a82d18cd29dfd45613db39e79f618a53d872f809c24c59b666184f5da1e",
       "state": "owner-approved",
       "supported_domain": "HTTP field-name semantics under RFC 9110 section 5.1. Only capitalization varies. Values must match. Byte-sensitive casing is outside this approval.",
       "variant_sha256": "77ab26a1da71420dead62e9ad4b680ff5c4fc011ac7eddad87398ab448c8a549"
@@ -2233,7 +2233,7 @@
       "previous_reviewed_commit": "1a1679e13b55754989fc5e9541e55ebf971431c7",
       "prior_source_sha256": "68df96f80d22aab9f4c361da51f93667b439595945d12fadd772d7b32ddef31d",
       "proof_dependency_fingerprints": {
-        "repo/src/eda_studio/server.py": "3d85755929c01a04e9dd9e993d373879b005773a3a9aef8313f46e38c98ab70d"
+        "repo/src/eda_studio/server.py": "b6c17a82d18cd29dfd45613db39e79f618a53d872f809c24c59b666184f5da1e"
       },
       "proposal_file": "pending-fields.json",
       "proposal_sha256": "7a679ce29beb8a8989713c45f1eaf3592368ff38263c6d80db22fe9c4b0e8953",
@@ -2244,7 +2244,7 @@
       "reviewed_commit": "8bfa2fde26c5be9de539a094137ab365a02a0e90",
       "reviewer": "Repository owner",
       "source": "src/eda_studio/server.py",
-      "source_sha256": "3d85755929c01a04e9dd9e993d373879b005773a3a9aef8313f46e38c98ab70d",
+      "source_sha256": "b6c17a82d18cd29dfd45613db39e79f618a53d872f809c24c59b666184f5da1e",
       "state": "owner-approved",
       "supported_domain": "HTTP field-name semantics under RFC 9110 section 5.1. Only capitalization varies. Values must match. Byte-sensitive casing is outside this approval.",
       "variant_sha256": "185696777dbcdaa4bf1a15d23dd437f656e00fd898b4085d073493a9140cc1ba"
@@ -2263,7 +2263,7 @@
       "previous_reviewed_commit": "1a1679e13b55754989fc5e9541e55ebf971431c7",
       "prior_source_sha256": "68df96f80d22aab9f4c361da51f93667b439595945d12fadd772d7b32ddef31d",
       "proof_dependency_fingerprints": {
-        "repo/src/eda_studio/server.py": "3d85755929c01a04e9dd9e993d373879b005773a3a9aef8313f46e38c98ab70d"
+        "repo/src/eda_studio/server.py": "b6c17a82d18cd29dfd45613db39e79f618a53d872f809c24c59b666184f5da1e"
       },
       "proposal_file": "pending-fields.json",
       "proposal_sha256": "7a679ce29beb8a8989713c45f1eaf3592368ff38263c6d80db22fe9c4b0e8953",
@@ -2274,7 +2274,7 @@
       "reviewed_commit": "8bfa2fde26c5be9de539a094137ab365a02a0e90",
       "reviewer": "Repository owner",
       "source": "src/eda_studio/server.py",
-      "source_sha256": "3d85755929c01a04e9dd9e993d373879b005773a3a9aef8313f46e38c98ab70d",
+      "source_sha256": "b6c17a82d18cd29dfd45613db39e79f618a53d872f809c24c59b666184f5da1e",
       "state": "owner-approved",
       "supported_domain": "HTTP field-name semantics under RFC 9110 section 5.1. Only capitalization varies. Values must match. Byte-sensitive casing is outside this approval.",
       "variant_sha256": "286ef01ecad6b83bd39d432c479a5f789ad1f1c7d32658f8377889bdeb225557"
@@ -2293,7 +2293,7 @@
       "previous_reviewed_commit": "1a1679e13b55754989fc5e9541e55ebf971431c7",
       "prior_source_sha256": "68df96f80d22aab9f4c361da51f93667b439595945d12fadd772d7b32ddef31d",
       "proof_dependency_fingerprints": {
-        "repo/src/eda_studio/server.py": "3d85755929c01a04e9dd9e993d373879b005773a3a9aef8313f46e38c98ab70d"
+        "repo/src/eda_studio/server.py": "b6c17a82d18cd29dfd45613db39e79f618a53d872f809c24c59b666184f5da1e"
       },
       "proposal_file": "pending-fields.json",
       "proposal_sha256": "7a679ce29beb8a8989713c45f1eaf3592368ff38263c6d80db22fe9c4b0e8953",
@@ -2304,7 +2304,7 @@
       "reviewed_commit": "8bfa2fde26c5be9de539a094137ab365a02a0e90",
       "reviewer": "Repository owner",
       "source": "src/eda_studio/server.py",
-      "source_sha256": "3d85755929c01a04e9dd9e993d373879b005773a3a9aef8313f46e38c98ab70d",
+      "source_sha256": "b6c17a82d18cd29dfd45613db39e79f618a53d872f809c24c59b666184f5da1e",
       "state": "owner-approved",
       "supported_domain": "HTTP field-name semantics under RFC 9110 section 5.1. Only capitalization varies. Values must match. Byte-sensitive casing is outside this approval.",
       "variant_sha256": "9221c9ea6d348708ec740d24b36b00ff73d77eae728af9e607532b1a86baa8a7"
@@ -2323,7 +2323,7 @@
       "previous_reviewed_commit": "1a1679e13b55754989fc5e9541e55ebf971431c7",
       "prior_source_sha256": "68df96f80d22aab9f4c361da51f93667b439595945d12fadd772d7b32ddef31d",
       "proof_dependency_fingerprints": {
-        "repo/src/eda_studio/server.py": "3d85755929c01a04e9dd9e993d373879b005773a3a9aef8313f46e38c98ab70d"
+        "repo/src/eda_studio/server.py": "b6c17a82d18cd29dfd45613db39e79f618a53d872f809c24c59b666184f5da1e"
       },
       "proposal_file": "pending-fields.json",
       "proposal_sha256": "7a679ce29beb8a8989713c45f1eaf3592368ff38263c6d80db22fe9c4b0e8953",
@@ -2334,7 +2334,7 @@
       "reviewed_commit": "8bfa2fde26c5be9de539a094137ab365a02a0e90",
       "reviewer": "Repository owner",
       "source": "src/eda_studio/server.py",
-      "source_sha256": "3d85755929c01a04e9dd9e993d373879b005773a3a9aef8313f46e38c98ab70d",
+      "source_sha256": "b6c17a82d18cd29dfd45613db39e79f618a53d872f809c24c59b666184f5da1e",
       "state": "owner-approved",
       "supported_domain": "HTTP field-name semantics under RFC 9110 section 5.1. Only capitalization varies. Values must match. Byte-sensitive casing is outside this approval.",
       "variant_sha256": "26e1f2503619ce5a84cf84c72c68c572cb05e94c4a735e688d1817fbfe17420c"
@@ -2353,7 +2353,7 @@
       "previous_reviewed_commit": "1a1679e13b55754989fc5e9541e55ebf971431c7",
       "prior_source_sha256": "68df96f80d22aab9f4c361da51f93667b439595945d12fadd772d7b32ddef31d",
       "proof_dependency_fingerprints": {
-        "repo/src/eda_studio/server.py": "3d85755929c01a04e9dd9e993d373879b005773a3a9aef8313f46e38c98ab70d"
+        "repo/src/eda_studio/server.py": "b6c17a82d18cd29dfd45613db39e79f618a53d872f809c24c59b666184f5da1e"
       },
       "proposal_file": "pending-fields.json",
       "proposal_sha256": "7a679ce29beb8a8989713c45f1eaf3592368ff38263c6d80db22fe9c4b0e8953",
@@ -2364,7 +2364,7 @@
       "reviewed_commit": "8bfa2fde26c5be9de539a094137ab365a02a0e90",
       "reviewer": "Repository owner",
       "source": "src/eda_studio/server.py",
-      "source_sha256": "3d85755929c01a04e9dd9e993d373879b005773a3a9aef8313f46e38c98ab70d",
+      "source_sha256": "b6c17a82d18cd29dfd45613db39e79f618a53d872f809c24c59b666184f5da1e",
       "state": "owner-approved",
       "supported_domain": "HTTP field-name semantics under RFC 9110 section 5.1. Only capitalization varies. Values must match. Byte-sensitive casing is outside this approval.",
       "variant_sha256": "0c45f9bbefc2aa77042d4d223f9d143573df15689bc4ab1966914f15afde3ca5"
@@ -2383,7 +2383,7 @@
       "previous_reviewed_commit": "1a1679e13b55754989fc5e9541e55ebf971431c7",
       "prior_source_sha256": "68df96f80d22aab9f4c361da51f93667b439595945d12fadd772d7b32ddef31d",
       "proof_dependency_fingerprints": {
-        "repo/src/eda_studio/server.py": "3d85755929c01a04e9dd9e993d373879b005773a3a9aef8313f46e38c98ab70d"
+        "repo/src/eda_studio/server.py": "b6c17a82d18cd29dfd45613db39e79f618a53d872f809c24c59b666184f5da1e"
       },
       "proposal_file": "pending-fields.json",
       "proposal_sha256": "7a679ce29beb8a8989713c45f1eaf3592368ff38263c6d80db22fe9c4b0e8953",
@@ -2394,7 +2394,7 @@
       "reviewed_commit": "8bfa2fde26c5be9de539a094137ab365a02a0e90",
       "reviewer": "Repository owner",
       "source": "src/eda_studio/server.py",
-      "source_sha256": "3d85755929c01a04e9dd9e993d373879b005773a3a9aef8313f46e38c98ab70d",
+      "source_sha256": "b6c17a82d18cd29dfd45613db39e79f618a53d872f809c24c59b666184f5da1e",
       "state": "owner-approved",
       "supported_domain": "HTTP field-name semantics under RFC 9110 section 5.1. Only capitalization varies. Values must match. Byte-sensitive casing is outside this approval.",
       "variant_sha256": "775b12ab9f1426ead1eb5de57fbf569c0be21a1bf8560ec0b5e2ce1ca86b2d06"
@@ -2413,7 +2413,7 @@
       "previous_reviewed_commit": "1a1679e13b55754989fc5e9541e55ebf971431c7",
       "prior_source_sha256": "68df96f80d22aab9f4c361da51f93667b439595945d12fadd772d7b32ddef31d",
       "proof_dependency_fingerprints": {
-        "repo/src/eda_studio/server.py": "3d85755929c01a04e9dd9e993d373879b005773a3a9aef8313f46e38c98ab70d"
+        "repo/src/eda_studio/server.py": "b6c17a82d18cd29dfd45613db39e79f618a53d872f809c24c59b666184f5da1e"
       },
       "proposal_file": "pending-fields.json",
       "proposal_sha256": "7a679ce29beb8a8989713c45f1eaf3592368ff38263c6d80db22fe9c4b0e8953",
@@ -2424,7 +2424,7 @@
       "reviewed_commit": "8bfa2fde26c5be9de539a094137ab365a02a0e90",
       "reviewer": "Repository owner",
       "source": "src/eda_studio/server.py",
-      "source_sha256": "3d85755929c01a04e9dd9e993d373879b005773a3a9aef8313f46e38c98ab70d",
+      "source_sha256": "b6c17a82d18cd29dfd45613db39e79f618a53d872f809c24c59b666184f5da1e",
       "state": "owner-approved",
       "supported_domain": "HTTP field-name semantics under RFC 9110 section 5.1. Only capitalization varies. Values must match. Byte-sensitive casing is outside this approval.",
       "variant_sha256": "fdf53de55e5a2e74fdbd223d8b9d19f8ed0efe7ccd83ee62d6604836666bc11f"
@@ -2443,7 +2443,7 @@
       "previous_reviewed_commit": "1a1679e13b55754989fc5e9541e55ebf971431c7",
       "prior_source_sha256": "68df96f80d22aab9f4c361da51f93667b439595945d12fadd772d7b32ddef31d",
       "proof_dependency_fingerprints": {
-        "repo/src/eda_studio/server.py": "3d85755929c01a04e9dd9e993d373879b005773a3a9aef8313f46e38c98ab70d"
+        "repo/src/eda_studio/server.py": "b6c17a82d18cd29dfd45613db39e79f618a53d872f809c24c59b666184f5da1e"
       },
       "proposal_file": "pending-fields.json",
       "proposal_sha256": "7a679ce29beb8a8989713c45f1eaf3592368ff38263c6d80db22fe9c4b0e8953",
@@ -2454,7 +2454,7 @@
       "reviewed_commit": "8bfa2fde26c5be9de539a094137ab365a02a0e90",
       "reviewer": "Repository owner",
       "source": "src/eda_studio/server.py",
-      "source_sha256": "3d85755929c01a04e9dd9e993d373879b005773a3a9aef8313f46e38c98ab70d",
+      "source_sha256": "b6c17a82d18cd29dfd45613db39e79f618a53d872f809c24c59b666184f5da1e",
       "state": "owner-approved",
       "supported_domain": "HTTP field-name semantics under RFC 9110 section 5.1. Only capitalization varies. Values must match. Byte-sensitive casing is outside this approval.",
       "variant_sha256": "d70066a1484c343afe305804a97f65dbd53ef68b3e5163f88754d362a5a28894"
@@ -2473,7 +2473,7 @@
       "previous_reviewed_commit": null,
       "prior_source_sha256": "68df96f80d22aab9f4c361da51f93667b439595945d12fadd772d7b32ddef31d",
       "proof_dependency_fingerprints": {
-        "repo/src/eda_studio/server.py": "3d85755929c01a04e9dd9e993d373879b005773a3a9aef8313f46e38c98ab70d"
+        "repo/src/eda_studio/server.py": "b6c17a82d18cd29dfd45613db39e79f618a53d872f809c24c59b666184f5da1e"
       },
       "reason": "Only the number of right splits changes. Taking the final component after at least one permitted split always returns the suffix following the last slash or the original string. Checked empty, repeated, leading, trailing and Unicode paths. Assumes ordinary strings and sufficient memory.",
       "renewal_evidence_sha256": "5ad8aa703f4ea2b77e0212ba2a46888b19ba51d3fd4a84c4c0530c86f5df481e",
@@ -2481,7 +2481,7 @@
       "reviewed_commit": "8bfa2fde26c5be9de539a094137ab365a02a0e90",
       "reviewer": "Repository owner",
       "source": "src/eda_studio/server.py",
-      "source_sha256": "3d85755929c01a04e9dd9e993d373879b005773a3a9aef8313f46e38c98ab70d",
+      "source_sha256": "b6c17a82d18cd29dfd45613db39e79f618a53d872f809c24c59b666184f5da1e",
       "state": "owner-approved",
       "supported_domain": "Ordinary Python strings, retaining the final component after the last slash.",
       "variant_sha256": "59d7b0afb1576d9bafc601cf31b91fd0770c2555deff5ee43496b79a44046194"
@@ -2500,7 +2500,7 @@
       "previous_reviewed_commit": null,
       "prior_source_sha256": "68df96f80d22aab9f4c361da51f93667b439595945d12fadd772d7b32ddef31d",
       "proof_dependency_fingerprints": {
-        "repo/src/eda_studio/server.py": "3d85755929c01a04e9dd9e993d373879b005773a3a9aef8313f46e38c98ab70d"
+        "repo/src/eda_studio/server.py": "b6c17a82d18cd29dfd45613db39e79f618a53d872f809c24c59b666184f5da1e"
       },
       "reason": "Only the number of right splits changes. Taking the final component after at least one permitted split always returns the suffix following the last slash or the original string. Checked empty, repeated, leading, trailing and Unicode paths. Assumes ordinary strings and sufficient memory.",
       "renewal_evidence_sha256": "5ad8aa703f4ea2b77e0212ba2a46888b19ba51d3fd4a84c4c0530c86f5df481e",
@@ -2508,7 +2508,7 @@
       "reviewed_commit": "8bfa2fde26c5be9de539a094137ab365a02a0e90",
       "reviewer": "Repository owner",
       "source": "src/eda_studio/server.py",
-      "source_sha256": "3d85755929c01a04e9dd9e993d373879b005773a3a9aef8313f46e38c98ab70d",
+      "source_sha256": "b6c17a82d18cd29dfd45613db39e79f618a53d872f809c24c59b666184f5da1e",
       "state": "owner-approved",
       "supported_domain": "Ordinary Python strings, retaining the final component after the last slash.",
       "variant_sha256": "b03165d990426a26a919ba4c1738a9c22f7fa8ccb9e31bf6fc1a3d1d4874581a"
@@ -2527,7 +2527,7 @@
       "previous_reviewed_commit": null,
       "prior_source_sha256": "68df96f80d22aab9f4c361da51f93667b439595945d12fadd772d7b32ddef31d",
       "proof_dependency_fingerprints": {
-        "repo/src/eda_studio/server.py": "3d85755929c01a04e9dd9e993d373879b005773a3a9aef8313f46e38c98ab70d"
+        "repo/src/eda_studio/server.py": "b6c17a82d18cd29dfd45613db39e79f618a53d872f809c24c59b666184f5da1e"
       },
       "reason": "Only codec name case changes. The pinned Python codec registry resolves both names identically. Standard encoding and decoding, including BOM behavior, matched four Unicode fixtures. Excludes custom codecs.",
       "renewal_evidence_sha256": "5ad8aa703f4ea2b77e0212ba2a46888b19ba51d3fd4a84c4c0530c86f5df481e",
@@ -2535,7 +2535,7 @@
       "reviewed_commit": "8bfa2fde26c5be9de539a094137ab365a02a0e90",
       "reviewer": "Repository owner",
       "source": "src/eda_studio/server.py",
-      "source_sha256": "3d85755929c01a04e9dd9e993d373879b005773a3a9aef8313f46e38c98ab70d",
+      "source_sha256": "b6c17a82d18cd29dfd45613db39e79f618a53d872f809c24c59b666184f5da1e",
       "state": "owner-approved",
       "supported_domain": "Standard pinned Python codec registry only, with no overrides.",
       "variant_sha256": "11008ffb79dbffd586b70c0a8035acf9d1fcffb1d179efe7f461c98cbad38108"
@@ -2554,7 +2554,7 @@
       "previous_reviewed_commit": null,
       "prior_source_sha256": "68df96f80d22aab9f4c361da51f93667b439595945d12fadd772d7b32ddef31d",
       "proof_dependency_fingerprints": {
-        "repo/src/eda_studio/server.py": "3d85755929c01a04e9dd9e993d373879b005773a3a9aef8313f46e38c98ab70d"
+        "repo/src/eda_studio/server.py": "b6c17a82d18cd29dfd45613db39e79f618a53d872f809c24c59b666184f5da1e"
       },
       "reason": "Only codec name case changes. The pinned Python codec registry resolves both names identically. Standard encoding and decoding, including BOM behavior, matched four Unicode fixtures. Excludes custom codecs.",
       "renewal_evidence_sha256": "5ad8aa703f4ea2b77e0212ba2a46888b19ba51d3fd4a84c4c0530c86f5df481e",
@@ -2562,7 +2562,7 @@
       "reviewed_commit": "8bfa2fde26c5be9de539a094137ab365a02a0e90",
       "reviewer": "Repository owner",
       "source": "src/eda_studio/server.py",
-      "source_sha256": "3d85755929c01a04e9dd9e993d373879b005773a3a9aef8313f46e38c98ab70d",
+      "source_sha256": "b6c17a82d18cd29dfd45613db39e79f618a53d872f809c24c59b666184f5da1e",
       "state": "owner-approved",
       "supported_domain": "Standard pinned Python codec registry only, with no overrides.",
       "variant_sha256": "4cb6e4de20751cf51fd1bdba57e4ad8891745d08ce323b9a3e28347fa2f3e80e"
@@ -2581,7 +2581,7 @@
       "previous_reviewed_commit": null,
       "prior_source_sha256": "68df96f80d22aab9f4c361da51f93667b439595945d12fadd772d7b32ddef31d",
       "proof_dependency_fingerprints": {
-        "repo/src/eda_studio/server.py": "3d85755929c01a04e9dd9e993d373879b005773a3a9aef8313f46e38c98ab70d"
+        "repo/src/eda_studio/server.py": "b6c17a82d18cd29dfd45613db39e79f618a53d872f809c24c59b666184f5da1e"
       },
       "reason": "Only codec name case changes. The pinned Python codec registry resolves both names identically. Standard encoding and decoding, including BOM behavior, matched four Unicode fixtures. Excludes custom codecs.",
       "renewal_evidence_sha256": "5ad8aa703f4ea2b77e0212ba2a46888b19ba51d3fd4a84c4c0530c86f5df481e",
@@ -2589,7 +2589,7 @@
       "reviewed_commit": "8bfa2fde26c5be9de539a094137ab365a02a0e90",
       "reviewer": "Repository owner",
       "source": "src/eda_studio/server.py",
-      "source_sha256": "3d85755929c01a04e9dd9e993d373879b005773a3a9aef8313f46e38c98ab70d",
+      "source_sha256": "b6c17a82d18cd29dfd45613db39e79f618a53d872f809c24c59b666184f5da1e",
       "state": "owner-approved",
       "supported_domain": "Standard pinned Python codec registry only, with no overrides.",
       "variant_sha256": "3ccb034b4c20dfc576736aeaca85829ff56d158f9df242337070b67db8cd1b60"
@@ -2608,7 +2608,7 @@
       "previous_reviewed_commit": null,
       "prior_source_sha256": "68df96f80d22aab9f4c361da51f93667b439595945d12fadd772d7b32ddef31d",
       "proof_dependency_fingerprints": {
-        "repo/src/eda_studio/server.py": "3d85755929c01a04e9dd9e993d373879b005773a3a9aef8313f46e38c98ab70d"
+        "repo/src/eda_studio/server.py": "b6c17a82d18cd29dfd45613db39e79f618a53d872f809c24c59b666184f5da1e"
       },
       "reason": "Only codec name case changes. The pinned Python codec registry resolves both names identically. Standard encoding and decoding, including BOM behavior, matched four Unicode fixtures. Excludes custom codecs.",
       "renewal_evidence_sha256": "5ad8aa703f4ea2b77e0212ba2a46888b19ba51d3fd4a84c4c0530c86f5df481e",
@@ -2616,7 +2616,7 @@
       "reviewed_commit": "8bfa2fde26c5be9de539a094137ab365a02a0e90",
       "reviewer": "Repository owner",
       "source": "src/eda_studio/server.py",
-      "source_sha256": "3d85755929c01a04e9dd9e993d373879b005773a3a9aef8313f46e38c98ab70d",
+      "source_sha256": "b6c17a82d18cd29dfd45613db39e79f618a53d872f809c24c59b666184f5da1e",
       "state": "owner-approved",
       "supported_domain": "Standard pinned Python codec registry only, with no overrides.",
       "variant_sha256": "b60150099a746323e74daa5d18f17f94893cd5ee1eeed8950fb0544e674a803e"
@@ -4334,40 +4334,6 @@
       "state": "owner-approved",
       "supported_domain": "All supported inputs under the pinned Python parser.",
       "variant_sha256": "0ffd18abd41e44b9789229ab465ae7f94c4a25226a3ddac8614404517c7da2d8"
-    },
-    {
-      "current_witness_sha256": "d583e310a0c5c60f9b570c10c094127abcaed3ae23cc1c1dd3fa82a35ad0b20b",
-      "date": "2026-12-10",
-      "dependencies": "Pinned runtime, lock and candidate inputs identified by the recorded hashes.",
-      "diff": "--- src/eda_studio/server.py\n+++ src/eda_studio/server.py\n@@ -20,7 +20,7 @@\n             request = self._read_upload()\n             if request is None:\n                 return\n-            frame = read_csv_stream(StringIO(request.csv_text.lstrip(\"\\ufeff\")))\n+            frame = read_csv_stream(StringIO(request.csv_text.lstrip(\"\\uFEFF\")))\n             if request.target not in frame.columns:\n                 raise ValueError(\n                     f\"Target {request.target!r} not found. Available columns: {list(frame.columns)}\"\n",
-      "disposition": "equivalent",
-      "function": "DashboardHandler.do_POST",
-      "id": "M-173",
-      "mutation": "eda_studio.server.xǁDashboardHandlerǁdo_POST__mutmut_76",
-      "original_sha256": "239fe05adfbe44e93ba2f5e4f63294a357581180219f1c0ed7a8da7ade947b5a",
-      "owner_approval": "Explicit December 10 owner approval in this chat for the 42 exact proposals C-01 through C-42.",
-      "proof_dependency_fingerprints": {
-        "package/numpy/_core/_multiarray_umath.cpython-312-x86_64-linux-gnu.so": "1650f5b6a42b0022f9821b475725469237dbc77595f1d5c7ae7bbc0288002095",
-        "package/numpy/lib/__init__.py": "9983bd3542d050794af5c33999f9d6caedb36fc2c4c3184442b842fef757d92d",
-        "package/pandas/core/base.py": "7a6e35746f6ccab41759e186e5ff2ffee6e261f80ff460d97efc302cd335b09b",
-        "package/pandas/core/util/hashing.py": "2e562825f9fcd33d338f4c4db793f73d845514969f5c8ddb467498577eb502fb",
-        "repo/src/eda_studio/server.py": "3d85755929c01a04e9dd9e993d373879b005773a3a9aef8313f46e38c98ab70d",
-        "stdlib/json/__init__.py": "d5d41e2c29049515d295d81a6d40b4890fbec8d8482cfb401630f8ef2f77e4d5",
-        "stdlib/typing.py": "98317eb75a01ef6bc2c56b08685aea91ef9dbbfd7e0997c48192710ede971440"
-      },
-      "reason": "After aligning the generated declaration name, the complete Python syntax trees match, including decoded literal values. No executable expression changes.",
-      "reproduction": "From the repository root use PYTHONPATH=scripts with the pinned interpreter. Run probe_more.py and compare proof-next.json, then run review.py in the original evidence directory.",
-      "revalidate_if": "Recheck on any source, generated variant, domain, caller, test, toolchain or dependency change.",
-      "review_id": "C-42",
-      "review_packet_sha256": "5d2ef3dedacabd808eca4c4d4eeea86c2d53453b3fad6fb4c617806ed0b0ae66",
-      "reviewed_commit": "5291117027a482bf78124069e616c390708fe8c3",
-      "reviewed_context_sha256": "f4b69a959a76167cf130a393351d16d63a778a10f72ab9e13cb7b5175623c084",
-      "reviewer": "Repository owner",
-      "source": "src/eda_studio/server.py",
-      "source_sha256": "3d85755929c01a04e9dd9e993d373879b005773a3a9aef8313f46e38c98ab70d",
-      "state": "owner-approved",
-      "supported_domain": "All supported inputs under the pinned Python parser.",
-      "variant_sha256": "1ba66ea192908e0ac23fb0a74eaa2c41dc94dea950a25bafc7b3c9fa92d436e1"
     },
     {
       "current_witness_sha256": "1b64e49a7eb4b5e677fbfa7268ec2bfc922bdc61c981fb220c7ed35272216135",
@@ -7458,7 +7424,7 @@
         "package/pandas/core/util/hashing.py": "2e562825f9fcd33d338f4c4db793f73d845514969f5c8ddb467498577eb502fb",
         "package/sklearn/__init__.py": "66a78bb27706626c4cc8ef424a5479f6301204baacd85986e8002c16b751fef1",
         "package/sklearn/base.py": "ff5dd28da53337f80e92925542e6a07d1aa49cb325b7f5636cd9c56d5f26b44f",
-        "repo/src/eda_studio/server.py": "3d85755929c01a04e9dd9e993d373879b005773a3a9aef8313f46e38c98ab70d",
+        "repo/src/eda_studio/server.py": "b6c17a82d18cd29dfd45613db39e79f618a53d872f809c24c59b666184f5da1e",
         "stdlib/email/message.py": "dc5ce0616d34475bb83efb8277b57ce9d73c940fe6465726853d38ed26b6f153",
         "stdlib/inspect.py": "2cc3b3e41032cd523110607a7d7cad966106e58d0a4dc5869b20185a097213ad",
         "stdlib/json/__init__.py": "d5d41e2c29049515d295d81a6d40b4890fbec8d8482cfb401630f8ef2f77e4d5",
@@ -7474,7 +7440,7 @@
       "reviewed_context_sha256": "4ab75e6e406833e198d289218ef36d18ff2166a70c8653a2b3a6e03e9b800c17",
       "reviewer": "Repository owner",
       "source": "src/eda_studio/server.py",
-      "source_sha256": "3d85755929c01a04e9dd9e993d373879b005773a3a9aef8313f46e38c98ab70d",
+      "source_sha256": "b6c17a82d18cd29dfd45613db39e79f618a53d872f809c24c59b666184f5da1e",
       "state": "owner-approved",
       "supported_domain": "JSON object decoded to a standard dict",
       "variant_sha256": "2306db816a6c5d67538550415e66c3f80bfb7d933f068246499bd8a9e19628be"
@@ -7502,7 +7468,7 @@
         "package/pandas/core/util/hashing.py": "2e562825f9fcd33d338f4c4db793f73d845514969f5c8ddb467498577eb502fb",
         "package/sklearn/__init__.py": "66a78bb27706626c4cc8ef424a5479f6301204baacd85986e8002c16b751fef1",
         "package/sklearn/base.py": "ff5dd28da53337f80e92925542e6a07d1aa49cb325b7f5636cd9c56d5f26b44f",
-        "repo/src/eda_studio/server.py": "3d85755929c01a04e9dd9e993d373879b005773a3a9aef8313f46e38c98ab70d",
+        "repo/src/eda_studio/server.py": "b6c17a82d18cd29dfd45613db39e79f618a53d872f809c24c59b666184f5da1e",
         "stdlib/email/message.py": "dc5ce0616d34475bb83efb8277b57ce9d73c940fe6465726853d38ed26b6f153",
         "stdlib/inspect.py": "2cc3b3e41032cd523110607a7d7cad966106e58d0a4dc5869b20185a097213ad",
         "stdlib/json/__init__.py": "d5d41e2c29049515d295d81a6d40b4890fbec8d8482cfb401630f8ef2f77e4d5",
@@ -7518,7 +7484,7 @@
       "reviewed_context_sha256": "4ab75e6e406833e198d289218ef36d18ff2166a70c8653a2b3a6e03e9b800c17",
       "reviewer": "Repository owner",
       "source": "src/eda_studio/server.py",
-      "source_sha256": "3d85755929c01a04e9dd9e993d373879b005773a3a9aef8313f46e38c98ab70d",
+      "source_sha256": "b6c17a82d18cd29dfd45613db39e79f618a53d872f809c24c59b666184f5da1e",
       "state": "owner-approved",
       "supported_domain": "JSON object decoded to a standard dict",
       "variant_sha256": "c600363ec942be4ac8e73ccff1537061402d821393891a640fa59a1fd8a9fa0b"
@@ -7546,7 +7512,7 @@
         "package/pandas/core/util/hashing.py": "2e562825f9fcd33d338f4c4db793f73d845514969f5c8ddb467498577eb502fb",
         "package/sklearn/__init__.py": "66a78bb27706626c4cc8ef424a5479f6301204baacd85986e8002c16b751fef1",
         "package/sklearn/base.py": "ff5dd28da53337f80e92925542e6a07d1aa49cb325b7f5636cd9c56d5f26b44f",
-        "repo/src/eda_studio/server.py": "3d85755929c01a04e9dd9e993d373879b005773a3a9aef8313f46e38c98ab70d",
+        "repo/src/eda_studio/server.py": "b6c17a82d18cd29dfd45613db39e79f618a53d872f809c24c59b666184f5da1e",
         "stdlib/email/message.py": "dc5ce0616d34475bb83efb8277b57ce9d73c940fe6465726853d38ed26b6f153",
         "stdlib/inspect.py": "2cc3b3e41032cd523110607a7d7cad966106e58d0a4dc5869b20185a097213ad",
         "stdlib/json/__init__.py": "d5d41e2c29049515d295d81a6d40b4890fbec8d8482cfb401630f8ef2f77e4d5",
@@ -7562,7 +7528,7 @@
       "reviewed_context_sha256": "4ab75e6e406833e198d289218ef36d18ff2166a70c8653a2b3a6e03e9b800c17",
       "reviewer": "Repository owner",
       "source": "src/eda_studio/server.py",
-      "source_sha256": "3d85755929c01a04e9dd9e993d373879b005773a3a9aef8313f46e38c98ab70d",
+      "source_sha256": "b6c17a82d18cd29dfd45613db39e79f618a53d872f809c24c59b666184f5da1e",
       "state": "owner-approved",
       "supported_domain": "The server uses threading.BoundedSemaphore without a timeout",
       "variant_sha256": "7abb68c77a86a34aa296a3097f295cbf8e7926d694b2ebde708c94de8741076b"
@@ -7590,7 +7556,7 @@
         "package/pandas/core/util/hashing.py": "2e562825f9fcd33d338f4c4db793f73d845514969f5c8ddb467498577eb502fb",
         "package/sklearn/__init__.py": "66a78bb27706626c4cc8ef424a5479f6301204baacd85986e8002c16b751fef1",
         "package/sklearn/base.py": "ff5dd28da53337f80e92925542e6a07d1aa49cb325b7f5636cd9c56d5f26b44f",
-        "repo/src/eda_studio/server.py": "3d85755929c01a04e9dd9e993d373879b005773a3a9aef8313f46e38c98ab70d",
+        "repo/src/eda_studio/server.py": "b6c17a82d18cd29dfd45613db39e79f618a53d872f809c24c59b666184f5da1e",
         "stdlib/email/message.py": "dc5ce0616d34475bb83efb8277b57ce9d73c940fe6465726853d38ed26b6f153",
         "stdlib/inspect.py": "2cc3b3e41032cd523110607a7d7cad966106e58d0a4dc5869b20185a097213ad",
         "stdlib/json/__init__.py": "d5d41e2c29049515d295d81a6d40b4890fbec8d8482cfb401630f8ef2f77e4d5",
@@ -7606,7 +7572,7 @@
       "reviewed_context_sha256": "4ab75e6e406833e198d289218ef36d18ff2166a70c8653a2b3a6e03e9b800c17",
       "reviewer": "Repository owner",
       "source": "src/eda_studio/server.py",
-      "source_sha256": "3d85755929c01a04e9dd9e993d373879b005773a3a9aef8313f46e38c98ab70d",
+      "source_sha256": "b6c17a82d18cd29dfd45613db39e79f618a53d872f809c24c59b666184f5da1e",
       "state": "owner-approved",
       "supported_domain": "Pinned CPython JSON encoder using the existing report options",
       "variant_sha256": "b4e393b0a86f09da2ab51fc6914c9a40fb99e3c221afee31e4171eefaec74712"
@@ -7634,7 +7600,7 @@
         "package/pandas/core/util/hashing.py": "2e562825f9fcd33d338f4c4db793f73d845514969f5c8ddb467498577eb502fb",
         "package/sklearn/__init__.py": "66a78bb27706626c4cc8ef424a5479f6301204baacd85986e8002c16b751fef1",
         "package/sklearn/base.py": "ff5dd28da53337f80e92925542e6a07d1aa49cb325b7f5636cd9c56d5f26b44f",
-        "repo/src/eda_studio/server.py": "3d85755929c01a04e9dd9e993d373879b005773a3a9aef8313f46e38c98ab70d",
+        "repo/src/eda_studio/server.py": "b6c17a82d18cd29dfd45613db39e79f618a53d872f809c24c59b666184f5da1e",
         "stdlib/email/message.py": "dc5ce0616d34475bb83efb8277b57ce9d73c940fe6465726853d38ed26b6f153",
         "stdlib/inspect.py": "2cc3b3e41032cd523110607a7d7cad966106e58d0a4dc5869b20185a097213ad",
         "stdlib/json/__init__.py": "d5d41e2c29049515d295d81a6d40b4890fbec8d8482cfb401630f8ef2f77e4d5",
@@ -7650,7 +7616,7 @@
       "reviewed_context_sha256": "4ab75e6e406833e198d289218ef36d18ff2166a70c8653a2b3a6e03e9b800c17",
       "reviewer": "Repository owner",
       "source": "src/eda_studio/server.py",
-      "source_sha256": "3d85755929c01a04e9dd9e993d373879b005773a3a9aef8313f46e38c98ab70d",
+      "source_sha256": "b6c17a82d18cd29dfd45613db39e79f618a53d872f809c24c59b666184f5da1e",
       "state": "owner-approved",
       "supported_domain": "Pinned CPython JSON encoder using the existing report options",
       "variant_sha256": "794675e3dcb9a5de8a82b8f3efff8fd620968f3dce337cbd44b26237936066fa"
@@ -7678,7 +7644,7 @@
         "package/pandas/core/util/hashing.py": "2e562825f9fcd33d338f4c4db793f73d845514969f5c8ddb467498577eb502fb",
         "package/sklearn/__init__.py": "66a78bb27706626c4cc8ef424a5479f6301204baacd85986e8002c16b751fef1",
         "package/sklearn/base.py": "ff5dd28da53337f80e92925542e6a07d1aa49cb325b7f5636cd9c56d5f26b44f",
-        "repo/src/eda_studio/server.py": "3d85755929c01a04e9dd9e993d373879b005773a3a9aef8313f46e38c98ab70d",
+        "repo/src/eda_studio/server.py": "b6c17a82d18cd29dfd45613db39e79f618a53d872f809c24c59b666184f5da1e",
         "stdlib/email/message.py": "dc5ce0616d34475bb83efb8277b57ce9d73c940fe6465726853d38ed26b6f153",
         "stdlib/inspect.py": "2cc3b3e41032cd523110607a7d7cad966106e58d0a4dc5869b20185a097213ad",
         "stdlib/json/__init__.py": "d5d41e2c29049515d295d81a6d40b4890fbec8d8482cfb401630f8ef2f77e4d5",
@@ -7694,7 +7660,7 @@
       "reviewed_context_sha256": "4ab75e6e406833e198d289218ef36d18ff2166a70c8653a2b3a6e03e9b800c17",
       "reviewer": "Repository owner",
       "source": "src/eda_studio/server.py",
-      "source_sha256": "3d85755929c01a04e9dd9e993d373879b005773a3a9aef8313f46e38c98ab70d",
+      "source_sha256": "b6c17a82d18cd29dfd45613db39e79f618a53d872f809c24c59b666184f5da1e",
       "state": "owner-approved",
       "supported_domain": "Standard urllib parsing with the fixed HTTP scheme",
       "variant_sha256": "e06bc41d4cc88bc2cf5770114ea137b2e0f1399c98787ccd5f54546f26b9198a"
@@ -7722,7 +7688,7 @@
         "package/pandas/core/util/hashing.py": "2e562825f9fcd33d338f4c4db793f73d845514969f5c8ddb467498577eb502fb",
         "package/sklearn/__init__.py": "66a78bb27706626c4cc8ef424a5479f6301204baacd85986e8002c16b751fef1",
         "package/sklearn/base.py": "ff5dd28da53337f80e92925542e6a07d1aa49cb325b7f5636cd9c56d5f26b44f",
-        "repo/src/eda_studio/server.py": "3d85755929c01a04e9dd9e993d373879b005773a3a9aef8313f46e38c98ab70d",
+        "repo/src/eda_studio/server.py": "b6c17a82d18cd29dfd45613db39e79f618a53d872f809c24c59b666184f5da1e",
         "stdlib/email/message.py": "dc5ce0616d34475bb83efb8277b57ce9d73c940fe6465726853d38ed26b6f153",
         "stdlib/inspect.py": "2cc3b3e41032cd523110607a7d7cad966106e58d0a4dc5869b20185a097213ad",
         "stdlib/json/__init__.py": "d5d41e2c29049515d295d81a6d40b4890fbec8d8482cfb401630f8ef2f77e4d5",
@@ -7738,7 +7704,7 @@
       "reviewed_context_sha256": "4ab75e6e406833e198d289218ef36d18ff2166a70c8653a2b3a6e03e9b800c17",
       "reviewer": "Repository owner",
       "source": "src/eda_studio/server.py",
-      "source_sha256": "3d85755929c01a04e9dd9e993d373879b005773a3a9aef8313f46e38c98ab70d",
+      "source_sha256": "b6c17a82d18cd29dfd45613db39e79f618a53d872f809c24c59b666184f5da1e",
       "state": "owner-approved",
       "supported_domain": "Incoming standard-library HTTPMessage objects only",
       "variant_sha256": "a746aea6e10b31f77a69e631dc798857fb9e1e9a5338fe4ec72538eae575f4ca"
@@ -7766,7 +7732,7 @@
         "package/pandas/core/util/hashing.py": "2e562825f9fcd33d338f4c4db793f73d845514969f5c8ddb467498577eb502fb",
         "package/sklearn/__init__.py": "66a78bb27706626c4cc8ef424a5479f6301204baacd85986e8002c16b751fef1",
         "package/sklearn/base.py": "ff5dd28da53337f80e92925542e6a07d1aa49cb325b7f5636cd9c56d5f26b44f",
-        "repo/src/eda_studio/server.py": "3d85755929c01a04e9dd9e993d373879b005773a3a9aef8313f46e38c98ab70d",
+        "repo/src/eda_studio/server.py": "b6c17a82d18cd29dfd45613db39e79f618a53d872f809c24c59b666184f5da1e",
         "stdlib/email/message.py": "dc5ce0616d34475bb83efb8277b57ce9d73c940fe6465726853d38ed26b6f153",
         "stdlib/inspect.py": "2cc3b3e41032cd523110607a7d7cad966106e58d0a4dc5869b20185a097213ad",
         "stdlib/json/__init__.py": "d5d41e2c29049515d295d81a6d40b4890fbec8d8482cfb401630f8ef2f77e4d5",
@@ -7782,7 +7748,7 @@
       "reviewed_context_sha256": "4ab75e6e406833e198d289218ef36d18ff2166a70c8653a2b3a6e03e9b800c17",
       "reviewer": "Repository owner",
       "source": "src/eda_studio/server.py",
-      "source_sha256": "3d85755929c01a04e9dd9e993d373879b005773a3a9aef8313f46e38c98ab70d",
+      "source_sha256": "b6c17a82d18cd29dfd45613db39e79f618a53d872f809c24c59b666184f5da1e",
       "state": "owner-approved",
       "supported_domain": "Incoming standard-library HTTPMessage objects only",
       "variant_sha256": "960dd8007cd628af72613750ca7263520feecf94a23b2ecd23451809260747bf"
@@ -7810,7 +7776,7 @@
         "package/pandas/core/util/hashing.py": "2e562825f9fcd33d338f4c4db793f73d845514969f5c8ddb467498577eb502fb",
         "package/sklearn/__init__.py": "66a78bb27706626c4cc8ef424a5479f6301204baacd85986e8002c16b751fef1",
         "package/sklearn/base.py": "ff5dd28da53337f80e92925542e6a07d1aa49cb325b7f5636cd9c56d5f26b44f",
-        "repo/src/eda_studio/server.py": "3d85755929c01a04e9dd9e993d373879b005773a3a9aef8313f46e38c98ab70d",
+        "repo/src/eda_studio/server.py": "b6c17a82d18cd29dfd45613db39e79f618a53d872f809c24c59b666184f5da1e",
         "stdlib/email/message.py": "dc5ce0616d34475bb83efb8277b57ce9d73c940fe6465726853d38ed26b6f153",
         "stdlib/inspect.py": "2cc3b3e41032cd523110607a7d7cad966106e58d0a4dc5869b20185a097213ad",
         "stdlib/json/__init__.py": "d5d41e2c29049515d295d81a6d40b4890fbec8d8482cfb401630f8ef2f77e4d5",
@@ -7826,7 +7792,7 @@
       "reviewed_context_sha256": "4ab75e6e406833e198d289218ef36d18ff2166a70c8653a2b3a6e03e9b800c17",
       "reviewer": "Repository owner",
       "source": "src/eda_studio/server.py",
-      "source_sha256": "3d85755929c01a04e9dd9e993d373879b005773a3a9aef8313f46e38c98ab70d",
+      "source_sha256": "b6c17a82d18cd29dfd45613db39e79f618a53d872f809c24c59b666184f5da1e",
       "state": "owner-approved",
       "supported_domain": "Incoming standard-library HTTPMessage objects only",
       "variant_sha256": "1c3b01e030597ffc7818678142f60f43e0df670043fba11c8d424151a747afbe"
@@ -7854,7 +7820,7 @@
         "package/pandas/core/util/hashing.py": "2e562825f9fcd33d338f4c4db793f73d845514969f5c8ddb467498577eb502fb",
         "package/sklearn/__init__.py": "66a78bb27706626c4cc8ef424a5479f6301204baacd85986e8002c16b751fef1",
         "package/sklearn/base.py": "ff5dd28da53337f80e92925542e6a07d1aa49cb325b7f5636cd9c56d5f26b44f",
-        "repo/src/eda_studio/server.py": "3d85755929c01a04e9dd9e993d373879b005773a3a9aef8313f46e38c98ab70d",
+        "repo/src/eda_studio/server.py": "b6c17a82d18cd29dfd45613db39e79f618a53d872f809c24c59b666184f5da1e",
         "stdlib/email/message.py": "dc5ce0616d34475bb83efb8277b57ce9d73c940fe6465726853d38ed26b6f153",
         "stdlib/inspect.py": "2cc3b3e41032cd523110607a7d7cad966106e58d0a4dc5869b20185a097213ad",
         "stdlib/json/__init__.py": "d5d41e2c29049515d295d81a6d40b4890fbec8d8482cfb401630f8ef2f77e4d5",
@@ -7870,7 +7836,7 @@
       "reviewed_context_sha256": "4ab75e6e406833e198d289218ef36d18ff2166a70c8653a2b3a6e03e9b800c17",
       "reviewer": "Repository owner",
       "source": "src/eda_studio/server.py",
-      "source_sha256": "3d85755929c01a04e9dd9e993d373879b005773a3a9aef8313f46e38c98ab70d",
+      "source_sha256": "b6c17a82d18cd29dfd45613db39e79f618a53d872f809c24c59b666184f5da1e",
       "state": "owner-approved",
       "supported_domain": "Incoming standard-library HTTPMessage objects only",
       "variant_sha256": "db1a3dda3f34bc0a8b49289f443426b4e5e7bdca927bb672bbeb0070781b945e"
@@ -7898,7 +7864,7 @@
         "package/pandas/core/util/hashing.py": "2e562825f9fcd33d338f4c4db793f73d845514969f5c8ddb467498577eb502fb",
         "package/sklearn/__init__.py": "66a78bb27706626c4cc8ef424a5479f6301204baacd85986e8002c16b751fef1",
         "package/sklearn/base.py": "ff5dd28da53337f80e92925542e6a07d1aa49cb325b7f5636cd9c56d5f26b44f",
-        "repo/src/eda_studio/server.py": "3d85755929c01a04e9dd9e993d373879b005773a3a9aef8313f46e38c98ab70d",
+        "repo/src/eda_studio/server.py": "b6c17a82d18cd29dfd45613db39e79f618a53d872f809c24c59b666184f5da1e",
         "stdlib/email/message.py": "dc5ce0616d34475bb83efb8277b57ce9d73c940fe6465726853d38ed26b6f153",
         "stdlib/inspect.py": "2cc3b3e41032cd523110607a7d7cad966106e58d0a4dc5869b20185a097213ad",
         "stdlib/json/__init__.py": "d5d41e2c29049515d295d81a6d40b4890fbec8d8482cfb401630f8ef2f77e4d5",
@@ -7914,7 +7880,7 @@
       "reviewed_context_sha256": "4ab75e6e406833e198d289218ef36d18ff2166a70c8653a2b3a6e03e9b800c17",
       "reviewer": "Repository owner",
       "source": "src/eda_studio/server.py",
-      "source_sha256": "3d85755929c01a04e9dd9e993d373879b005773a3a9aef8313f46e38c98ab70d",
+      "source_sha256": "b6c17a82d18cd29dfd45613db39e79f618a53d872f809c24c59b666184f5da1e",
       "state": "owner-approved",
       "supported_domain": "Standard HTTPMessage and the current exact local hostname allowlist",
       "variant_sha256": "20aef10799d520d1c5ca9cc500e2b493e08fc7e687c404b943d0a7fd41f03f09"
@@ -7942,7 +7908,7 @@
         "package/pandas/core/util/hashing.py": "2e562825f9fcd33d338f4c4db793f73d845514969f5c8ddb467498577eb502fb",
         "package/sklearn/__init__.py": "66a78bb27706626c4cc8ef424a5479f6301204baacd85986e8002c16b751fef1",
         "package/sklearn/base.py": "ff5dd28da53337f80e92925542e6a07d1aa49cb325b7f5636cd9c56d5f26b44f",
-        "repo/src/eda_studio/server.py": "3d85755929c01a04e9dd9e993d373879b005773a3a9aef8313f46e38c98ab70d",
+        "repo/src/eda_studio/server.py": "b6c17a82d18cd29dfd45613db39e79f618a53d872f809c24c59b666184f5da1e",
         "stdlib/email/message.py": "dc5ce0616d34475bb83efb8277b57ce9d73c940fe6465726853d38ed26b6f153",
         "stdlib/inspect.py": "2cc3b3e41032cd523110607a7d7cad966106e58d0a4dc5869b20185a097213ad",
         "stdlib/json/__init__.py": "d5d41e2c29049515d295d81a6d40b4890fbec8d8482cfb401630f8ef2f77e4d5",
@@ -7958,7 +7924,7 @@
       "reviewed_context_sha256": "4ab75e6e406833e198d289218ef36d18ff2166a70c8653a2b3a6e03e9b800c17",
       "reviewer": "Repository owner",
       "source": "src/eda_studio/server.py",
-      "source_sha256": "3d85755929c01a04e9dd9e993d373879b005773a3a9aef8313f46e38c98ab70d",
+      "source_sha256": "b6c17a82d18cd29dfd45613db39e79f618a53d872f809c24c59b666184f5da1e",
       "state": "owner-approved",
       "supported_domain": "Incoming standard-library HTTPMessage objects only",
       "variant_sha256": "fe358e954de729b975c0777a6f74256ff9d07ef3ba96093f0bdf1fe1fa7c2b54"
@@ -7986,7 +7952,7 @@
         "package/pandas/core/util/hashing.py": "2e562825f9fcd33d338f4c4db793f73d845514969f5c8ddb467498577eb502fb",
         "package/sklearn/__init__.py": "66a78bb27706626c4cc8ef424a5479f6301204baacd85986e8002c16b751fef1",
         "package/sklearn/base.py": "ff5dd28da53337f80e92925542e6a07d1aa49cb325b7f5636cd9c56d5f26b44f",
-        "repo/src/eda_studio/server.py": "3d85755929c01a04e9dd9e993d373879b005773a3a9aef8313f46e38c98ab70d",
+        "repo/src/eda_studio/server.py": "b6c17a82d18cd29dfd45613db39e79f618a53d872f809c24c59b666184f5da1e",
         "stdlib/email/message.py": "dc5ce0616d34475bb83efb8277b57ce9d73c940fe6465726853d38ed26b6f153",
         "stdlib/inspect.py": "2cc3b3e41032cd523110607a7d7cad966106e58d0a4dc5869b20185a097213ad",
         "stdlib/json/__init__.py": "d5d41e2c29049515d295d81a6d40b4890fbec8d8482cfb401630f8ef2f77e4d5",
@@ -8002,142 +7968,10 @@
       "reviewed_context_sha256": "4ab75e6e406833e198d289218ef36d18ff2166a70c8653a2b3a6e03e9b800c17",
       "reviewer": "Repository owner",
       "source": "src/eda_studio/server.py",
-      "source_sha256": "3d85755929c01a04e9dd9e993d373879b005773a3a9aef8313f46e38c98ab70d",
+      "source_sha256": "b6c17a82d18cd29dfd45613db39e79f618a53d872f809c24c59b666184f5da1e",
       "state": "owner-approved",
       "supported_domain": "Incoming standard-library HTTPMessage objects only",
       "variant_sha256": "2dc5a737213eee1fc4359b49f21c7f3b4ed69176e494074e7440560b3d351e2e"
-    },
-    {
-      "current_witness_sha256": "5255833afa52e607dc3a4d1fc4167effb70794309df27078c4384d6521c7e6a7",
-      "date": "2026-12-10",
-      "dependencies": "Exact pinned interpreter, locked environment and candidate sources identified by the proof context and dependency hashes.",
-      "diff": "--- src/eda_studio/server.py\n+++ src/eda_studio/server.py\n@@ -4,7 +4,7 @@\n             self._json(403, {\"error\": \"Non-local request rejected.\"})\n             return\n         if self.headers.get_content_type() != \"application/json\" or self.headers.get_all(\n-            \"Transfer-Encoding\"\n+            \"transfer-encoding\"\n         ):\n             self._json(415, {\"error\": \"Expected a JSON request with Content-Length.\"})\n             return\n",
-      "disposition": "equivalent",
-      "function": "DashboardHandler.do_POST",
-      "id": "M-256",
-      "mutation": "eda_studio.server.xǁDashboardHandlerǁdo_POST__mutmut_18",
-      "original_sha256": "239fe05adfbe44e93ba2f5e4f63294a357581180219f1c0ed7a8da7ade947b5a",
-      "owner_approval": "Explicit December 10 owner approval in this chat for the 85 exact proposals R-001 through R-085.",
-      "proof_dependency_fingerprints": {
-        "archive/approved-p0-continuation/probe_more.py": "875003f401a3b1308ca1feff5fd48990c0eb5d4e9f7dd3c0b644913818c97428",
-        "archive/critical-204/compare.py": "1c34e96380d4be7875ee1c1d9dbdb830c5aeaf993580e06e471283b5e44d2589",
-        "archive/critical-204/expressions.py": "7e60215cf1ed2f68804441ee71a827bade06f14000446f249a205c9122504e10",
-        "archive/critical-204/premises.py": "18f2de38819cca586818b62a4539b66918214ae5bc3a133ea316517a31b7e59a",
-        "package/numpy/_core/_multiarray_umath.cpython-312-x86_64-linux-gnu.so": "1650f5b6a42b0022f9821b475725469237dbc77595f1d5c7ae7bbc0288002095",
-        "package/pandas/core/algorithms.py": "81c3fa0ab6e1cae7f4e50e762dabfce1b907b700ac632cd0153f1115fa4b583e",
-        "package/pandas/core/frame.py": "f2edd11fa07e96db34e0d006025b9b66200f67ebe016c1e011dd23ec173dec5b",
-        "package/pandas/core/series.py": "adc3e9aa7d5b5181c63dfddab0050ecd78bee0b32b81c91aeb27d1fc27dce429",
-        "package/pandas/core/util/hashing.py": "2e562825f9fcd33d338f4c4db793f73d845514969f5c8ddb467498577eb502fb",
-        "package/sklearn/__init__.py": "66a78bb27706626c4cc8ef424a5479f6301204baacd85986e8002c16b751fef1",
-        "package/sklearn/base.py": "ff5dd28da53337f80e92925542e6a07d1aa49cb325b7f5636cd9c56d5f26b44f",
-        "repo/src/eda_studio/server.py": "3d85755929c01a04e9dd9e993d373879b005773a3a9aef8313f46e38c98ab70d",
-        "stdlib/email/message.py": "dc5ce0616d34475bb83efb8277b57ce9d73c940fe6465726853d38ed26b6f153",
-        "stdlib/inspect.py": "2cc3b3e41032cd523110607a7d7cad966106e58d0a4dc5869b20185a097213ad",
-        "stdlib/json/__init__.py": "d5d41e2c29049515d295d81a6d40b4890fbec8d8482cfb401630f8ef2f77e4d5",
-        "stdlib/threading.py": "b78e89d69dd1246405d80c0136506b90102eea1bf1d7dfe0782cca68f7570a7b",
-        "stdlib/urllib/parse.py": "2582309acd08b572a7b80b22c2d976cdc42be417503a12afce2d129498456ae8"
-      },
-      "reason": "get and get_all compare field names case-insensitively. Missing defaults, duplicate ordering and values are preserved. This proof covers incoming lookups only.",
-      "reproduction": "Run premises.py, compare.py and expressions.py from their original evidence directory with the pinned interpreter and scripts plus the prior approved-p0-continuation directory on PYTHONPATH. Inspect the exact diff and full worker witness. The paired_cases field counts whole-function comparisons. The expression_cases field counts isolated changed calls and their relevant outcome.",
-      "revalidate_if": "Recheck on changes to callers, input domain, source, generated identity, dependency behavior, runtime or tests.",
-      "review_id": "R-083",
-      "review_packet_sha256": "09c10e5a4cb555456503c96301df60a4d3c52cb423391e6b3f4869091ab2858d",
-      "reviewed_commit": "b6628cf4d6a6dff34a6125725a8ae9febe9244ad",
-      "reviewed_context_sha256": "4ab75e6e406833e198d289218ef36d18ff2166a70c8653a2b3a6e03e9b800c17",
-      "reviewer": "Repository owner",
-      "source": "src/eda_studio/server.py",
-      "source_sha256": "3d85755929c01a04e9dd9e993d373879b005773a3a9aef8313f46e38c98ab70d",
-      "state": "owner-approved",
-      "supported_domain": "Incoming standard-library HTTPMessage objects only",
-      "variant_sha256": "80f1ccb4ea7411bfe169839e96201c364a046f002f46f9521e2db29e7c2b60b9"
-    },
-    {
-      "current_witness_sha256": "2d76f9518930414866caf49da402bcd52ec2bba8467cf1c126c20cff65604ca8",
-      "date": "2026-12-10",
-      "dependencies": "Exact pinned interpreter, locked environment and candidate sources identified by the proof context and dependency hashes.",
-      "diff": "--- src/eda_studio/server.py\n+++ src/eda_studio/server.py\n@@ -4,7 +4,7 @@\n             self._json(403, {\"error\": \"Non-local request rejected.\"})\n             return\n         if self.headers.get_content_type() != \"application/json\" or self.headers.get_all(\n-            \"Transfer-Encoding\"\n+            \"TRANSFER-ENCODING\"\n         ):\n             self._json(415, {\"error\": \"Expected a JSON request with Content-Length.\"})\n             return\n",
-      "disposition": "equivalent",
-      "function": "DashboardHandler.do_POST",
-      "id": "M-257",
-      "mutation": "eda_studio.server.xǁDashboardHandlerǁdo_POST__mutmut_19",
-      "original_sha256": "239fe05adfbe44e93ba2f5e4f63294a357581180219f1c0ed7a8da7ade947b5a",
-      "owner_approval": "Explicit December 10 owner approval in this chat for the 85 exact proposals R-001 through R-085.",
-      "proof_dependency_fingerprints": {
-        "archive/approved-p0-continuation/probe_more.py": "875003f401a3b1308ca1feff5fd48990c0eb5d4e9f7dd3c0b644913818c97428",
-        "archive/critical-204/compare.py": "1c34e96380d4be7875ee1c1d9dbdb830c5aeaf993580e06e471283b5e44d2589",
-        "archive/critical-204/expressions.py": "7e60215cf1ed2f68804441ee71a827bade06f14000446f249a205c9122504e10",
-        "archive/critical-204/premises.py": "18f2de38819cca586818b62a4539b66918214ae5bc3a133ea316517a31b7e59a",
-        "package/numpy/_core/_multiarray_umath.cpython-312-x86_64-linux-gnu.so": "1650f5b6a42b0022f9821b475725469237dbc77595f1d5c7ae7bbc0288002095",
-        "package/pandas/core/algorithms.py": "81c3fa0ab6e1cae7f4e50e762dabfce1b907b700ac632cd0153f1115fa4b583e",
-        "package/pandas/core/frame.py": "f2edd11fa07e96db34e0d006025b9b66200f67ebe016c1e011dd23ec173dec5b",
-        "package/pandas/core/series.py": "adc3e9aa7d5b5181c63dfddab0050ecd78bee0b32b81c91aeb27d1fc27dce429",
-        "package/pandas/core/util/hashing.py": "2e562825f9fcd33d338f4c4db793f73d845514969f5c8ddb467498577eb502fb",
-        "package/sklearn/__init__.py": "66a78bb27706626c4cc8ef424a5479f6301204baacd85986e8002c16b751fef1",
-        "package/sklearn/base.py": "ff5dd28da53337f80e92925542e6a07d1aa49cb325b7f5636cd9c56d5f26b44f",
-        "repo/src/eda_studio/server.py": "3d85755929c01a04e9dd9e993d373879b005773a3a9aef8313f46e38c98ab70d",
-        "stdlib/email/message.py": "dc5ce0616d34475bb83efb8277b57ce9d73c940fe6465726853d38ed26b6f153",
-        "stdlib/inspect.py": "2cc3b3e41032cd523110607a7d7cad966106e58d0a4dc5869b20185a097213ad",
-        "stdlib/json/__init__.py": "d5d41e2c29049515d295d81a6d40b4890fbec8d8482cfb401630f8ef2f77e4d5",
-        "stdlib/threading.py": "b78e89d69dd1246405d80c0136506b90102eea1bf1d7dfe0782cca68f7570a7b",
-        "stdlib/urllib/parse.py": "2582309acd08b572a7b80b22c2d976cdc42be417503a12afce2d129498456ae8"
-      },
-      "reason": "get and get_all compare field names case-insensitively. Missing defaults, duplicate ordering and values are preserved. This proof covers incoming lookups only.",
-      "reproduction": "Run premises.py, compare.py and expressions.py from their original evidence directory with the pinned interpreter and scripts plus the prior approved-p0-continuation directory on PYTHONPATH. Inspect the exact diff and full worker witness. The paired_cases field counts whole-function comparisons. The expression_cases field counts isolated changed calls and their relevant outcome.",
-      "revalidate_if": "Recheck on changes to callers, input domain, source, generated identity, dependency behavior, runtime or tests.",
-      "review_id": "R-084",
-      "review_packet_sha256": "09c10e5a4cb555456503c96301df60a4d3c52cb423391e6b3f4869091ab2858d",
-      "reviewed_commit": "b6628cf4d6a6dff34a6125725a8ae9febe9244ad",
-      "reviewed_context_sha256": "4ab75e6e406833e198d289218ef36d18ff2166a70c8653a2b3a6e03e9b800c17",
-      "reviewer": "Repository owner",
-      "source": "src/eda_studio/server.py",
-      "source_sha256": "3d85755929c01a04e9dd9e993d373879b005773a3a9aef8313f46e38c98ab70d",
-      "state": "owner-approved",
-      "supported_domain": "Incoming standard-library HTTPMessage objects only",
-      "variant_sha256": "cc760bc2f42000f72864bf7121c2aa42cec33441ee0ff0a8a39cde6e2a4d1d0f"
-    },
-    {
-      "current_witness_sha256": "cbb5c6c317fe980fa1f091d2fd33f3829cb96cc3f7c4ef2201b7a5b0196ad15c",
-      "date": "2026-12-10",
-      "dependencies": "Exact pinned interpreter, locked environment and candidate sources identified by the proof context and dependency hashes.",
-      "diff": "--- src/eda_studio/server.py\n+++ src/eda_studio/server.py\n@@ -12,7 +12,7 @@\n         if path not in {\"/api/analyze\", \"/api/benchmark\"}:\n             self._json(404, {\"error\": \"Unknown API endpoint.\"})\n             return\n-        if not self.benchmark_lock.acquire(blocking=False):\n+        if not self.benchmark_lock.acquire(blocking=None):\n             self._json(503, {\"error\": \"An analysis or benchmark is already in progress.\"})\n             return\n         operation = \"benchmark\" if path == \"/api/benchmark\" else \"analysis\"\n",
-      "disposition": "equivalent",
-      "function": "DashboardHandler.do_POST",
-      "id": "M-258",
-      "mutation": "eda_studio.server.xǁDashboardHandlerǁdo_POST__mutmut_48",
-      "original_sha256": "239fe05adfbe44e93ba2f5e4f63294a357581180219f1c0ed7a8da7ade947b5a",
-      "owner_approval": "Explicit December 10 owner approval in this chat for the 85 exact proposals R-001 through R-085.",
-      "proof_dependency_fingerprints": {
-        "archive/approved-p0-continuation/probe_more.py": "875003f401a3b1308ca1feff5fd48990c0eb5d4e9f7dd3c0b644913818c97428",
-        "archive/critical-204/compare.py": "1c34e96380d4be7875ee1c1d9dbdb830c5aeaf993580e06e471283b5e44d2589",
-        "archive/critical-204/expressions.py": "7e60215cf1ed2f68804441ee71a827bade06f14000446f249a205c9122504e10",
-        "archive/critical-204/premises.py": "18f2de38819cca586818b62a4539b66918214ae5bc3a133ea316517a31b7e59a",
-        "package/numpy/_core/_multiarray_umath.cpython-312-x86_64-linux-gnu.so": "1650f5b6a42b0022f9821b475725469237dbc77595f1d5c7ae7bbc0288002095",
-        "package/pandas/core/algorithms.py": "81c3fa0ab6e1cae7f4e50e762dabfce1b907b700ac632cd0153f1115fa4b583e",
-        "package/pandas/core/frame.py": "f2edd11fa07e96db34e0d006025b9b66200f67ebe016c1e011dd23ec173dec5b",
-        "package/pandas/core/series.py": "adc3e9aa7d5b5181c63dfddab0050ecd78bee0b32b81c91aeb27d1fc27dce429",
-        "package/pandas/core/util/hashing.py": "2e562825f9fcd33d338f4c4db793f73d845514969f5c8ddb467498577eb502fb",
-        "package/sklearn/__init__.py": "66a78bb27706626c4cc8ef424a5479f6301204baacd85986e8002c16b751fef1",
-        "package/sklearn/base.py": "ff5dd28da53337f80e92925542e6a07d1aa49cb325b7f5636cd9c56d5f26b44f",
-        "repo/src/eda_studio/server.py": "3d85755929c01a04e9dd9e993d373879b005773a3a9aef8313f46e38c98ab70d",
-        "stdlib/email/message.py": "dc5ce0616d34475bb83efb8277b57ce9d73c940fe6465726853d38ed26b6f153",
-        "stdlib/inspect.py": "2cc3b3e41032cd523110607a7d7cad966106e58d0a4dc5869b20185a097213ad",
-        "stdlib/json/__init__.py": "d5d41e2c29049515d295d81a6d40b4890fbec8d8482cfb401630f8ef2f77e4d5",
-        "stdlib/threading.py": "b78e89d69dd1246405d80c0136506b90102eea1bf1d7dfe0782cca68f7570a7b",
-        "stdlib/urllib/parse.py": "2582309acd08b572a7b80b22c2d976cdc42be417503a12afce2d129498456ae8"
-      },
-      "reason": "The native acquire implementation converts the blocking argument to a truth value. None and False both acquire a free lock immediately and fail immediately for an occupied lock.",
-      "reproduction": "Run premises.py, compare.py and expressions.py from their original evidence directory with the pinned interpreter and scripts plus the prior approved-p0-continuation directory on PYTHONPATH. Inspect the exact diff and full worker witness. The paired_cases field counts whole-function comparisons. The expression_cases field counts isolated changed calls and their relevant outcome.",
-      "revalidate_if": "Recheck on changes to callers, input domain, source, generated identity, dependency behavior, runtime or tests.",
-      "review_id": "R-085",
-      "review_packet_sha256": "09c10e5a4cb555456503c96301df60a4d3c52cb423391e6b3f4869091ab2858d",
-      "reviewed_commit": "b6628cf4d6a6dff34a6125725a8ae9febe9244ad",
-      "reviewed_context_sha256": "4ab75e6e406833e198d289218ef36d18ff2166a70c8653a2b3a6e03e9b800c17",
-      "reviewer": "Repository owner",
-      "source": "src/eda_studio/server.py",
-      "source_sha256": "3d85755929c01a04e9dd9e993d373879b005773a3a9aef8313f46e38c98ab70d",
-      "state": "owner-approved",
-      "supported_domain": "Pinned CPython native lock and omitted timeout",
-      "variant_sha256": "d65962aed9abf8604b48c87bba7868c982d73b73df6b4b8d32568e84cc898de0"
     },
     {
       "current_witness_sha256": "d502285e8a8b8ab7ff0e7a4339af9af0a09c6c7f7fb8aa7b88825e3984170c26",
@@ -8359,43 +8193,6 @@
       "state": "owner-approved",
       "supported_domain": "Numeric diagnostic pairs produced by prepare_analysis_frame.",
       "variant_sha256": "d893fea5dfff44c3bcc711082d9c7f5727e0410c7d402548e070811fe8f054e6"
-    },
-    {
-      "current_witness_sha256": "9467334cce76ed18fc7febe317ea0233eeca3992b1771a1fc54362e31b14baa0",
-      "date": "2026-12-11",
-      "dependencies": "Pinned interpreter, lock, source hashes and reviewed dependency files are bound to this proposal.",
-      "diff": "--- src/eda_studio/server.py\n+++ src/eda_studio/server.py\n@@ -15,7 +15,7 @@\n         if not self.benchmark_lock.acquire(blocking=False):\n             self._json(503, {\"error\": \"An analysis or benchmark is already in progress.\"})\n             return\n-        operation = \"benchmark\" if path == \"/api/benchmark\" else \"analysis\"\n+        operation = \"BENCHMARK\" if path == \"/api/benchmark\" else \"analysis\"\n         try:\n             request = self._read_upload()\n             if request is None:\n",
-      "disposition": "equivalent",
-      "function": "DashboardHandler.do_POST",
-      "id": "M-267",
-      "mutation": "eda_studio.server.xǁDashboardHandlerǁdo_POST__mutmut_62",
-      "original_sha256": "239fe05adfbe44e93ba2f5e4f63294a357581180219f1c0ed7a8da7ade947b5a",
-      "owner_approval": "Repository owner explicitly approved EQ-009 in the December 11 chat. Sealed equivalence packet SHA-256 d3160d68b8eba789b5726a74b9fc1b10e3e5311d447321f58d7bf2e96bf00681.",
-      "proof_dependency_fingerprints": {
-        "archive/critical-113/review-evidence.json": "95c7de5d10411952f9d890989a66bc185b16e606b340bc6ff22aaffce4f8a0dd",
-        "archive/critical-113/review113.py": "48dd91a455b3c40677751c738150ca3f00c3db772bfd203f981e75c4d46ec8b4",
-        "archive/critical-113/science.json": "d1c2700b694d533c3cfa1083990279e0c15106e64e4135dd3e17e96f884e4a20",
-        "archive/critical-113/science.py": "136602f5cefc90b907719a894b25d5b6d28382374a9cce41855e07c6c5e82834",
-        "archive/critical-113/worker.json": "0a8547d402ba357bdd19fcba6bae2c89542028d7718534aad0f313be7f48a9b5",
-        "archive/critical-113/worker_review.py": "fa5d720c23fa48253fca6010e9da3990f29f96f54c47af54b7a800fdb42c6153",
-        "package/numpy/_core/_multiarray_umath.cpython-312-x86_64-linux-gnu.so": "1650f5b6a42b0022f9821b475725469237dbc77595f1d5c7ae7bbc0288002095",
-        "package/pandas/core/frame.py": "f2edd11fa07e96db34e0d006025b9b66200f67ebe016c1e011dd23ec173dec5b",
-        "package/pandas/core/series.py": "adc3e9aa7d5b5181c63dfddab0050ecd78bee0b32b81c91aeb27d1fc27dce429",
-        "repo/src/eda_studio/server.py": "3d85755929c01a04e9dd9e993d373879b005773a3a9aef8313f46e38c98ab70d"
-      },
-      "reason": "Both strings select the benchmark branch and produce the identical capitalized name in its failure response. These are the only reads of the selector.",
-      "reproduction": "Use the archived exact diff, candidate, full worker witness, and local review113.py. Scientific comparisons are in science.json and worker failure comparisons in worker.json.",
-      "revalidate_if": "Recheck when caller, supported domain, behavior, generated variant, runtime, dependencies or tests change.",
-      "review_id": "EQ-009",
-      "review_packet_sha256": "d3160d68b8eba789b5726a74b9fc1b10e3e5311d447321f58d7bf2e96bf00681",
-      "reviewed_commit": "1e6bfadf1974b29ac19b76ab6e5b818e2912f5a7",
-      "reviewed_context_sha256": "db8b86f8c9348a1b8796ccce54d8a9ffadcf4cb000aeb0d1dfda883d4aa05020",
-      "reviewer": "Repository owner",
-      "source": "src/eda_studio/server.py",
-      "source_sha256": "3d85755929c01a04e9dd9e993d373879b005773a3a9aef8313f46e38c98ab70d",
-      "state": "owner-approved",
-      "supported_domain": "The private operation selector in the existing HTTP dispatch path.",
-      "variant_sha256": "20747b61b21370a6ebe152fe88bb29b535d49359be1c7b5c490f9e57d5db6ae9"
     },
     {
       "date": "2026-12-12",
@@ -9801,10 +9598,48 @@
       "state": "owner-approved",
       "supported_domain": "Verified EDA Studio DataFrame and benchmark contracts in Scientific and Product Requirements v1.0.2. Standard NumPy and pandas objects on the reviewed Linux runtime.",
       "variant_sha256": "3eb757eb9013064dbd06ade786afb13c5849b4be2501a7e706fe4f2616bb9921"
+    },
+    {
+      "date": "2026-12-12",
+      "dependencies": "CPython 3.12.1, pandas 2.3.3 Series.to_numpy, NumPy 2.5.5 native binary64 conversion, scikit-learn 1.9.1 mutual information estimator, locked scaling and caller paths.",
+      "diff": "--- src/eda_studio/diagnostics/associations.py\n+++ src/eda_studio/diagnostics/associations.py\n@@ -51,7 +51,7 @@\n         )\n     else:\n         scaled_y, _ = scale_extreme_series(numeric_series(y))\n-        y_values = scaled_y.to_numpy(dtype=float)\n+        y_values = scaled_y.to_numpy(dtype=None)\n         scores = mutual_info_regression(\n             matrix,\n             y_values,\n",
+      "disposition": "equivalent",
+      "function": "mutual_information_scores",
+      "id": "MI-106",
+      "mutation": "eda_studio.diagnostics.associations.x_mutual_information_scores__mutmut_106",
+      "original_sha256": "f16fe1001ee24588ee9d68abf12378ea560b02d0e72179abfc3852f2744795ff",
+      "owner_approval": "Foundation Closure, December 12 2026, section 6.1, exact MI-106 only. review/cases.json SHA-256 203b7bfbd06891a53f255923eb552221dce113dfb4536fb483753427ee7662bc",
+      "proof_dependency_fingerprints": {
+        "package/numpy/_core/_multiarray_umath.cpython-312-x86_64-linux-gnu.so": "1650f5b6a42b0022f9821b475725469237dbc77595f1d5c7ae7bbc0288002095",
+        "package/pandas/core/arrays/_utils.py": "466c0ecbac4d86067ad6a9a4fcf167439b16f9156b90e86c97802f432a8eb806",
+        "package/pandas/core/arrays/masked.py": "a9aedf24209246efea9c660cd9c8bbdcccd7bf9eb07fd4372131a2ff1369f2f5",
+        "package/pandas/core/base.py": "7a6e35746f6ccab41759e186e5ff2ffee6e261f80ff460d97efc302cd335b09b",
+        "package/pandas/core/frame.py": "f2edd11fa07e96db34e0d006025b9b66200f67ebe016c1e011dd23ec173dec5b",
+        "package/pandas/core/series.py": "adc3e9aa7d5b5181c63dfddab0050ecd78bee0b32b81c91aeb27d1fc27dce429",
+        "package/sklearn/feature_selection/_mutual_info.py": "46107a6798d39706502e0ced45119ab6a805e1baacad13edd4660f5401207838",
+        "repo/src/eda_studio/data/schema.py": "e4f42c9f34e59062604cc984b0d2babc72250229fd10010cfc745df7d2bef8f6",
+        "repo/src/eda_studio/diagnostics/associations.py": "6787ddbba2d1158fb928a504eecaf5a5c0366e873efe5128df33a6c24544cad9",
+        "repo/src/eda_studio/diagnostics/distributions.py": "5a489bfadb6b8f59b264dfc82ec0ea4ef932973f5953ec4fc9ddf2861734627b",
+        "repo/src/eda_studio/diagnostics/profiling.py": "bdf1405f27843ac444d4ff626d29b6de8343c5a1c9fd73438de0e3b8c414c2af",
+        "repo/src/eda_studio/diagnostics/strategies.py": "8272df0b102bf53b5796f95a34a7430ae614151907ea2f641101d6e376dee6a7",
+        "stdlib/json/__init__.py": "d5d41e2c29049515d295d81a6d40b4890fbec8d8482cfb401630f8ef2f77e4d5"
+      },
+      "reason": "scale_extreme_series starts with a native float64 ndarray and wraps that array, or np.ldexp of it, in a new Series. Both branches therefore supply a native non-extension float64 target. Series.to_numpy passes this to numpy.asarray with float or None. Both preserve the same buffer, binary64 values, shape and row order. No arithmetic intervenes. The estimator sees the same input and seed. Recheck if the scaling, target conversion, dtype, library implementation or caller contract changes.",
+      "reproduction": "Compare scaled_y.to_numpy(dtype=float) and dtype=None for ordinary and extreme target scaling. Check shared native float64 storage, shape, order, exact bytes and unchanged estimator input. See the 40 paired comparisons for the reviewed candidate.",
+      "review_packet_sha256": "203b7bfbd06891a53f255923eb552221dce113dfb4536fb483753427ee7662bc",
+      "reviewed_candidate": "48eb9f3ec29ffc259a029456d890d8870521f927",
+      "reviewed_manifest_sha256": "d36f342ec9afa55f809074dca6af3f83fd4cb5bc7842c4ebde72d96e4587f165",
+      "reviewed_witness_sha256": "46f218eede6308e1f721c3ed1b14f421e39e32442068a7192df492141e28327f",
+      "reviewer": "Repository owner",
+      "source": "src/eda_studio/diagnostics/associations.py",
+      "source_sha256": "6787ddbba2d1158fb928a504eecaf5a5c0366e873efe5128df33a6c24544cad9",
+      "state": "owner-approved",
+      "supported_domain": "Supported numeric MI regression targets accepted by numeric_series and normalized by the current ordinary or extreme scale_extreme_series path. Only this target conversion is reviewed.",
+      "variant_sha256": "6d2c0cc6bc7abd535e6a4d03be6f03301eb79764f06e43b0a2114b7290690a76"
     }
   ],
   "lock_sha256": "d0bc4764e1adced217a0ba64a985f189c34719d3bcf550bdb65bb6c4a0136085",
-  "maintained_sha256": "a757cb7de092ae26c7668eb22c05cc43c75e8e199ba9b7ce01cddb4ab2798542",
+  "maintained_sha256": "48e14f2235960ea7ec08429b138bef3595ee23fcf80ce5229495b3fe1bfa6a59",
   "mutmut": "3.3.1",
   "owner_decision_sha256": "5b8b2c398e975c571bb075eba1bf3569f580dd502b1cae4af7bf0dc0ece69b1c",
   "proof_inputs": {
@@ -9858,7 +9693,7 @@
     "repo/src/eda_studio/modeling/validation.py": "ce7f877b892482271de8f929be2b9fc5d7bb14194d0e8e247e424313f08920c0",
     "repo/src/eda_studio/reporting/builders.py": "270e621005df6262b8f1b155e02442cf9838dd26d9a9d677765207d6a2537203",
     "repo/src/eda_studio/reporting/storage.py": "3e3db82f6fd8635cdf33cee86048049e64f661f05cb7c5cace66963918a7464f",
-    "repo/src/eda_studio/server.py": "3d85755929c01a04e9dd9e993d373879b005773a3a9aef8313f46e38c98ab70d",
+    "repo/src/eda_studio/server.py": "b6c17a82d18cd29dfd45613db39e79f618a53d872f809c24c59b666184f5da1e",
     "stdlib/email/message.py": "dc5ce0616d34475bb83efb8277b57ce9d73c940fe6465726853d38ed26b6f153",
     "stdlib/inspect.py": "2cc3b3e41032cd523110607a7d7cad966106e58d0a4dc5869b20185a097213ad",
     "stdlib/json/__init__.py": "d5d41e2c29049515d295d81a6d40b4890fbec8d8482cfb401630f8ef2f77e4d5",
@@ -9866,7 +9701,7 @@
     "stdlib/typing.py": "98317eb75a01ef6bc2c56b08685aea91ef9dbbfd7e0997c48192710ede971440",
     "stdlib/urllib/parse.py": "2582309acd08b572a7b80b22c2d976cdc42be417503a12afce2d129498456ae8"
   },
-  "proof_sha256": "4b1f2d8f75ff3381525e6e626e65f5a0ff662035c834819400dc4197390c2e20",
+  "proof_sha256": "fa1ee95ae4932422f0d641a225a48b518cb4894117b54de0ee06316e5c63730b",
   "python": "3.12.1",
   "reviewed_candidate": "a477a8a36246bc2d5308d28e487a85983fc9a0a2",
   "schema": 2

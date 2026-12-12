@@ -246,3 +246,11 @@ def test_extended_finite_support(sparse: bool) -> None:
             with pytest.raises(ValueError, match="float64"):
                 distribution_for_column(sample, is_target=False, task_type="regression")
             pd.testing.assert_series_equal(sample, original)
+
+
+def test_record_conversion_rejects_colliding_json_keys() -> None:
+    """Reject a record before a NUL-truncated JSON key can silently discard a column."""
+    frame = pd.DataFrame({"a": [1.25], "a\x00suffix": [9.5], "target": [0]})
+    with pytest.raises(ValueError):
+        # Exercise the converter directly because the preview also checks column alignment.
+        profiling._records(frame)  # pyright: ignore[reportPrivateUsage]

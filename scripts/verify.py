@@ -11,6 +11,7 @@ from typing import cast
 from lock_audit import check_audit_report, export_audit_requirements
 from verify_support import load_json, require_object
 from zap_dispositions import approved_instances, approved_passive_instances
+from zap_evidence import IMAGE, Stage, Surface, check_execution
 
 
 def sarif_gate(directory: Path) -> None:
@@ -67,6 +68,61 @@ def zap_passive_gate(report: Path, image: str, registry: Path) -> None:
     version, alerts = _zap_alerts(report)
     for approval, digest in approved_passive_instances(version, image, alerts, registry):
         print(f"Owner-reviewed passive observation {approval}: {digest}")
+
+
+def zap_evidence_gate(
+    report: Path,
+    evidence: Path,
+    *,
+    candidate: str,
+    run_id: str,
+    stage: Stage,
+    surface: Surface,
+) -> None:
+    """Require matching run context, positive coverage and independent findings review."""
+    status = check_execution(
+        evidence, report, candidate=candidate, run_id=run_id, stage=stage, surface=surface
+    )
+    print(f"Packaged scanner exit {status}")
+    version, alerts = _zap_alerts(report)
+    if version != "2.17.1":
+        raise ValueError("Unexpected scanner version")
+    if surface == "web":
+        # The authorized no-store tuples apply only to the four JSON operations.
+        zap_gate(report)
+    elif stage == "active":
+        zap_active_gate(report, IMAGE, Path(__file__).with_name("zap-active-dispositions.json"))
+    else:
+        zap_passive_gate(report, IMAGE, Path(__file__).with_name("zap-dispositions.json"))
+    print("Independent findings assessment passed")
+    if status == 1:
+        raise ValueError("Scanner classified at least one finding as FAIL")
+    if status == 2 and not alerts:
+        raise ValueError("Warning status lacks matching findings")
+
+
+def zap_evidence_bundle(directory: Path, candidate: str, run_id: str) -> None:
+    """Assess all four archived reports, retaining a failure for any incomplete component."""
+    failures: list[str] = []
+    stages: tuple[Stage, ...] = ("passive", "active")
+    surfaces: tuple[Surface, ...] = ("api", "web")
+    for stage in stages:
+        for surface in surfaces:
+            key = f"{stage}-{surface}"
+            print(f"Assessing {key}")
+            try:
+                zap_evidence_gate(
+                    directory / f"{key}.json",
+                    directory / f"{key}.evidence.json",
+                    candidate=candidate,
+                    run_id=run_id,
+                    stage=stage,
+                    surface=surface,
+                )
+            except (ValueError, OSError) as exc:
+                failures.append(f"{key}: {exc}")
+    if failures:
+        raise ValueError("\n".join(failures))
 
 
 def _zap_alerts(report: Path) -> tuple[str, list[object]]:
@@ -167,6 +223,7 @@ def main() -> None:
             "openapi",
             "zap-report",
             "zap-passive-report",
+            "zap-evidence",
             "audit-input",
             "audit-report",
         ],
@@ -174,6 +231,8 @@ def main() -> None:
     parser.add_argument("path", type=Path)
     parser.add_argument("--lock", type=Path, default=Path("uv.lock"))
     parser.add_argument("--scanner-image")
+    parser.add_argument("--candidate", default="")
+    parser.add_argument("--run-id", default="")
     args = parser.parse_args()
     operation = cast(str, args.operation)
     path = cast(Path, args.path)
@@ -184,6 +243,8 @@ def main() -> None:
                 sarif_gate(path)
             case "openapi":
                 openapi(path)
+            case "zap-evidence":
+                zap_evidence_bundle(path, cast(str, args.candidate), cast(str, args.run_id))
             case "zap-report":
                 image = _active_image(cast(str | None, args.scanner_image))
                 zap_active_gate(
