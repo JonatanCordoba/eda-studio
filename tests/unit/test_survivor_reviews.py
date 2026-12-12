@@ -8,6 +8,7 @@ import pytest
 from mutation_dispositions import approved_exclusions, variant_evidence
 from mutation_evidence import Mutation
 from mutation_gate import check_scores
+from mutation_proofs import maintained_inputs, proof_digest
 from mutation_reviews import REGISTRY, proof_context, reviewed_survivors
 from verify_support import file_hash
 
@@ -52,7 +53,9 @@ def review(tmp_path: Path) -> dict[str, object]:
 
 def save(root: Path, *rows: dict[str, object]) -> None:
     """Write only the temporary review registry."""
-    (root / REGISTRY).write_text(json.dumps({"schema": 1, "reviews": rows}))
+    (root / REGISTRY).write_text(
+        json.dumps({"schema": 2, "reviews": rows, "reviews_sha256": proof_digest(rows)})
+    )
 
 
 def test_counted_review(
@@ -146,16 +149,40 @@ def test_conflicting_history(tmp_path: Path, review: dict[str, object], code: in
     save(tmp_path, review)
     outcomes = {"a": replace(M, exit_code=code)}
     path = tmp_path / "dispositions.json"
+    dependencies = {"repo/" + M.source: file_hash(tmp_path / M.source)}
     entry = review | {
+        "proof_dependency_fingerprints": dependencies,
         "state": "owner-approved",
         "disposition": "equivalent",
         "reason": "Fixture",
         "dependencies": "Fixture",
     }
     path.write_text(
-        json.dumps({"schema": 1, "mutmut": "3.3.1", "lock_sha256": "lock", "exclusions": [entry]})
+        json.dumps(
+            {
+                "schema": 2,
+                "mutmut": "3.3.1",
+                "python": "3.12.1",
+                "lock_sha256": review["lock_sha256"],
+                "maintained_sha256": proof_digest(maintained_inputs(tmp_path)),
+                "proof_inputs": dependencies,
+                "proof_sha256": proof_digest([dependencies, [entry]]),
+                "exclusions": [entry],
+            }
+        )
     )
     registered: set[str] = set()
-    approved_exclusions(path, outcomes, "lock", tmp_path, registered=registered)
+    approved_exclusions(path, outcomes, str(review["lock_sha256"]), tmp_path, registered=registered)
     with pytest.raises(ValueError, match="conflicting"):
         reviewed_survivors(tmp_path, outcomes, registered)
+
+
+def test_missing_review_row(tmp_path: Path, review: dict[str, object]) -> None:
+    """A removed row invalidates the inventory even if its former mutant is killed."""
+    save(tmp_path, review)
+    path = tmp_path / REGISTRY
+    data = json.loads(path.read_bytes())
+    data["reviews"] = []
+    path.write_text(json.dumps(data))
+    with pytest.raises(ValueError, match="registry"):
+        reviewed_survivors(tmp_path, {"a": replace(M, exit_code=1)}, set())

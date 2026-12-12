@@ -8,6 +8,7 @@ from pathlib import Path
 from typing import cast
 
 from mutation_evidence import TOOL_VERSION, Mutation
+from mutation_proofs import validate_proofs
 from verify_support import file_hash, fingerprint, load_json, require_object
 
 PROOF_FIELDS = (
@@ -71,15 +72,20 @@ def approved_exclusions(
 ) -> dict[str, str]:
     """Validate every supplied exclusion before changing any score denominator."""
     if path is None:
-        return {}
+        raise ValueError("Missing disposition registry")
     data = load_json(path)
-    if data.get("schema") != 1 or data.get("mutmut") != TOOL_VERSION:
+    if (
+        type(data.get("schema")) is not int
+        or data.get("schema") != 2
+        or data.get("mutmut") != TOOL_VERSION
+    ):
         raise ValueError("Unknown disposition schema or mutation tool version")
     if data.get("lock_sha256") != lock_hash:
         raise ValueError("Disposition lock identity differs")
     records = data.get("exclusions")
     if not isinstance(records, list):
         raise ValueError("Expected a list of dispositions")
+    validate_proofs(root, data, cast(list[object], records))
     exclusions: dict[str, str] = {}
     seen: set[str] = set()
     for raw in cast(list[object], records):

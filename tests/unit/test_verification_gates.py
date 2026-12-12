@@ -22,6 +22,7 @@ from critical_inventory import (
 from mutation_dispositions import approved_exclusions, variant_evidence
 from mutation_evidence import Mutation, candidate_files, inventory_hash, load_metadata, load_report
 from mutation_gate import check_scores, validate_manifest
+from mutation_proofs import maintained_inputs, proof_digest
 from verify_support import file_hash
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -123,7 +124,10 @@ def test_scores_are_exact_and_critical_survivors_still_block() -> None:
 def test_disposition_checks_approval_proof_and_exact_variant(tmp_path: Path) -> None:
     """Exclude only an owner-approved exact variant with complete supporting evidence."""
     record = Mutation(SOURCE, "validate", "def f():\n    return 1\n", "def g():\n    return 2\n", 0)
+    lock = file_hash(ROOT / "uv.lock")
+    dependencies = {"repo/" + SOURCE: file_hash(ROOT / SOURCE)}
     entry = {
+        "proof_dependency_fingerprints": dependencies,
         **variant_evidence(record),
         "source_sha256": file_hash(ROOT / SOURCE),
         "mutation": MUTANT,
@@ -138,11 +142,21 @@ def test_disposition_checks_approval_proof_and_exact_variant(tmp_path: Path) -> 
         "owner_approval": "Synthetic approval fixture",
     }
     path = tmp_path / "dispositions.json"
-    _save(path, {"schema": 1, "mutmut": "3.3.1", "lock_sha256": "lock", "exclusions": [entry]})
-    assert approved_exclusions(path, {MUTANT: record}, "lock", ROOT) == {MUTANT: "equivalent"}
-    assert approved_exclusions(path, {MUTANT: replace(record, exit_code=1)}, "lock", ROOT) == {}
+    registry: dict[str, object] = {
+        "schema": 2,
+        "mutmut": "3.3.1",
+        "python": "3.12.1",
+        "lock_sha256": lock,
+        "maintained_sha256": proof_digest(maintained_inputs(ROOT)),
+        "proof_inputs": dependencies,
+        "exclusions": [entry],
+        "proof_sha256": proof_digest([dependencies, [entry]]),
+    }
+    _save(path, registry)
+    assert approved_exclusions(path, {MUTANT: record}, lock, ROOT) == {MUTANT: "equivalent"}
+    assert approved_exclusions(path, {MUTANT: replace(record, exit_code=1)}, lock, ROOT) == {}
     with pytest.raises(ValueError, match="unresolved mutation"):
-        approved_exclusions(path, {MUTANT: replace(record, exit_code=5)}, "lock", ROOT)
+        approved_exclusions(path, {MUTANT: replace(record, exit_code=5)}, lock, ROOT)
     with pytest.raises(ValueError, match="lock identity"):
         approved_exclusions(path, {MUTANT: record}, "new-lock", ROOT)
     for field, replacement in (
@@ -153,17 +167,55 @@ def test_disposition_checks_approval_proof_and_exact_variant(tmp_path: Path) -> 
         ("variant_sha256", "stale"),
         ("source_sha256", "stale"),
     ):
+        changed = [entry | {field: replacement}]
         _save(
             path,
-            {
-                "schema": 1,
-                "mutmut": "3.3.1",
-                "lock_sha256": "lock",
-                "exclusions": [entry | {field: replacement}],
-            },
+            registry
+            | {"exclusions": changed, "proof_sha256": proof_digest([dependencies, changed])},
         )
         with pytest.raises(ValueError):
-            approved_exclusions(path, {MUTANT: record}, "lock", ROOT)
+            approved_exclusions(path, {MUTANT: record}, lock, ROOT)
+
+    for key, value in (
+        ("maintained_sha256", "stale"),
+        ("proof_sha256", "stale"),
+        ("exclusions", list[object]()),
+        ("python", "3.12.2"),
+        ("mutmut", "3.3.2"),
+        ("schema", True),
+        ("proof_inputs", dict[str, str]()),
+    ):
+        _save(path, registry | {key: value})
+        with pytest.raises(ValueError):
+            approved_exclusions(path, {MUTANT: record}, lock, ROOT)
+    with pytest.raises(ValueError, match="Missing disposition"):
+        approved_exclusions(None, {MUTANT: record}, lock, ROOT)
+    for identity in (
+        "/home/reviewer/source.py",
+        "repo/../uv.lock",
+        "repo/uv.lock",
+        "package/pandas/core/series.py",
+        "stdlib/json/__init__.py",
+        "external/unknown",
+    ):
+        refs = dependencies | {identity: "0" * 64}
+        _save(
+            path, registry | {"proof_inputs": refs, "proof_sha256": proof_digest([refs, [entry]])}
+        )
+        with pytest.raises(ValueError):
+            approved_exclusions(path, {MUTANT: record}, lock, ROOT)
+    history = dependencies | {"archive/original/probe.py": "1" * 64}
+    _save(
+        path, registry | {"proof_inputs": history, "proof_sha256": proof_digest([history, [entry]])}
+    )
+    assert approved_exclusions(path, {MUTANT: record}, lock, ROOT) == {MUTANT: "equivalent"}
+    for rows in ([entry, entry], [entry | {"proof_dependency_fingerprints": {}}]):
+        _save(
+            path,
+            registry | {"exclusions": rows, "proof_sha256": proof_digest([dependencies, rows])},
+        )
+        with pytest.raises(ValueError):
+            approved_exclusions(path, {MUTANT: record}, lock, ROOT)
 
 
 @pytest.mark.parametrize(

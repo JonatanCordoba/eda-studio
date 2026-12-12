@@ -9,6 +9,7 @@ from typing import cast
 
 from mutation_dispositions import variant_evidence
 from mutation_evidence import TOOL_VERSION, Mutation, candidate_files
+from mutation_proofs import proof_digest
 from verify_support import fingerprint, load_json, require_object
 
 REGISTRY = "scripts/mutation-survivor-reviews.json"
@@ -70,10 +71,11 @@ def reviewed_survivors(
     data = load_json(root / REGISTRY)
     rows = data.get("reviews")
     if (
-        set(data) != {"schema", "reviews"}
+        set(data) != {"schema", "reviews", "reviews_sha256"}
         or type(data["schema"]) is not int
-        or data["schema"] != 1
+        or data["schema"] != 2
         or not isinstance(rows, list)
+        or data["reviews_sha256"] != proof_digest(cast(list[object], rows))
     ):
         raise ValueError("Invalid survivor review registry")
     context = proof_context(root)
