@@ -7,7 +7,7 @@ from pathlib import Path
 
 import pytest
 from lock_audit import check_audit_report, export_audit_requirements
-from verify import openapi, sarif_gate, zap_gate, zap_passive_gate
+from verify import openapi, sarif_gate, zap_active_gate, zap_gate, zap_passive_gate
 
 ZAP_REGISTRY = Path(__file__).resolve().parents[2] / "scripts" / "zap-dispositions.json"
 
@@ -134,6 +134,20 @@ def test_passive_zap_gate_uses_only_exact_owner_approved_instances(tmp_path: Pat
 
     write_report(alert)
     zap_passive_gate(report, image, ZAP_REGISTRY)
+    active = ZAP_REGISTRY.with_name("zap-active-dispositions.json")
+    zap_active_gate(report, image, active)
+    with pytest.raises(ValueError, match="scanner identity differs"):
+        zap_active_gate(report, image, ZAP_REGISTRY)
+    with pytest.raises(ValueError, match="scanner identity differs"):
+        zap_passive_gate(report, image, active)
+    with pytest.raises(ValueError, match="scanner identity differs"):
+        zap_active_gate(report, image + "0", active)
+    mixed = json.loads(report.read_bytes())
+    mixed["site"][0]["alerts"].append({"alertRef": "100000-1", "riskcode": "0"})
+    report.write_text(json.dumps(mixed), encoding="utf-8")
+    with pytest.raises(ValueError, match="Unresolved active ZAP alerts: 1"):
+        zap_active_gate(report, image, active)
+    write_report(alert)
     with pytest.raises(ValueError, match="Unresolved ZAP alerts"):
         zap_gate(report)
     with pytest.raises(ValueError, match="scanner identity differs"):
@@ -141,6 +155,8 @@ def test_passive_zap_gate_uses_only_exact_owner_approved_instances(tmp_path: Pat
     write_report(alert, "2.17.2")
     with pytest.raises(ValueError, match="scanner identity differs"):
         zap_passive_gate(report, image, ZAP_REGISTRY)
+    with pytest.raises(ValueError, match="scanner identity differs"):
+        zap_active_gate(report, image, active)
     invalid_reports: tuple[dict[str, object], ...] = (
         {"riskcode": "1"},
         {"count": "5"},
@@ -155,6 +171,8 @@ def test_passive_zap_gate_uses_only_exact_owner_approved_instances(tmp_path: Pat
     )
     for override in invalid_reports:
         write_report(alert | override)
+        with pytest.raises(ValueError, match="active ZAP"):
+            zap_active_gate(report, image, active)
         with pytest.raises(ValueError, match="passive ZAP"):
             zap_passive_gate(report, image, ZAP_REGISTRY)
 

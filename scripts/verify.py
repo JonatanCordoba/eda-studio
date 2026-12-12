@@ -4,12 +4,13 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 from pathlib import Path
 from typing import cast
 
 from lock_audit import check_audit_report, export_audit_requirements
 from verify_support import load_json, require_object
-from zap_dispositions import approved_passive_instances
+from zap_dispositions import approved_instances, approved_passive_instances
 
 
 def sarif_gate(directory: Path) -> None:
@@ -49,6 +50,16 @@ def zap_gate(report: Path) -> None:
     _, alerts = _zap_alerts(report)
     if alerts:
         raise ValueError("Unresolved ZAP alerts: http://127.0.0.1:8765")
+
+
+def zap_active_gate(report: Path, image: str, registry: Path) -> None:
+    """Record exact active decisions and reject any remaining alert, including informational."""
+    version, alerts = _zap_alerts(report)
+    cache = [item for item in alerts if require_object(item).get("alertRef") == "10049-1"]
+    for approval, digest in approved_instances(version, image, cache, registry, stage="active"):
+        print(f"Owner-reviewed active observation {approval}: {digest}")
+    if len(cache) != len(alerts):
+        raise ValueError(f"Unresolved active ZAP alerts: {len(alerts) - len(cache)}")
 
 
 def zap_passive_gate(report: Path, image: str, registry: Path) -> None:
@@ -137,6 +148,15 @@ def openapi(path: Path) -> None:
     )
 
 
+def _active_image(image: str | None) -> str:
+    """Require explicit scanner identity from the evidence producer or job environment."""
+    if image is None:
+        image = os.environ.get("ZAP_IMAGE")
+    if not image:
+        raise ValueError("Active report requires the executed scanner image")
+    return image
+
+
 def main() -> None:
     """Run the chosen evidence gate or create the scanner description."""
     parser = argparse.ArgumentParser(description=__doc__)
@@ -165,7 +185,10 @@ def main() -> None:
             case "openapi":
                 openapi(path)
             case "zap-report":
-                zap_gate(path)
+                image = _active_image(cast(str | None, args.scanner_image))
+                zap_active_gate(
+                    path, image, Path(__file__).with_name("zap-active-dispositions.json")
+                )
             case "zap-passive-report":
                 image = cast(str | None, args.scanner_image)
                 if image is None:
