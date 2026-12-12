@@ -656,7 +656,7 @@
       "original_sha256": "d99e9d000559d07966603d424df9bb096d3a5af13fc69f6134bc981421fdc274",
       "owner_approval": "Second owner disposition authorization in chat, 2026-12-04. Exact surviving identity only. Revalidate on source, dependency or domain changes.",
       "proof_dependency_fingerprints": {
-        "repo/src/eda_studio/data/schema.py": "bea27679c3668cf661d2678d6993787cfad9a033f1cbbc5d46a9a0916d1ba7ac"
+        "repo/src/eda_studio/data/schema.py": "e4f42c9f34e59062604cc984b0d2babc72250229fd10010cfc745df7d2bef8f6"
       },
       "proposal_file": "pending-casts.json",
       "proposal_sha256": "2337a9d2e5d14c10325718c9bca5bdc4d9aa47eef6ef79b1ee408b0307934be9",
@@ -665,6 +665,12 @@
       "review_archive_sha256": "eb08c088b0c1e54835d427398554819edd19cd00141235585160471eb202c8b4",
       "reviewed_commit": "1a1679e13b55754989fc5e9541e55ebf971431c7",
       "reviewer": "Repository owner",
+      "schema_boundary_review": {
+        "basis": "Only numeric_series gained a post-coercion range check. Both paths reject unsupported finite overflow before narrowing. The returned in-domain series, paired support, built-in conversions, caller arguments and unchanged body pair retain the reviewed premise.",
+        "date": "2026-12-12",
+        "prior_commit": "30b2fd8c81e310a43f2c0aca8e741ac58325fab9",
+        "prior_source": "bea27679c3668cf661d2678d6993787cfad9a033f1cbbc5d46a9a0916d1ba7ac"
+      },
       "source": "src/eda_studio/data/schema.py",
       "source_renewal": {
         "basis": "Identical generated bodies and normalized diff. Verified the original premise against the pinned implementation and unchanged caller invariant.",
@@ -672,7 +678,7 @@
         "prior_commit": "c15d9f622a70abea93218448e8e6efd5b5b65e85",
         "prior_source": "97b86454311a4cf2cd58ffa2cad5d568546111c4f5273e2b609f7d6e64cab505"
       },
-      "source_sha256": "bea27679c3668cf661d2678d6993787cfad9a033f1cbbc5d46a9a0916d1ba7ac",
+      "source_sha256": "e4f42c9f34e59062604cc984b0d2babc72250229fd10010cfc745df7d2bef8f6",
       "state": "owner-approved",
       "supported_domain": "Standard runtime bindings and supported inputs. The reviewed type expression Iterable[object] and None evaluate without observable effects. Strict typing still applies to maintained code.",
       "variant_sha256": "37980d3beb5b7bab3808fc2ff9ad72ca0e84e43ae64207cb724b16c2583598d7"
@@ -688,7 +694,7 @@
       "original_sha256": "cc9993ebf5f3703fb83ee90a34ccd6440107405585c729db6dfa3a299e036e9c",
       "owner_approval": "Second owner disposition authorization in chat, 2026-12-04. Exact surviving identity only. Revalidate on source, dependency or domain changes.",
       "proof_dependency_fingerprints": {
-        "repo/src/eda_studio/data/schema.py": "bea27679c3668cf661d2678d6993787cfad9a033f1cbbc5d46a9a0916d1ba7ac"
+        "repo/src/eda_studio/data/schema.py": "e4f42c9f34e59062604cc984b0d2babc72250229fd10010cfc745df7d2bef8f6"
       },
       "proposal_file": "pending-casts.json",
       "proposal_sha256": "2337a9d2e5d14c10325718c9bca5bdc4d9aa47eef6ef79b1ee408b0307934be9",
@@ -697,6 +703,12 @@
       "review_archive_sha256": "eb08c088b0c1e54835d427398554819edd19cd00141235585160471eb202c8b4",
       "reviewed_commit": "1a1679e13b55754989fc5e9541e55ebf971431c7",
       "reviewer": "Repository owner",
+      "schema_boundary_review": {
+        "basis": "Only numeric_series gained a post-coercion range check. Both paths reject unsupported finite overflow before narrowing. The returned in-domain series, paired support, built-in conversions, caller arguments and unchanged body pair retain the reviewed premise.",
+        "date": "2026-12-12",
+        "prior_commit": "30b2fd8c81e310a43f2c0aca8e741ac58325fab9",
+        "prior_source": "bea27679c3668cf661d2678d6993787cfad9a033f1cbbc5d46a9a0916d1ba7ac"
+      },
       "source": "src/eda_studio/data/schema.py",
       "source_renewal": {
         "basis": "Identical generated bodies and normalized diff. Verified the original premise against the pinned implementation and unchanged caller invariant.",
@@ -704,7 +716,7 @@
         "prior_commit": "c15d9f622a70abea93218448e8e6efd5b5b65e85",
         "prior_source": "97b86454311a4cf2cd58ffa2cad5d568546111c4f5273e2b609f7d6e64cab505"
       },
-      "source_sha256": "bea27679c3668cf661d2678d6993787cfad9a033f1cbbc5d46a9a0916d1ba7ac",
+      "source_sha256": "e4f42c9f34e59062604cc984b0d2babc72250229fd10010cfc745df7d2bef8f6",
       "state": "owner-approved",
       "supported_domain": "Standard runtime bindings and supported inputs. The reviewed type expression 'pd.Series[Any]' and None evaluate without observable effects. Strict typing still applies to maintained code.",
       "variant_sha256": "977f9d743f9d6cece741484be99e864cb1cac180d0c4cfc10da621fcac404965"
@@ -720,7 +732,7 @@
       "original_sha256": "cbd07bf45f2cbd111d5423749fcccc50fbea99b52d2cae12733669ae851b1494",
       "owner_approval": "Second owner disposition authorization in chat, 2026-12-04. Exact surviving identity only. Revalidate on source, dependency or domain changes.",
       "proof_dependency_fingerprints": {
-        "repo/src/eda_studio/data/schema.py": "bea27679c3668cf661d2678d6993787cfad9a033f1cbbc5d46a9a0916d1ba7ac"
+        "repo/src/eda_studio/data/schema.py": "e4f42c9f34e59062604cc984b0d2babc72250229fd10010cfc745df7d2bef8f6"
       },
       "proposal_file": "pending-casts.json",
       "proposal_sha256": "2337a9d2e5d14c10325718c9bca5bdc4d9aa47eef6ef79b1ee408b0307934be9",
@@ -729,6 +741,12 @@
       "review_archive_sha256": "eb08c088b0c1e54835d427398554819edd19cd00141235585160471eb202c8b4",
       "reviewed_commit": "1a1679e13b55754989fc5e9541e55ebf971431c7",
       "reviewer": "Repository owner",
+      "schema_boundary_review": {
+        "basis": "Only numeric_series gained a post-coercion range check. Both paths reject unsupported finite overflow before narrowing. The returned in-domain series, paired support, built-in conversions, caller arguments and unchanged body pair retain the reviewed premise.",
+        "date": "2026-12-12",
+        "prior_commit": "30b2fd8c81e310a43f2c0aca8e741ac58325fab9",
+        "prior_source": "bea27679c3668cf661d2678d6993787cfad9a033f1cbbc5d46a9a0916d1ba7ac"
+      },
       "source": "src/eda_studio/data/schema.py",
       "source_renewal": {
         "basis": "Identical generated bodies and normalized diff. Verified the original premise against the pinned implementation and unchanged caller invariant.",
@@ -736,7 +754,7 @@
         "prior_commit": "c15d9f622a70abea93218448e8e6efd5b5b65e85",
         "prior_source": "97b86454311a4cf2cd58ffa2cad5d568546111c4f5273e2b609f7d6e64cab505"
       },
-      "source_sha256": "bea27679c3668cf661d2678d6993787cfad9a033f1cbbc5d46a9a0916d1ba7ac",
+      "source_sha256": "e4f42c9f34e59062604cc984b0d2babc72250229fd10010cfc745df7d2bef8f6",
       "state": "owner-approved",
       "supported_domain": "Standard runtime bindings and supported inputs. The reviewed type expression Iterable[object] and None evaluate without observable effects. Strict typing still applies to maintained code.",
       "variant_sha256": "20a82073e1d5cc45024a9a86e1e606a0afa36d21a453b6091888f114300979f1"
@@ -1236,7 +1254,7 @@
       "original_sha256": "cb9d6fb511aff4bd47d0f3ed2e2fc4d7c34ee162f3d6590ddfb5fe1d93999128",
       "owner_approval": "Third owner review, 2026-12-04. Exact non-server disposition only.",
       "proof_dependency_fingerprints": {
-        "repo/src/eda_studio/data/schema.py": "bea27679c3668cf661d2678d6993787cfad9a033f1cbbc5d46a9a0916d1ba7ac"
+        "repo/src/eda_studio/data/schema.py": "e4f42c9f34e59062604cc984b0d2babc72250229fd10010cfc745df7d2bef8f6"
       },
       "proposal_sha256": "b04945cfca7e0284da0fcfdafff801d029c8e66d5e58b60a52a010d23302c794",
       "reason": "Only codec name case changes. The pinned Python codec registry resolves both names identically. Standard encoding and decoding, including BOM behavior, matched four Unicode fixtures. Excludes custom codecs.",
@@ -1245,6 +1263,12 @@
       "reviewed_commit": "7943ed4ba1a4865594d0f41e886f96db9a83e791",
       "reviewed_witness_sha256": "c96547bc8633c7144a0a1ed3b6601e69394a0c6df6008964458b9c999c12af7c",
       "reviewer": "Repository owner",
+      "schema_boundary_review": {
+        "basis": "Only numeric_series gained a post-coercion range check. Both paths reject unsupported finite overflow before narrowing. The returned in-domain series, paired support, built-in conversions, caller arguments and unchanged body pair retain the reviewed premise.",
+        "date": "2026-12-12",
+        "prior_commit": "30b2fd8c81e310a43f2c0aca8e741ac58325fab9",
+        "prior_source": "bea27679c3668cf661d2678d6993787cfad9a033f1cbbc5d46a9a0916d1ba7ac"
+      },
       "source": "src/eda_studio/data/schema.py",
       "source_renewal": {
         "basis": "Identical generated bodies and normalized diff. Verified the original premise against the pinned implementation and unchanged caller invariant.",
@@ -1252,7 +1276,7 @@
         "prior_commit": "c15d9f622a70abea93218448e8e6efd5b5b65e85",
         "prior_source": "97b86454311a4cf2cd58ffa2cad5d568546111c4f5273e2b609f7d6e64cab505"
       },
-      "source_sha256": "bea27679c3668cf661d2678d6993787cfad9a033f1cbbc5d46a9a0916d1ba7ac",
+      "source_sha256": "e4f42c9f34e59062604cc984b0d2babc72250229fd10010cfc745df7d2bef8f6",
       "state": "owner-approved",
       "supported_domain": "Standard Python codec registry or the standard pinned pandas implementation. Custom codec registries and overrides are outside the reviewed domain.",
       "variant_sha256": "3b47c1644c4ca890b75584ef848e8a83dd26f254feab9ee964aaf7f50f6abbd1"
@@ -1268,7 +1292,7 @@
       "original_sha256": "cb9d6fb511aff4bd47d0f3ed2e2fc4d7c34ee162f3d6590ddfb5fe1d93999128",
       "owner_approval": "Third owner review, 2026-12-04. Exact non-server disposition only.",
       "proof_dependency_fingerprints": {
-        "repo/src/eda_studio/data/schema.py": "bea27679c3668cf661d2678d6993787cfad9a033f1cbbc5d46a9a0916d1ba7ac"
+        "repo/src/eda_studio/data/schema.py": "e4f42c9f34e59062604cc984b0d2babc72250229fd10010cfc745df7d2bef8f6"
       },
       "proposal_sha256": "b04945cfca7e0284da0fcfdafff801d029c8e66d5e58b60a52a010d23302c794",
       "reason": "Only codec name case changes. The pinned Python codec registry resolves both names identically. Standard encoding and decoding, including BOM behavior, matched four Unicode fixtures. Excludes custom codecs.",
@@ -1277,6 +1301,12 @@
       "reviewed_commit": "7943ed4ba1a4865594d0f41e886f96db9a83e791",
       "reviewed_witness_sha256": "26be00a89e3f7ca79be72126311817e78fa2877db95034a46de61ba6ab319091",
       "reviewer": "Repository owner",
+      "schema_boundary_review": {
+        "basis": "Only numeric_series gained a post-coercion range check. Both paths reject unsupported finite overflow before narrowing. The returned in-domain series, paired support, built-in conversions, caller arguments and unchanged body pair retain the reviewed premise.",
+        "date": "2026-12-12",
+        "prior_commit": "30b2fd8c81e310a43f2c0aca8e741ac58325fab9",
+        "prior_source": "bea27679c3668cf661d2678d6993787cfad9a033f1cbbc5d46a9a0916d1ba7ac"
+      },
       "source": "src/eda_studio/data/schema.py",
       "source_renewal": {
         "basis": "Identical generated bodies and normalized diff. Verified the original premise against the pinned implementation and unchanged caller invariant.",
@@ -1284,7 +1314,7 @@
         "prior_commit": "c15d9f622a70abea93218448e8e6efd5b5b65e85",
         "prior_source": "97b86454311a4cf2cd58ffa2cad5d568546111c4f5273e2b609f7d6e64cab505"
       },
-      "source_sha256": "bea27679c3668cf661d2678d6993787cfad9a033f1cbbc5d46a9a0916d1ba7ac",
+      "source_sha256": "e4f42c9f34e59062604cc984b0d2babc72250229fd10010cfc745df7d2bef8f6",
       "state": "owner-approved",
       "supported_domain": "Standard Python codec registry or the standard pinned pandas implementation. Custom codec registries and overrides are outside the reviewed domain.",
       "variant_sha256": "4030f66978d0a543e5f8b0f319f6e72ee2d0182992dd95535726d312d22244e2"
@@ -1300,7 +1330,7 @@
       "original_sha256": "cb9d6fb511aff4bd47d0f3ed2e2fc4d7c34ee162f3d6590ddfb5fe1d93999128",
       "owner_approval": "Third owner review, 2026-12-04. Exact non-server disposition only.",
       "proof_dependency_fingerprints": {
-        "repo/src/eda_studio/data/schema.py": "bea27679c3668cf661d2678d6993787cfad9a033f1cbbc5d46a9a0916d1ba7ac"
+        "repo/src/eda_studio/data/schema.py": "e4f42c9f34e59062604cc984b0d2babc72250229fd10010cfc745df7d2bef8f6"
       },
       "proposal_sha256": "b04945cfca7e0284da0fcfdafff801d029c8e66d5e58b60a52a010d23302c794",
       "reason": "Only omission of index=True in hash_pandas_object. This equals its inspected pandas 2.3.3 default. Standard pandas implementations only. Revalidate after dependency changes.",
@@ -1309,6 +1339,12 @@
       "reviewed_commit": "7943ed4ba1a4865594d0f41e886f96db9a83e791",
       "reviewed_witness_sha256": "0cccc1962906d313fcce54b23fb35a82b623ca681aa3a1cd88d87f1c5ee9d3ea",
       "reviewer": "Repository owner",
+      "schema_boundary_review": {
+        "basis": "Only numeric_series gained a post-coercion range check. Both paths reject unsupported finite overflow before narrowing. The returned in-domain series, paired support, built-in conversions, caller arguments and unchanged body pair retain the reviewed premise.",
+        "date": "2026-12-12",
+        "prior_commit": "30b2fd8c81e310a43f2c0aca8e741ac58325fab9",
+        "prior_source": "bea27679c3668cf661d2678d6993787cfad9a033f1cbbc5d46a9a0916d1ba7ac"
+      },
       "source": "src/eda_studio/data/schema.py",
       "source_renewal": {
         "basis": "Identical generated bodies and normalized diff. Verified the original premise against the pinned implementation and unchanged caller invariant.",
@@ -1316,7 +1352,7 @@
         "prior_commit": "c15d9f622a70abea93218448e8e6efd5b5b65e85",
         "prior_source": "97b86454311a4cf2cd58ffa2cad5d568546111c4f5273e2b609f7d6e64cab505"
       },
-      "source_sha256": "bea27679c3668cf661d2678d6993787cfad9a033f1cbbc5d46a9a0916d1ba7ac",
+      "source_sha256": "e4f42c9f34e59062604cc984b0d2babc72250229fd10010cfc745df7d2bef8f6",
       "state": "owner-approved",
       "supported_domain": "Standard Python codec registry or the standard pinned pandas implementation. Custom codec registries and overrides are outside the reviewed domain.",
       "variant_sha256": "49361d59f3d329c39ace4355729e246a531d2ec27e97c876e2db486dd6460530"
@@ -1332,7 +1368,7 @@
       "original_sha256": "cb9d6fb511aff4bd47d0f3ed2e2fc4d7c34ee162f3d6590ddfb5fe1d93999128",
       "owner_approval": "Third owner review, 2026-12-04. Exact non-server disposition only.",
       "proof_dependency_fingerprints": {
-        "repo/src/eda_studio/data/schema.py": "bea27679c3668cf661d2678d6993787cfad9a033f1cbbc5d46a9a0916d1ba7ac"
+        "repo/src/eda_studio/data/schema.py": "e4f42c9f34e59062604cc984b0d2babc72250229fd10010cfc745df7d2bef8f6"
       },
       "proposal_sha256": "b04945cfca7e0284da0fcfdafff801d029c8e66d5e58b60a52a010d23302c794",
       "reason": "Only omission of categorize=True in hash_pandas_object. This equals its inspected pandas 2.3.3 default. Standard pandas implementations only. Revalidate after dependency changes.",
@@ -1341,6 +1377,12 @@
       "reviewed_commit": "7943ed4ba1a4865594d0f41e886f96db9a83e791",
       "reviewed_witness_sha256": "c2fbbb2a8dde10d4515485d18b1a203a2b6e8c6f1812dde91c72263e36a7325c",
       "reviewer": "Repository owner",
+      "schema_boundary_review": {
+        "basis": "Only numeric_series gained a post-coercion range check. Both paths reject unsupported finite overflow before narrowing. The returned in-domain series, paired support, built-in conversions, caller arguments and unchanged body pair retain the reviewed premise.",
+        "date": "2026-12-12",
+        "prior_commit": "30b2fd8c81e310a43f2c0aca8e741ac58325fab9",
+        "prior_source": "bea27679c3668cf661d2678d6993787cfad9a033f1cbbc5d46a9a0916d1ba7ac"
+      },
       "source": "src/eda_studio/data/schema.py",
       "source_renewal": {
         "basis": "Identical generated bodies and normalized diff. Verified the original premise against the pinned implementation and unchanged caller invariant.",
@@ -1348,7 +1390,7 @@
         "prior_commit": "c15d9f622a70abea93218448e8e6efd5b5b65e85",
         "prior_source": "97b86454311a4cf2cd58ffa2cad5d568546111c4f5273e2b609f7d6e64cab505"
       },
-      "source_sha256": "bea27679c3668cf661d2678d6993787cfad9a033f1cbbc5d46a9a0916d1ba7ac",
+      "source_sha256": "e4f42c9f34e59062604cc984b0d2babc72250229fd10010cfc745df7d2bef8f6",
       "state": "owner-approved",
       "supported_domain": "Standard Python codec registry or the standard pinned pandas implementation. Custom codec registries and overrides are outside the reviewed domain.",
       "variant_sha256": "7bf1a3564eb8587f8d29eb8e7cd99effb6641cdcc18b7a82340a63950bf354a0"
@@ -2595,7 +2637,7 @@
         "package/pandas/core/generic.py": "a6a4b494c8896a26c1abe527e6a0d567ea9863dc55726b7bec3c852ff9f81809",
         "package/pandas/io/parsers/c_parser_wrapper.py": "c972be66b50ec59717759f6bb48360465ee5e36ead768721f06c99212fe708c2",
         "package/sklearn/feature_selection/_mutual_info.py": "46107a6798d39706502e0ced45119ab6a805e1baacad13edd4660f5401207838",
-        "repo/src/eda_studio/data/schema.py": "bea27679c3668cf661d2678d6993787cfad9a033f1cbbc5d46a9a0916d1ba7ac"
+        "repo/src/eda_studio/data/schema.py": "e4f42c9f34e59062604cc984b0d2babc72250229fd10010cfc745df7d2bef8f6"
       },
       "proof_results_sha256": "9e0f2e181cf9763b893b52b9b94978b0b88c487618be7fcc39236dd1a75872f5",
       "reason": "Pandas astype(None) and astype(float) both select float64. The conversion runs after the same valid-target mask.",
@@ -2606,6 +2648,12 @@
       "reviewed_commit": "37954a72091d206bfd1a8a182e49ea3ae3ce7cb1",
       "reviewed_context_sha256": "d57058779b54f5195d9663f56885994af0c87e27726cdcc427c3697cd613516a",
       "reviewer": "Repository owner",
+      "schema_boundary_review": {
+        "basis": "Only numeric_series gained a post-coercion range check. Both paths reject unsupported finite overflow before narrowing. The returned in-domain series, paired support, built-in conversions, caller arguments and unchanged body pair retain the reviewed premise.",
+        "date": "2026-12-12",
+        "prior_commit": "30b2fd8c81e310a43f2c0aca8e741ac58325fab9",
+        "prior_source": "bea27679c3668cf661d2678d6993787cfad9a033f1cbbc5d46a9a0916d1ba7ac"
+      },
       "source": "src/eda_studio/data/schema.py",
       "source_renewal": {
         "basis": "Identical generated bodies and normalized diff. Verified the original premise against the pinned implementation and unchanged caller invariant.",
@@ -2613,7 +2661,7 @@
         "prior_commit": "c15d9f622a70abea93218448e8e6efd5b5b65e85",
         "prior_source": "97b86454311a4cf2cd58ffa2cad5d568546111c4f5273e2b609f7d6e64cab505"
       },
-      "source_sha256": "bea27679c3668cf661d2678d6993787cfad9a033f1cbbc5d46a9a0916d1ba7ac",
+      "source_sha256": "e4f42c9f34e59062604cc984b0d2babc72250229fd10010cfc745df7d2bef8f6",
       "state": "owner-approved",
       "supported_domain": "Public regression frames with inferred, nullable or coercible numeric targets.",
       "variant_sha256": "7cec07c6ecf6b3dc454f7bb7eae6242d196ca30b2255c03c37cafae3a1b831f4"
@@ -3111,7 +3159,7 @@
         "package/numpy/lib/__init__.py": "9983bd3542d050794af5c33999f9d6caedb36fc2c4c3184442b842fef757d92d",
         "package/pandas/core/base.py": "7a6e35746f6ccab41759e186e5ff2ffee6e261f80ff460d97efc302cd335b09b",
         "package/pandas/core/util/hashing.py": "2e562825f9fcd33d338f4c4db793f73d845514969f5c8ddb467498577eb502fb",
-        "repo/src/eda_studio/data/schema.py": "bea27679c3668cf661d2678d6993787cfad9a033f1cbbc5d46a9a0916d1ba7ac",
+        "repo/src/eda_studio/data/schema.py": "e4f42c9f34e59062604cc984b0d2babc72250229fd10010cfc745df7d2bef8f6",
         "stdlib/json/__init__.py": "d5d41e2c29049515d295d81a6d40b4890fbec8d8482cfb401630f8ef2f77e4d5",
         "stdlib/typing.py": "98317eb75a01ef6bc2c56b08685aea91ef9dbbfd7e0997c48192710ede971440"
       },
@@ -3123,6 +3171,12 @@
       "reviewed_commit": "5291117027a482bf78124069e616c390708fe8c3",
       "reviewed_context_sha256": "f4b69a959a76167cf130a393351d16d63a778a10f72ab9e13cb7b5175623c084",
       "reviewer": "Repository owner",
+      "schema_boundary_review": {
+        "basis": "Only numeric_series gained a post-coercion range check. Both paths reject unsupported finite overflow before narrowing. The returned in-domain series, paired support, built-in conversions, caller arguments and unchanged body pair retain the reviewed premise.",
+        "date": "2026-12-12",
+        "prior_commit": "30b2fd8c81e310a43f2c0aca8e741ac58325fab9",
+        "prior_source": "bea27679c3668cf661d2678d6993787cfad9a033f1cbbc5d46a9a0916d1ba7ac"
+      },
       "source": "src/eda_studio/data/schema.py",
       "source_renewal": {
         "basis": "Identical generated bodies and normalized diff. Verified the original premise against the pinned implementation and unchanged caller invariant.",
@@ -3130,7 +3184,7 @@
         "prior_commit": "c15d9f622a70abea93218448e8e6efd5b5b65e85",
         "prior_source": "97b86454311a4cf2cd58ffa2cad5d568546111c4f5273e2b609f7d6e64cab505"
       },
-      "source_sha256": "bea27679c3668cf661d2678d6993787cfad9a033f1cbbc5d46a9a0916d1ba7ac",
+      "source_sha256": "e4f42c9f34e59062604cc984b0d2babc72250229fd10010cfc745df7d2bef8f6",
       "state": "owner-approved",
       "supported_domain": "All supported inputs under the pinned Python parser.",
       "variant_sha256": "9319cb308c2d24075e33a7170f6cb5df0b24bf8977814a548c011d45eaa5ab86"
@@ -3151,7 +3205,7 @@
         "package/numpy/lib/__init__.py": "9983bd3542d050794af5c33999f9d6caedb36fc2c4c3184442b842fef757d92d",
         "package/pandas/core/base.py": "7a6e35746f6ccab41759e186e5ff2ffee6e261f80ff460d97efc302cd335b09b",
         "package/pandas/core/util/hashing.py": "2e562825f9fcd33d338f4c4db793f73d845514969f5c8ddb467498577eb502fb",
-        "repo/src/eda_studio/data/schema.py": "bea27679c3668cf661d2678d6993787cfad9a033f1cbbc5d46a9a0916d1ba7ac",
+        "repo/src/eda_studio/data/schema.py": "e4f42c9f34e59062604cc984b0d2babc72250229fd10010cfc745df7d2bef8f6",
         "stdlib/json/__init__.py": "d5d41e2c29049515d295d81a6d40b4890fbec8d8482cfb401630f8ef2f77e4d5",
         "stdlib/typing.py": "98317eb75a01ef6bc2c56b08685aea91ef9dbbfd7e0997c48192710ede971440"
       },
@@ -3163,6 +3217,12 @@
       "reviewed_commit": "5291117027a482bf78124069e616c390708fe8c3",
       "reviewed_context_sha256": "f4b69a959a76167cf130a393351d16d63a778a10f72ab9e13cb7b5175623c084",
       "reviewer": "Repository owner",
+      "schema_boundary_review": {
+        "basis": "Only numeric_series gained a post-coercion range check. Both paths reject unsupported finite overflow before narrowing. The returned in-domain series, paired support, built-in conversions, caller arguments and unchanged body pair retain the reviewed premise.",
+        "date": "2026-12-12",
+        "prior_commit": "30b2fd8c81e310a43f2c0aca8e741ac58325fab9",
+        "prior_source": "bea27679c3668cf661d2678d6993787cfad9a033f1cbbc5d46a9a0916d1ba7ac"
+      },
       "source": "src/eda_studio/data/schema.py",
       "source_renewal": {
         "basis": "Identical generated bodies and normalized diff. Verified the original premise against the pinned implementation and unchanged caller invariant.",
@@ -3170,7 +3230,7 @@
         "prior_commit": "c15d9f622a70abea93218448e8e6efd5b5b65e85",
         "prior_source": "97b86454311a4cf2cd58ffa2cad5d568546111c4f5273e2b609f7d6e64cab505"
       },
-      "source_sha256": "bea27679c3668cf661d2678d6993787cfad9a033f1cbbc5d46a9a0916d1ba7ac",
+      "source_sha256": "e4f42c9f34e59062604cc984b0d2babc72250229fd10010cfc745df7d2bef8f6",
       "state": "owner-approved",
       "supported_domain": "Legacy dataset signatures on the pinned pandas runtime.",
       "variant_sha256": "0c6b6d36ba12b51c2d37bae1c96ea13349a0a1dd5545240b551348e6e3b6f076"
@@ -3191,7 +3251,7 @@
         "package/numpy/lib/__init__.py": "9983bd3542d050794af5c33999f9d6caedb36fc2c4c3184442b842fef757d92d",
         "package/pandas/core/base.py": "7a6e35746f6ccab41759e186e5ff2ffee6e261f80ff460d97efc302cd335b09b",
         "package/pandas/core/util/hashing.py": "2e562825f9fcd33d338f4c4db793f73d845514969f5c8ddb467498577eb502fb",
-        "repo/src/eda_studio/data/schema.py": "bea27679c3668cf661d2678d6993787cfad9a033f1cbbc5d46a9a0916d1ba7ac",
+        "repo/src/eda_studio/data/schema.py": "e4f42c9f34e59062604cc984b0d2babc72250229fd10010cfc745df7d2bef8f6",
         "stdlib/json/__init__.py": "d5d41e2c29049515d295d81a6d40b4890fbec8d8482cfb401630f8ef2f77e4d5",
         "stdlib/typing.py": "98317eb75a01ef6bc2c56b08685aea91ef9dbbfd7e0997c48192710ede971440"
       },
@@ -3203,6 +3263,12 @@
       "reviewed_commit": "5291117027a482bf78124069e616c390708fe8c3",
       "reviewed_context_sha256": "f4b69a959a76167cf130a393351d16d63a778a10f72ab9e13cb7b5175623c084",
       "reviewer": "Repository owner",
+      "schema_boundary_review": {
+        "basis": "Only numeric_series gained a post-coercion range check. Both paths reject unsupported finite overflow before narrowing. The returned in-domain series, paired support, built-in conversions, caller arguments and unchanged body pair retain the reviewed premise.",
+        "date": "2026-12-12",
+        "prior_commit": "30b2fd8c81e310a43f2c0aca8e741ac58325fab9",
+        "prior_source": "bea27679c3668cf661d2678d6993787cfad9a033f1cbbc5d46a9a0916d1ba7ac"
+      },
       "source": "src/eda_studio/data/schema.py",
       "source_renewal": {
         "basis": "Identical generated bodies and normalized diff. Verified the original premise against the pinned implementation and unchanged caller invariant.",
@@ -3210,7 +3276,7 @@
         "prior_commit": "c15d9f622a70abea93218448e8e6efd5b5b65e85",
         "prior_source": "97b86454311a4cf2cd58ffa2cad5d568546111c4f5273e2b609f7d6e64cab505"
       },
-      "source_sha256": "bea27679c3668cf661d2678d6993787cfad9a033f1cbbc5d46a9a0916d1ba7ac",
+      "source_sha256": "e4f42c9f34e59062604cc984b0d2babc72250229fd10010cfc745df7d2bef8f6",
       "state": "owner-approved",
       "supported_domain": "All supported inputs under the pinned Python parser.",
       "variant_sha256": "a0f5e1b6b9da944e24b0cf792ff5992bcd18ad23464649e020500f4062da761b"
@@ -3231,7 +3297,7 @@
         "package/numpy/lib/__init__.py": "9983bd3542d050794af5c33999f9d6caedb36fc2c4c3184442b842fef757d92d",
         "package/pandas/core/base.py": "7a6e35746f6ccab41759e186e5ff2ffee6e261f80ff460d97efc302cd335b09b",
         "package/pandas/core/util/hashing.py": "2e562825f9fcd33d338f4c4db793f73d845514969f5c8ddb467498577eb502fb",
-        "repo/src/eda_studio/data/schema.py": "bea27679c3668cf661d2678d6993787cfad9a033f1cbbc5d46a9a0916d1ba7ac",
+        "repo/src/eda_studio/data/schema.py": "e4f42c9f34e59062604cc984b0d2babc72250229fd10010cfc745df7d2bef8f6",
         "stdlib/json/__init__.py": "d5d41e2c29049515d295d81a6d40b4890fbec8d8482cfb401630f8ef2f77e4d5",
         "stdlib/typing.py": "98317eb75a01ef6bc2c56b08685aea91ef9dbbfd7e0997c48192710ede971440"
       },
@@ -3243,6 +3309,12 @@
       "reviewed_commit": "5291117027a482bf78124069e616c390708fe8c3",
       "reviewed_context_sha256": "f4b69a959a76167cf130a393351d16d63a778a10f72ab9e13cb7b5175623c084",
       "reviewer": "Repository owner",
+      "schema_boundary_review": {
+        "basis": "Only numeric_series gained a post-coercion range check. Both paths reject unsupported finite overflow before narrowing. The returned in-domain series, paired support, built-in conversions, caller arguments and unchanged body pair retain the reviewed premise.",
+        "date": "2026-12-12",
+        "prior_commit": "30b2fd8c81e310a43f2c0aca8e741ac58325fab9",
+        "prior_source": "bea27679c3668cf661d2678d6993787cfad9a033f1cbbc5d46a9a0916d1ba7ac"
+      },
       "source": "src/eda_studio/data/schema.py",
       "source_renewal": {
         "basis": "Identical generated bodies and normalized diff. Verified the original premise against the pinned implementation and unchanged caller invariant.",
@@ -3250,7 +3322,7 @@
         "prior_commit": "c15d9f622a70abea93218448e8e6efd5b5b65e85",
         "prior_source": "97b86454311a4cf2cd58ffa2cad5d568546111c4f5273e2b609f7d6e64cab505"
       },
-      "source_sha256": "bea27679c3668cf661d2678d6993787cfad9a033f1cbbc5d46a9a0916d1ba7ac",
+      "source_sha256": "e4f42c9f34e59062604cc984b0d2babc72250229fd10010cfc745df7d2bef8f6",
       "state": "owner-approved",
       "supported_domain": "Runtime behavior of require_series. Static spelling inside generated mutants is outside the runtime contract.",
       "variant_sha256": "f0424b2c98027a2020fff9c524c47434db7bd14fb8a57da0b12183de48aeac95"
@@ -3271,7 +3343,7 @@
         "package/numpy/lib/__init__.py": "9983bd3542d050794af5c33999f9d6caedb36fc2c4c3184442b842fef757d92d",
         "package/pandas/core/base.py": "7a6e35746f6ccab41759e186e5ff2ffee6e261f80ff460d97efc302cd335b09b",
         "package/pandas/core/util/hashing.py": "2e562825f9fcd33d338f4c4db793f73d845514969f5c8ddb467498577eb502fb",
-        "repo/src/eda_studio/data/schema.py": "bea27679c3668cf661d2678d6993787cfad9a033f1cbbc5d46a9a0916d1ba7ac",
+        "repo/src/eda_studio/data/schema.py": "e4f42c9f34e59062604cc984b0d2babc72250229fd10010cfc745df7d2bef8f6",
         "stdlib/json/__init__.py": "d5d41e2c29049515d295d81a6d40b4890fbec8d8482cfb401630f8ef2f77e4d5",
         "stdlib/typing.py": "98317eb75a01ef6bc2c56b08685aea91ef9dbbfd7e0997c48192710ede971440"
       },
@@ -3283,6 +3355,12 @@
       "reviewed_commit": "5291117027a482bf78124069e616c390708fe8c3",
       "reviewed_context_sha256": "f4b69a959a76167cf130a393351d16d63a778a10f72ab9e13cb7b5175623c084",
       "reviewer": "Repository owner",
+      "schema_boundary_review": {
+        "basis": "Only numeric_series gained a post-coercion range check. Both paths reject unsupported finite overflow before narrowing. The returned in-domain series, paired support, built-in conversions, caller arguments and unchanged body pair retain the reviewed premise.",
+        "date": "2026-12-12",
+        "prior_commit": "30b2fd8c81e310a43f2c0aca8e741ac58325fab9",
+        "prior_source": "bea27679c3668cf661d2678d6993787cfad9a033f1cbbc5d46a9a0916d1ba7ac"
+      },
       "source": "src/eda_studio/data/schema.py",
       "source_renewal": {
         "basis": "Identical generated bodies and normalized diff. Verified the original premise against the pinned implementation and unchanged caller invariant.",
@@ -3290,7 +3368,7 @@
         "prior_commit": "c15d9f622a70abea93218448e8e6efd5b5b65e85",
         "prior_source": "97b86454311a4cf2cd58ffa2cad5d568546111c4f5273e2b609f7d6e64cab505"
       },
-      "source_sha256": "bea27679c3668cf661d2678d6993787cfad9a033f1cbbc5d46a9a0916d1ba7ac",
+      "source_sha256": "e4f42c9f34e59062604cc984b0d2babc72250229fd10010cfc745df7d2bef8f6",
       "state": "owner-approved",
       "supported_domain": "Runtime behavior of require_series. Static spelling inside generated mutants is outside the runtime contract.",
       "variant_sha256": "3d7b633580bd5969167b4fbdb355f96ea11af145161eda4c32b41a080b42bb28"
@@ -3311,7 +3389,7 @@
         "package/numpy/lib/__init__.py": "9983bd3542d050794af5c33999f9d6caedb36fc2c4c3184442b842fef757d92d",
         "package/pandas/core/base.py": "7a6e35746f6ccab41759e186e5ff2ffee6e261f80ff460d97efc302cd335b09b",
         "package/pandas/core/util/hashing.py": "2e562825f9fcd33d338f4c4db793f73d845514969f5c8ddb467498577eb502fb",
-        "repo/src/eda_studio/data/schema.py": "bea27679c3668cf661d2678d6993787cfad9a033f1cbbc5d46a9a0916d1ba7ac",
+        "repo/src/eda_studio/data/schema.py": "e4f42c9f34e59062604cc984b0d2babc72250229fd10010cfc745df7d2bef8f6",
         "stdlib/json/__init__.py": "d5d41e2c29049515d295d81a6d40b4890fbec8d8482cfb401630f8ef2f77e4d5",
         "stdlib/typing.py": "98317eb75a01ef6bc2c56b08685aea91ef9dbbfd7e0997c48192710ede971440"
       },
@@ -3323,6 +3401,12 @@
       "reviewed_commit": "5291117027a482bf78124069e616c390708fe8c3",
       "reviewed_context_sha256": "f4b69a959a76167cf130a393351d16d63a778a10f72ab9e13cb7b5175623c084",
       "reviewer": "Repository owner",
+      "schema_boundary_review": {
+        "basis": "Only numeric_series gained a post-coercion range check. Both paths reject unsupported finite overflow before narrowing. The returned in-domain series, paired support, built-in conversions, caller arguments and unchanged body pair retain the reviewed premise.",
+        "date": "2026-12-12",
+        "prior_commit": "30b2fd8c81e310a43f2c0aca8e741ac58325fab9",
+        "prior_source": "bea27679c3668cf661d2678d6993787cfad9a033f1cbbc5d46a9a0916d1ba7ac"
+      },
       "source": "src/eda_studio/data/schema.py",
       "source_renewal": {
         "basis": "Identical generated bodies and normalized diff. Verified the original premise against the pinned implementation and unchanged caller invariant.",
@@ -3330,7 +3414,7 @@
         "prior_commit": "c15d9f622a70abea93218448e8e6efd5b5b65e85",
         "prior_source": "97b86454311a4cf2cd58ffa2cad5d568546111c4f5273e2b609f7d6e64cab505"
       },
-      "source_sha256": "bea27679c3668cf661d2678d6993787cfad9a033f1cbbc5d46a9a0916d1ba7ac",
+      "source_sha256": "e4f42c9f34e59062604cc984b0d2babc72250229fd10010cfc745df7d2bef8f6",
       "state": "owner-approved",
       "supported_domain": "Runtime behavior of require_series. Static spelling inside generated mutants is outside the runtime contract.",
       "variant_sha256": "e388dda7b175174750abae9b1490fbd9fc1d6ea2efccce0252bd1538786e3ebe"
@@ -3351,7 +3435,7 @@
         "package/numpy/lib/__init__.py": "9983bd3542d050794af5c33999f9d6caedb36fc2c4c3184442b842fef757d92d",
         "package/pandas/core/base.py": "7a6e35746f6ccab41759e186e5ff2ffee6e261f80ff460d97efc302cd335b09b",
         "package/pandas/core/util/hashing.py": "2e562825f9fcd33d338f4c4db793f73d845514969f5c8ddb467498577eb502fb",
-        "repo/src/eda_studio/data/schema.py": "bea27679c3668cf661d2678d6993787cfad9a033f1cbbc5d46a9a0916d1ba7ac",
+        "repo/src/eda_studio/data/schema.py": "e4f42c9f34e59062604cc984b0d2babc72250229fd10010cfc745df7d2bef8f6",
         "stdlib/json/__init__.py": "d5d41e2c29049515d295d81a6d40b4890fbec8d8482cfb401630f8ef2f77e4d5",
         "stdlib/typing.py": "98317eb75a01ef6bc2c56b08685aea91ef9dbbfd7e0997c48192710ede971440"
       },
@@ -3363,6 +3447,12 @@
       "reviewed_commit": "5291117027a482bf78124069e616c390708fe8c3",
       "reviewed_context_sha256": "f4b69a959a76167cf130a393351d16d63a778a10f72ab9e13cb7b5175623c084",
       "reviewer": "Repository owner",
+      "schema_boundary_review": {
+        "basis": "Only numeric_series gained a post-coercion range check. Both paths reject unsupported finite overflow before narrowing. The returned in-domain series, paired support, built-in conversions, caller arguments and unchanged body pair retain the reviewed premise.",
+        "date": "2026-12-12",
+        "prior_commit": "30b2fd8c81e310a43f2c0aca8e741ac58325fab9",
+        "prior_source": "bea27679c3668cf661d2678d6993787cfad9a033f1cbbc5d46a9a0916d1ba7ac"
+      },
       "source": "src/eda_studio/data/schema.py",
       "source_renewal": {
         "basis": "Identical generated bodies and normalized diff. Verified the original premise against the pinned implementation and unchanged caller invariant.",
@@ -3370,7 +3460,7 @@
         "prior_commit": "c15d9f622a70abea93218448e8e6efd5b5b65e85",
         "prior_source": "97b86454311a4cf2cd58ffa2cad5d568546111c4f5273e2b609f7d6e64cab505"
       },
-      "source_sha256": "bea27679c3668cf661d2678d6993787cfad9a033f1cbbc5d46a9a0916d1ba7ac",
+      "source_sha256": "e4f42c9f34e59062604cc984b0d2babc72250229fd10010cfc745df7d2bef8f6",
       "state": "owner-approved",
       "supported_domain": "All supported inputs under the pinned Python parser.",
       "variant_sha256": "2eb897ee4b5697083d5175d409e0767646a10449434d57001e66c83e46199159"
@@ -4496,7 +4586,7 @@
         "package/pandas/core/util/hashing.py": "2e562825f9fcd33d338f4c4db793f73d845514969f5c8ddb467498577eb502fb",
         "package/sklearn/__init__.py": "66a78bb27706626c4cc8ef424a5479f6301204baacd85986e8002c16b751fef1",
         "package/sklearn/base.py": "ff5dd28da53337f80e92925542e6a07d1aa49cb325b7f5636cd9c56d5f26b44f",
-        "repo/src/eda_studio/data/schema.py": "bea27679c3668cf661d2678d6993787cfad9a033f1cbbc5d46a9a0916d1ba7ac",
+        "repo/src/eda_studio/data/schema.py": "e4f42c9f34e59062604cc984b0d2babc72250229fd10010cfc745df7d2bef8f6",
         "stdlib/email/message.py": "dc5ce0616d34475bb83efb8277b57ce9d73c940fe6465726853d38ed26b6f153",
         "stdlib/inspect.py": "2cc3b3e41032cd523110607a7d7cad966106e58d0a4dc5869b20185a097213ad",
         "stdlib/json/__init__.py": "d5d41e2c29049515d295d81a6d40b4890fbec8d8482cfb401630f8ef2f77e4d5",
@@ -4511,6 +4601,12 @@
       "reviewed_commit": "b6628cf4d6a6dff34a6125725a8ae9febe9244ad",
       "reviewed_context_sha256": "4ab75e6e406833e198d289218ef36d18ff2166a70c8653a2b3a6e03e9b800c17",
       "reviewer": "Repository owner",
+      "schema_boundary_review": {
+        "basis": "Only numeric_series gained a post-coercion range check. Both paths reject unsupported finite overflow before narrowing. The returned in-domain series, paired support, built-in conversions, caller arguments and unchanged body pair retain the reviewed premise.",
+        "date": "2026-12-12",
+        "prior_commit": "30b2fd8c81e310a43f2c0aca8e741ac58325fab9",
+        "prior_source": "bea27679c3668cf661d2678d6993787cfad9a033f1cbbc5d46a9a0916d1ba7ac"
+      },
       "source": "src/eda_studio/data/schema.py",
       "source_renewal": {
         "basis": "Identical generated bodies and normalized diff. Verified the original premise against the pinned implementation and unchanged caller invariant.",
@@ -4518,7 +4614,7 @@
         "prior_commit": "c15d9f622a70abea93218448e8e6efd5b5b65e85",
         "prior_source": "97b86454311a4cf2cd58ffa2cad5d568546111c4f5273e2b609f7d6e64cab505"
       },
-      "source_sha256": "bea27679c3668cf661d2678d6993787cfad9a033f1cbbc5d46a9a0916d1ba7ac",
+      "source_sha256": "e4f42c9f34e59062604cc984b0d2babc72250229fd10010cfc745df7d2bef8f6",
       "state": "owner-approved",
       "supported_domain": "Prepared classification rows with missing targets already removed",
       "variant_sha256": "8d412330602cb0e17b09ea8ada5aaf169738753dc90769d2e358c71af4916de4"
@@ -4546,7 +4642,7 @@
         "package/pandas/core/util/hashing.py": "2e562825f9fcd33d338f4c4db793f73d845514969f5c8ddb467498577eb502fb",
         "package/sklearn/__init__.py": "66a78bb27706626c4cc8ef424a5479f6301204baacd85986e8002c16b751fef1",
         "package/sklearn/base.py": "ff5dd28da53337f80e92925542e6a07d1aa49cb325b7f5636cd9c56d5f26b44f",
-        "repo/src/eda_studio/data/schema.py": "bea27679c3668cf661d2678d6993787cfad9a033f1cbbc5d46a9a0916d1ba7ac",
+        "repo/src/eda_studio/data/schema.py": "e4f42c9f34e59062604cc984b0d2babc72250229fd10010cfc745df7d2bef8f6",
         "stdlib/email/message.py": "dc5ce0616d34475bb83efb8277b57ce9d73c940fe6465726853d38ed26b6f153",
         "stdlib/inspect.py": "2cc3b3e41032cd523110607a7d7cad966106e58d0a4dc5869b20185a097213ad",
         "stdlib/json/__init__.py": "d5d41e2c29049515d295d81a6d40b4890fbec8d8482cfb401630f8ef2f77e4d5",
@@ -4561,6 +4657,12 @@
       "reviewed_commit": "b6628cf4d6a6dff34a6125725a8ae9febe9244ad",
       "reviewed_context_sha256": "4ab75e6e406833e198d289218ef36d18ff2166a70c8653a2b3a6e03e9b800c17",
       "reviewer": "Repository owner",
+      "schema_boundary_review": {
+        "basis": "Only numeric_series gained a post-coercion range check. Both paths reject unsupported finite overflow before narrowing. The returned in-domain series, paired support, built-in conversions, caller arguments and unchanged body pair retain the reviewed premise.",
+        "date": "2026-12-12",
+        "prior_commit": "30b2fd8c81e310a43f2c0aca8e741ac58325fab9",
+        "prior_source": "bea27679c3668cf661d2678d6993787cfad9a033f1cbbc5d46a9a0916d1ba7ac"
+      },
       "source": "src/eda_studio/data/schema.py",
       "source_renewal": {
         "basis": "Identical generated bodies and normalized diff. Verified the original premise against the pinned implementation and unchanged caller invariant.",
@@ -4568,7 +4670,7 @@
         "prior_commit": "c15d9f622a70abea93218448e8e6efd5b5b65e85",
         "prior_source": "97b86454311a4cf2cd58ffa2cad5d568546111c4f5273e2b609f7d6e64cab505"
       },
-      "source_sha256": "bea27679c3668cf661d2678d6993787cfad9a033f1cbbc5d46a9a0916d1ba7ac",
+      "source_sha256": "e4f42c9f34e59062604cc984b0d2babc72250229fd10010cfc745df7d2bef8f6",
       "state": "owner-approved",
       "supported_domain": "Prepared classification rows with missing targets already removed",
       "variant_sha256": "1c1461a83f65edaf1f7ee413f41cf7b88f7fad8bf172969b1ec46b9f10487602"
@@ -4596,7 +4698,7 @@
         "package/pandas/core/util/hashing.py": "2e562825f9fcd33d338f4c4db793f73d845514969f5c8ddb467498577eb502fb",
         "package/sklearn/__init__.py": "66a78bb27706626c4cc8ef424a5479f6301204baacd85986e8002c16b751fef1",
         "package/sklearn/base.py": "ff5dd28da53337f80e92925542e6a07d1aa49cb325b7f5636cd9c56d5f26b44f",
-        "repo/src/eda_studio/data/schema.py": "bea27679c3668cf661d2678d6993787cfad9a033f1cbbc5d46a9a0916d1ba7ac",
+        "repo/src/eda_studio/data/schema.py": "e4f42c9f34e59062604cc984b0d2babc72250229fd10010cfc745df7d2bef8f6",
         "stdlib/email/message.py": "dc5ce0616d34475bb83efb8277b57ce9d73c940fe6465726853d38ed26b6f153",
         "stdlib/inspect.py": "2cc3b3e41032cd523110607a7d7cad966106e58d0a4dc5869b20185a097213ad",
         "stdlib/json/__init__.py": "d5d41e2c29049515d295d81a6d40b4890fbec8d8482cfb401630f8ef2f77e4d5",
@@ -4611,6 +4713,12 @@
       "reviewed_commit": "b6628cf4d6a6dff34a6125725a8ae9febe9244ad",
       "reviewed_context_sha256": "4ab75e6e406833e198d289218ef36d18ff2166a70c8653a2b3a6e03e9b800c17",
       "reviewer": "Repository owner",
+      "schema_boundary_review": {
+        "basis": "Only numeric_series gained a post-coercion range check. Both paths reject unsupported finite overflow before narrowing. The returned in-domain series, paired support, built-in conversions, caller arguments and unchanged body pair retain the reviewed premise.",
+        "date": "2026-12-12",
+        "prior_commit": "30b2fd8c81e310a43f2c0aca8e741ac58325fab9",
+        "prior_source": "bea27679c3668cf661d2678d6993787cfad9a033f1cbbc5d46a9a0916d1ba7ac"
+      },
       "source": "src/eda_studio/data/schema.py",
       "source_renewal": {
         "basis": "Identical generated bodies and normalized diff. Verified the original premise against the pinned implementation and unchanged caller invariant.",
@@ -4618,7 +4726,7 @@
         "prior_commit": "c15d9f622a70abea93218448e8e6efd5b5b65e85",
         "prior_source": "97b86454311a4cf2cd58ffa2cad5d568546111c4f5273e2b609f7d6e64cab505"
       },
-      "source_sha256": "bea27679c3668cf661d2678d6993787cfad9a033f1cbbc5d46a9a0916d1ba7ac",
+      "source_sha256": "e4f42c9f34e59062604cc984b0d2babc72250229fd10010cfc745df7d2bef8f6",
       "state": "owner-approved",
       "supported_domain": "Pinned pandas Series hashing",
       "variant_sha256": "251f940c09f51b55795b3c4fa11db831f072b90abff7a46e325c4b20ad679633"
@@ -4646,7 +4754,7 @@
         "package/pandas/core/util/hashing.py": "2e562825f9fcd33d338f4c4db793f73d845514969f5c8ddb467498577eb502fb",
         "package/sklearn/__init__.py": "66a78bb27706626c4cc8ef424a5479f6301204baacd85986e8002c16b751fef1",
         "package/sklearn/base.py": "ff5dd28da53337f80e92925542e6a07d1aa49cb325b7f5636cd9c56d5f26b44f",
-        "repo/src/eda_studio/data/schema.py": "bea27679c3668cf661d2678d6993787cfad9a033f1cbbc5d46a9a0916d1ba7ac",
+        "repo/src/eda_studio/data/schema.py": "e4f42c9f34e59062604cc984b0d2babc72250229fd10010cfc745df7d2bef8f6",
         "stdlib/email/message.py": "dc5ce0616d34475bb83efb8277b57ce9d73c940fe6465726853d38ed26b6f153",
         "stdlib/inspect.py": "2cc3b3e41032cd523110607a7d7cad966106e58d0a4dc5869b20185a097213ad",
         "stdlib/json/__init__.py": "d5d41e2c29049515d295d81a6d40b4890fbec8d8482cfb401630f8ef2f77e4d5",
@@ -4661,6 +4769,12 @@
       "reviewed_commit": "b6628cf4d6a6dff34a6125725a8ae9febe9244ad",
       "reviewed_context_sha256": "4ab75e6e406833e198d289218ef36d18ff2166a70c8653a2b3a6e03e9b800c17",
       "reviewer": "Repository owner",
+      "schema_boundary_review": {
+        "basis": "Only numeric_series gained a post-coercion range check. Both paths reject unsupported finite overflow before narrowing. The returned in-domain series, paired support, built-in conversions, caller arguments and unchanged body pair retain the reviewed premise.",
+        "date": "2026-12-12",
+        "prior_commit": "30b2fd8c81e310a43f2c0aca8e741ac58325fab9",
+        "prior_source": "bea27679c3668cf661d2678d6993787cfad9a033f1cbbc5d46a9a0916d1ba7ac"
+      },
       "source": "src/eda_studio/data/schema.py",
       "source_renewal": {
         "basis": "Identical generated bodies and normalized diff. Verified the original premise against the pinned implementation and unchanged caller invariant.",
@@ -4668,7 +4782,7 @@
         "prior_commit": "c15d9f622a70abea93218448e8e6efd5b5b65e85",
         "prior_source": "97b86454311a4cf2cd58ffa2cad5d568546111c4f5273e2b609f7d6e64cab505"
       },
-      "source_sha256": "bea27679c3668cf661d2678d6993787cfad9a033f1cbbc5d46a9a0916d1ba7ac",
+      "source_sha256": "e4f42c9f34e59062604cc984b0d2babc72250229fd10010cfc745df7d2bef8f6",
       "state": "owner-approved",
       "supported_domain": "Standard Python codecs",
       "variant_sha256": "7e7c6a7c32edade8c2cd7f87ff4c2296e1275cef19e4002b92899324419f4c55"
@@ -8046,7 +8160,7 @@
         "package/numpy/_core/_multiarray_umath.cpython-312-x86_64-linux-gnu.so": "1650f5b6a42b0022f9821b475725469237dbc77595f1d5c7ae7bbc0288002095",
         "package/pandas/core/frame.py": "f2edd11fa07e96db34e0d006025b9b66200f67ebe016c1e011dd23ec173dec5b",
         "package/pandas/core/series.py": "adc3e9aa7d5b5181c63dfddab0050ecd78bee0b32b81c91aeb27d1fc27dce429",
-        "repo/src/eda_studio/data/schema.py": "bea27679c3668cf661d2678d6993787cfad9a033f1cbbc5d46a9a0916d1ba7ac"
+        "repo/src/eda_studio/data/schema.py": "e4f42c9f34e59062604cc984b0d2babc72250229fd10010cfc745df7d2bef8f6"
       },
       "reason": "Both substitute a missing marker for either infinity. The immediate notna mask discards these rows and the retained target is explicitly converted to float. Positions and final values match.",
       "reproduction": "Use the archived exact diff, candidate, full worker witness, and local review113.py. Scientific comparisons are in science.json and worker failure comparisons in worker.json.",
@@ -8056,6 +8170,12 @@
       "reviewed_commit": "1e6bfadf1974b29ac19b76ab6e5b818e2912f5a7",
       "reviewed_context_sha256": "db8b86f8c9348a1b8796ccce54d8a9ffadcf4cb000aeb0d1dfda883d4aa05020",
       "reviewer": "Repository owner",
+      "schema_boundary_review": {
+        "basis": "Only numeric_series gained a post-coercion range check. Both paths reject unsupported finite overflow before narrowing. The returned in-domain series, paired support, built-in conversions, caller arguments and unchanged body pair retain the reviewed premise.",
+        "date": "2026-12-12",
+        "prior_commit": "30b2fd8c81e310a43f2c0aca8e741ac58325fab9",
+        "prior_source": "bea27679c3668cf661d2678d6993787cfad9a033f1cbbc5d46a9a0916d1ba7ac"
+      },
       "source": "src/eda_studio/data/schema.py",
       "source_renewal": {
         "basis": "Identical generated bodies and normalized diff. Verified the original premise against the pinned implementation and unchanged caller invariant.",
@@ -8063,7 +8183,7 @@
         "prior_commit": "c15d9f622a70abea93218448e8e6efd5b5b65e85",
         "prior_source": "97b86454311a4cf2cd58ffa2cad5d568546111c4f5273e2b609f7d6e64cab505"
       },
-      "source_sha256": "bea27679c3668cf661d2678d6993787cfad9a033f1cbbc5d46a9a0916d1ba7ac",
+      "source_sha256": "e4f42c9f34e59062604cc984b0d2babc72250229fd10010cfc745df7d2bef8f6",
       "state": "owner-approved",
       "supported_domain": "Prepared regression targets on the pinned pandas numeric path.",
       "variant_sha256": "1b60f24dbadb4e2ecb51772447613861ee415efc0ec2d20b12465972efc67011"
@@ -8296,7 +8416,7 @@
         "package/pandas/core/frame.py": "f2edd11fa07e96db34e0d006025b9b66200f67ebe016c1e011dd23ec173dec5b",
         "package/pandas/core/series.py": "adc3e9aa7d5b5181c63dfddab0050ecd78bee0b32b81c91aeb27d1fc27dce429",
         "package/pandas/core/tools/numeric.py": "267970b2f26565388d53147f3192c7c7d1aacfebf03653646978073f5ea28dc3",
-        "repo/src/eda_studio/data/schema.py": "bea27679c3668cf661d2678d6993787cfad9a033f1cbbc5d46a9a0916d1ba7ac",
+        "repo/src/eda_studio/data/schema.py": "e4f42c9f34e59062604cc984b0d2babc72250229fd10010cfc745df7d2bef8f6",
         "repo/src/eda_studio/diagnostics/associations.py": "6787ddbba2d1158fb928a504eecaf5a5c0366e873efe5128df33a6c24544cad9",
         "repo/src/eda_studio/diagnostics/distributions.py": "5a489bfadb6b8f59b264dfc82ec0ea4ef932973f5953ec4fc9ddf2861734627b"
       },
@@ -8305,6 +8425,12 @@
       "review_packet_sha256": "014b3ea2e018bfa6911e840b5d7fc82634334bd0f740cbe47a69f4ea05d87d8d",
       "reviewed_witness_sha256": "4656107bbe54d94ec9657ce1f725a647356ba417f326554a3d3c918e27dbd378",
       "reviewer": "Repository owner (conditional authorization)",
+      "schema_boundary_review": {
+        "basis": "Only numeric_series gained a post-coercion range check. Both paths reject unsupported finite overflow before narrowing. The returned in-domain series, paired support, built-in conversions, caller arguments and unchanged body pair retain the reviewed premise.",
+        "date": "2026-12-12",
+        "prior_commit": "30b2fd8c81e310a43f2c0aca8e741ac58325fab9",
+        "prior_source": "bea27679c3668cf661d2678d6993787cfad9a033f1cbbc5d46a9a0916d1ba7ac"
+      },
       "source": "src/eda_studio/diagnostics/associations.py",
       "source_sha256": "6787ddbba2d1158fb928a504eecaf5a5c0366e873efe5128df33a6c24544cad9",
       "state": "owner-approved",
@@ -8330,7 +8456,7 @@
         "package/pandas/core/frame.py": "f2edd11fa07e96db34e0d006025b9b66200f67ebe016c1e011dd23ec173dec5b",
         "package/pandas/core/series.py": "adc3e9aa7d5b5181c63dfddab0050ecd78bee0b32b81c91aeb27d1fc27dce429",
         "package/pandas/core/tools/numeric.py": "267970b2f26565388d53147f3192c7c7d1aacfebf03653646978073f5ea28dc3",
-        "repo/src/eda_studio/data/schema.py": "bea27679c3668cf661d2678d6993787cfad9a033f1cbbc5d46a9a0916d1ba7ac",
+        "repo/src/eda_studio/data/schema.py": "e4f42c9f34e59062604cc984b0d2babc72250229fd10010cfc745df7d2bef8f6",
         "repo/src/eda_studio/diagnostics/associations.py": "6787ddbba2d1158fb928a504eecaf5a5c0366e873efe5128df33a6c24544cad9",
         "repo/src/eda_studio/diagnostics/distributions.py": "5a489bfadb6b8f59b264dfc82ec0ea4ef932973f5953ec4fc9ddf2861734627b"
       },
@@ -8339,6 +8465,12 @@
       "review_packet_sha256": "014b3ea2e018bfa6911e840b5d7fc82634334bd0f740cbe47a69f4ea05d87d8d",
       "reviewed_witness_sha256": "0dabbd5538e4655e48472c599cf0e76d2bba3c1db372a4aa2c2bf3acb9f3de15",
       "reviewer": "Repository owner (conditional authorization)",
+      "schema_boundary_review": {
+        "basis": "Only numeric_series gained a post-coercion range check. Both paths reject unsupported finite overflow before narrowing. The returned in-domain series, paired support, built-in conversions, caller arguments and unchanged body pair retain the reviewed premise.",
+        "date": "2026-12-12",
+        "prior_commit": "30b2fd8c81e310a43f2c0aca8e741ac58325fab9",
+        "prior_source": "bea27679c3668cf661d2678d6993787cfad9a033f1cbbc5d46a9a0916d1ba7ac"
+      },
       "source": "src/eda_studio/diagnostics/associations.py",
       "source_sha256": "6787ddbba2d1158fb928a504eecaf5a5c0366e873efe5128df33a6c24544cad9",
       "state": "owner-approved",
@@ -8364,7 +8496,7 @@
         "package/pandas/core/frame.py": "f2edd11fa07e96db34e0d006025b9b66200f67ebe016c1e011dd23ec173dec5b",
         "package/pandas/core/series.py": "adc3e9aa7d5b5181c63dfddab0050ecd78bee0b32b81c91aeb27d1fc27dce429",
         "package/pandas/core/tools/numeric.py": "267970b2f26565388d53147f3192c7c7d1aacfebf03653646978073f5ea28dc3",
-        "repo/src/eda_studio/data/schema.py": "bea27679c3668cf661d2678d6993787cfad9a033f1cbbc5d46a9a0916d1ba7ac",
+        "repo/src/eda_studio/data/schema.py": "e4f42c9f34e59062604cc984b0d2babc72250229fd10010cfc745df7d2bef8f6",
         "repo/src/eda_studio/diagnostics/associations.py": "6787ddbba2d1158fb928a504eecaf5a5c0366e873efe5128df33a6c24544cad9",
         "repo/src/eda_studio/diagnostics/distributions.py": "5a489bfadb6b8f59b264dfc82ec0ea4ef932973f5953ec4fc9ddf2861734627b"
       },
@@ -8373,6 +8505,12 @@
       "review_packet_sha256": "014b3ea2e018bfa6911e840b5d7fc82634334bd0f740cbe47a69f4ea05d87d8d",
       "reviewed_witness_sha256": "35fb1142a2791f397da39392af9edec07309c10d997a79c10a20e0a146a54323",
       "reviewer": "Repository owner (conditional authorization)",
+      "schema_boundary_review": {
+        "basis": "Only numeric_series gained a post-coercion range check. Both paths reject unsupported finite overflow before narrowing. The returned in-domain series, paired support, built-in conversions, caller arguments and unchanged body pair retain the reviewed premise.",
+        "date": "2026-12-12",
+        "prior_commit": "30b2fd8c81e310a43f2c0aca8e741ac58325fab9",
+        "prior_source": "bea27679c3668cf661d2678d6993787cfad9a033f1cbbc5d46a9a0916d1ba7ac"
+      },
       "source": "src/eda_studio/diagnostics/associations.py",
       "source_sha256": "6787ddbba2d1158fb928a504eecaf5a5c0366e873efe5128df33a6c24544cad9",
       "state": "owner-approved",
@@ -8398,7 +8536,7 @@
         "package/pandas/core/frame.py": "f2edd11fa07e96db34e0d006025b9b66200f67ebe016c1e011dd23ec173dec5b",
         "package/pandas/core/series.py": "adc3e9aa7d5b5181c63dfddab0050ecd78bee0b32b81c91aeb27d1fc27dce429",
         "package/pandas/core/tools/numeric.py": "267970b2f26565388d53147f3192c7c7d1aacfebf03653646978073f5ea28dc3",
-        "repo/src/eda_studio/data/schema.py": "bea27679c3668cf661d2678d6993787cfad9a033f1cbbc5d46a9a0916d1ba7ac",
+        "repo/src/eda_studio/data/schema.py": "e4f42c9f34e59062604cc984b0d2babc72250229fd10010cfc745df7d2bef8f6",
         "repo/src/eda_studio/diagnostics/associations.py": "6787ddbba2d1158fb928a504eecaf5a5c0366e873efe5128df33a6c24544cad9",
         "repo/src/eda_studio/diagnostics/distributions.py": "5a489bfadb6b8f59b264dfc82ec0ea4ef932973f5953ec4fc9ddf2861734627b"
       },
@@ -8407,15 +8545,1266 @@
       "review_packet_sha256": "014b3ea2e018bfa6911e840b5d7fc82634334bd0f740cbe47a69f4ea05d87d8d",
       "reviewed_witness_sha256": "1d8afb90cd741dd927cda770880f8ad564e96b1bb4a7de9a8fd08bb7843719be",
       "reviewer": "Repository owner (conditional authorization)",
+      "schema_boundary_review": {
+        "basis": "Only numeric_series gained a post-coercion range check. Both paths reject unsupported finite overflow before narrowing. The returned in-domain series, paired support, built-in conversions, caller arguments and unchanged body pair retain the reviewed premise.",
+        "date": "2026-12-12",
+        "prior_commit": "30b2fd8c81e310a43f2c0aca8e741ac58325fab9",
+        "prior_source": "bea27679c3668cf661d2678d6993787cfad9a033f1cbbc5d46a9a0916d1ba7ac"
+      },
       "source": "src/eda_studio/diagnostics/associations.py",
       "source_sha256": "6787ddbba2d1158fb928a504eecaf5a5c0366e873efe5128df33a6c24544cad9",
       "state": "owner-approved",
       "supported_domain": "Standard NumPy-backed real values, pandas 2.3.3 nullable integers and floats, checked pandas sparse values and ordinary numeric coercion. No custom conversion or third-party numeric arrays.",
       "variant_sha256": "3d4caf124f3f89a08e3d38babee3eed7434a2c62e015c1926efde5b71aaaac8d"
+    },
+    {
+      "date": "2026-12-12",
+      "dependencies": "CPython 3.12.1, NumPy 2.5.5, pandas 2.3.3, scikit-learn 1.9.1, locked wheel and maintained caller contracts.",
+      "diff": "--- src/eda_studio/application.py\n+++ src/eda_studio/application.py\n@@ -44,7 +44,7 @@\n         expected = binary_ranking(parse_task_type(task_type), column_series(df, target))\n         if (\n             not isinstance(design, dict)\n-            or cast(dict[str, object], design).get(\"binary_ranking\") != expected\n+            or cast(None, design).get(\"binary_ranking\") != expected\n         ):\n             benchmark = None\n     recommendation = build_model_recommendation(diagnostic, benchmark)\n",
+      "disposition": "equivalent",
+      "function": "build_analysis_report",
+      "id": "F12-001",
+      "mutation": "eda_studio.application.x_build_analysis_report__mutmut_95",
+      "original_sha256": "7ab1f8cc7716ffeb85239d3209b289643b797f138b4a370e885ac3a6d14502e3",
+      "owner_approval": "Final Disposition Authorization, Stage 2, F12-001 in review/open.json SHA-256 0339cda69718bfc43fff6c2e634bd30a17d72874e855e55f5084cf9cc7f48481",
+      "proof_dependency_fingerprints": {
+        "repo/src/eda_studio/application.py": "70d5ac1e3de7525373b33598b8020b702f60213e6ea69317856b32e0c95b5766",
+        "stdlib/typing.py": "98317eb75a01ef6bc2c56b08685aea91ef9dbbfd7e0997c48192710ede971440"
+      },
+      "reason": "CPython typing.cast returns its second argument without type checks. The replaced type expression is a bound name or built-in generic with no user callbacks. The value and downstream operations are unchanged.",
+      "reproduction": "Inspect F12-001 in the 30b2fd8 review packet and compare the normalized change under the pinned implementation. Worker SHA-256 a5f5ad01c91c46f04c7976f95b3eec3cd311fbd144f1ae12fa406cfd44f065f3.",
+      "review_packet_sha256": "0339cda69718bfc43fff6c2e634bd30a17d72874e855e55f5084cf9cc7f48481",
+      "reviewed_candidate": "30b2fd8c81e310a43f2c0aca8e741ac58325fab9",
+      "reviewed_manifest_sha256": "92f6ec68f2d0766cfdeafcdfa79b704fa4ca6096dba5cb6c886d0c9955f8fd0b",
+      "reviewed_witness_sha256": "a5f5ad01c91c46f04c7976f95b3eec3cd311fbd144f1ae12fa406cfd44f065f3",
+      "reviewer": "Repository owner",
+      "source": "src/eda_studio/application.py",
+      "source_sha256": "70d5ac1e3de7525373b33598b8020b702f60213e6ea69317856b32e0c95b5766",
+      "state": "owner-approved",
+      "supported_domain": "Verified EDA Studio DataFrame and benchmark contracts in Scientific and Product Requirements v1.0.2. Standard NumPy and pandas objects on the reviewed Linux runtime.",
+      "variant_sha256": "cf5de4ec8566ad8aad7abae6a65e0e4bd3945691ff0f7c564d0c8fc6e61329ae"
+    },
+    {
+      "date": "2026-12-12",
+      "dependencies": "CPython 3.12.1, NumPy 2.5.5, pandas 2.3.3, scikit-learn 1.9.1, locked wheel and maintained caller contracts.",
+      "diff": "--- src/eda_studio/application.py\n+++ src/eda_studio/application.py\n@@ -52,7 +52,7 @@\n         df,\n         target,\n         task_type,\n-        categorical_features,\n+        None,\n         excluded,\n         features,\n         source_name,\n",
+      "disposition": "equivalent",
+      "function": "build_analysis_report",
+      "id": "F12-002",
+      "mutation": "eda_studio.application.x_build_analysis_report__mutmut_112",
+      "original_sha256": "7ab1f8cc7716ffeb85239d3209b289643b797f138b4a370e885ac3a6d14502e3",
+      "owner_approval": "Final Disposition Authorization, Stage 2, F12-002 in review/open.json SHA-256 0339cda69718bfc43fff6c2e634bd30a17d72874e855e55f5084cf9cc7f48481",
+      "proof_dependency_fingerprints": {
+        "repo/src/eda_studio/application.py": "70d5ac1e3de7525373b33598b8020b702f60213e6ea69317856b32e0c95b5766",
+        "repo/src/eda_studio/reporting/builders.py": "270e621005df6262b8f1b155e02442cf9838dd26d9a9d677765207d6a2537203"
+      },
+      "reason": "reporting/builders.py assemble_report never reads this formal argument. Actual role selection, history matching and the prepared summaries occur earlier. Revisit when the builder first uses the parameter.",
+      "reproduction": "Inspect F12-002 in the 30b2fd8 review packet and compare the normalized change under the pinned implementation. Worker SHA-256 19d9e6261798d017451aea4b2f41ee0fad6c6c5789d4efa3bcc542beba2f5f00.",
+      "review_packet_sha256": "0339cda69718bfc43fff6c2e634bd30a17d72874e855e55f5084cf9cc7f48481",
+      "reviewed_candidate": "30b2fd8c81e310a43f2c0aca8e741ac58325fab9",
+      "reviewed_manifest_sha256": "92f6ec68f2d0766cfdeafcdfa79b704fa4ca6096dba5cb6c886d0c9955f8fd0b",
+      "reviewed_witness_sha256": "19d9e6261798d017451aea4b2f41ee0fad6c6c5789d4efa3bcc542beba2f5f00",
+      "reviewer": "Repository owner",
+      "source": "src/eda_studio/application.py",
+      "source_sha256": "70d5ac1e3de7525373b33598b8020b702f60213e6ea69317856b32e0c95b5766",
+      "state": "owner-approved",
+      "supported_domain": "Verified EDA Studio DataFrame and benchmark contracts in Scientific and Product Requirements v1.0.2. Standard NumPy and pandas objects on the reviewed Linux runtime.",
+      "variant_sha256": "34d0cfea3014fe3464acd0673b3b84b18e1dfd01a7448335bbe0073abe82798c"
+    },
+    {
+      "date": "2026-12-12",
+      "dependencies": "CPython 3.12.1, NumPy 2.5.5, pandas 2.3.3, scikit-learn 1.9.1, locked wheel and maintained caller contracts.",
+      "diff": "--- src/eda_studio/application.py\n+++ src/eda_studio/application.py\n@@ -28,7 +28,7 @@\n             raise ValueError(\"The target column cannot also be the group column.\")\n         if group_column not in frame.columns:\n             raise ValueError(f\"Group column {group_column!r} not found.\")\n-        groups = list(cast(Sequence[object], column_series(frame, group_column).tolist()))\n+        groups = list(cast(None, column_series(frame, group_column).tolist()))\n         if group_column not in excluded:\n             excluded.append(group_column)\n         cv = GroupKFold(n_splits=cv_splits)\n",
+      "disposition": "equivalent",
+      "function": "run_benchmark",
+      "id": "F12-003",
+      "mutation": "eda_studio.application.x_run_benchmark__mutmut_31",
+      "original_sha256": "6af51253ae86c3a13c30fb1efcfd0dfd1c34d84eb8797af1b954231f070663ac",
+      "owner_approval": "Final Disposition Authorization, Stage 2, F12-003 in review/open.json SHA-256 0339cda69718bfc43fff6c2e634bd30a17d72874e855e55f5084cf9cc7f48481",
+      "proof_dependency_fingerprints": {
+        "repo/src/eda_studio/application.py": "70d5ac1e3de7525373b33598b8020b702f60213e6ea69317856b32e0c95b5766",
+        "stdlib/typing.py": "98317eb75a01ef6bc2c56b08685aea91ef9dbbfd7e0997c48192710ede971440"
+      },
+      "reason": "CPython typing.cast returns its second argument without type checks. The replaced type expression is a bound name or built-in generic with no user callbacks. The value and downstream operations are unchanged.",
+      "reproduction": "Inspect F12-003 in the 30b2fd8 review packet and compare the normalized change under the pinned implementation. Worker SHA-256 372c08712c210e0387e837e372f9df8fff9ff75131ce574e25d7a671296633a2.",
+      "review_packet_sha256": "0339cda69718bfc43fff6c2e634bd30a17d72874e855e55f5084cf9cc7f48481",
+      "reviewed_candidate": "30b2fd8c81e310a43f2c0aca8e741ac58325fab9",
+      "reviewed_manifest_sha256": "92f6ec68f2d0766cfdeafcdfa79b704fa4ca6096dba5cb6c886d0c9955f8fd0b",
+      "reviewed_witness_sha256": "372c08712c210e0387e837e372f9df8fff9ff75131ce574e25d7a671296633a2",
+      "reviewer": "Repository owner",
+      "source": "src/eda_studio/application.py",
+      "source_sha256": "70d5ac1e3de7525373b33598b8020b702f60213e6ea69317856b32e0c95b5766",
+      "state": "owner-approved",
+      "supported_domain": "Verified EDA Studio DataFrame and benchmark contracts in Scientific and Product Requirements v1.0.2. Standard NumPy and pandas objects on the reviewed Linux runtime.",
+      "variant_sha256": "48c6f752d74d5b8a5e885710861ecc265f105ce0e6aa8e06c502797b92b0e439"
+    },
+    {
+      "date": "2026-12-12",
+      "dependencies": "CPython 3.12.1, NumPy 2.5.5, pandas 2.3.3, scikit-learn 1.9.1, locked wheel and maintained caller contracts.",
+      "diff": "--- src/eda_studio/diagnostics/distributions.py\n+++ src/eda_studio/diagnostics/distributions.py\n@@ -31,7 +31,7 @@\n         \"std\": float(np.ldexp(np.longdouble(scaled.std(ddof=1)), exponent))\n         if \"std\" not in undefined\n         else None,\n-        \"skewness\": float(cast(float, numeric_sample.skew()))\n+        \"skewness\": float(cast(None, numeric_sample.skew()))\n         if \"skewness\" not in undefined\n         else None,\n         \"kurtosis\": float(cast(float, numeric_sample.kurt()))\n",
+      "disposition": "equivalent",
+      "function": "_finite_distribution",
+      "id": "F12-004",
+      "mutation": "eda_studio.diagnostics.distributions.x__finite_distribution__mutmut_123",
+      "original_sha256": "7665477ed6ce8d50d68478c140109f999018824b479dc3d0568673c6853d1997",
+      "owner_approval": "Final Disposition Authorization, Stage 2, F12-004 in review/open.json SHA-256 0339cda69718bfc43fff6c2e634bd30a17d72874e855e55f5084cf9cc7f48481",
+      "proof_dependency_fingerprints": {
+        "repo/src/eda_studio/diagnostics/distributions.py": "5a489bfadb6b8f59b264dfc82ec0ea4ef932973f5953ec4fc9ddf2861734627b",
+        "stdlib/typing.py": "98317eb75a01ef6bc2c56b08685aea91ef9dbbfd7e0997c48192710ede971440"
+      },
+      "reason": "CPython typing.cast returns its second argument without type checks. The replaced type expression is a bound name or built-in generic with no user callbacks. The value and downstream operations are unchanged.",
+      "reproduction": "Inspect F12-004 in the 30b2fd8 review packet and compare the normalized change under the pinned implementation. Worker SHA-256 06dd0d8998f92c5d42cc706698ed8cb3b3b61be6b3c179527186a3516100ea72.",
+      "review_packet_sha256": "0339cda69718bfc43fff6c2e634bd30a17d72874e855e55f5084cf9cc7f48481",
+      "reviewed_candidate": "30b2fd8c81e310a43f2c0aca8e741ac58325fab9",
+      "reviewed_manifest_sha256": "92f6ec68f2d0766cfdeafcdfa79b704fa4ca6096dba5cb6c886d0c9955f8fd0b",
+      "reviewed_witness_sha256": "06dd0d8998f92c5d42cc706698ed8cb3b3b61be6b3c179527186a3516100ea72",
+      "reviewer": "Repository owner",
+      "source": "src/eda_studio/diagnostics/distributions.py",
+      "source_sha256": "5a489bfadb6b8f59b264dfc82ec0ea4ef932973f5953ec4fc9ddf2861734627b",
+      "state": "owner-approved",
+      "supported_domain": "Verified EDA Studio DataFrame and benchmark contracts in Scientific and Product Requirements v1.0.2. Standard NumPy and pandas objects on the reviewed Linux runtime.",
+      "variant_sha256": "e05c467fe6f4f182e3b80e7cd54ff9a5b3a985d3d753a7c216da6cef777ac03d"
+    },
+    {
+      "date": "2026-12-12",
+      "dependencies": "CPython 3.12.1, NumPy 2.5.5, pandas 2.3.3, scikit-learn 1.9.1, locked wheel and maintained caller contracts.",
+      "diff": "--- src/eda_studio/diagnostics/distributions.py\n+++ src/eda_studio/diagnostics/distributions.py\n@@ -34,7 +34,7 @@\n         \"skewness\": float(cast(float, numeric_sample.skew()))\n         if \"skewness\" not in undefined\n         else None,\n-        \"kurtosis\": float(cast(float, numeric_sample.kurt()))\n+        \"kurtosis\": float(cast(None, numeric_sample.kurt()))\n         if \"kurtosis\" not in undefined\n         else None,\n     }\n",
+      "disposition": "equivalent",
+      "function": "_finite_distribution",
+      "id": "F12-005",
+      "mutation": "eda_studio.diagnostics.distributions.x__finite_distribution__mutmut_133",
+      "original_sha256": "7665477ed6ce8d50d68478c140109f999018824b479dc3d0568673c6853d1997",
+      "owner_approval": "Final Disposition Authorization, Stage 2, F12-005 in review/open.json SHA-256 0339cda69718bfc43fff6c2e634bd30a17d72874e855e55f5084cf9cc7f48481",
+      "proof_dependency_fingerprints": {
+        "repo/src/eda_studio/diagnostics/distributions.py": "5a489bfadb6b8f59b264dfc82ec0ea4ef932973f5953ec4fc9ddf2861734627b",
+        "stdlib/typing.py": "98317eb75a01ef6bc2c56b08685aea91ef9dbbfd7e0997c48192710ede971440"
+      },
+      "reason": "CPython typing.cast returns its second argument without type checks. The replaced type expression is a bound name or built-in generic with no user callbacks. The value and downstream operations are unchanged.",
+      "reproduction": "Inspect F12-005 in the 30b2fd8 review packet and compare the normalized change under the pinned implementation. Worker SHA-256 8acda03079e0ff60a4142cba3325d21870abfd7077b9be1b2065b055d661ab60.",
+      "review_packet_sha256": "0339cda69718bfc43fff6c2e634bd30a17d72874e855e55f5084cf9cc7f48481",
+      "reviewed_candidate": "30b2fd8c81e310a43f2c0aca8e741ac58325fab9",
+      "reviewed_manifest_sha256": "92f6ec68f2d0766cfdeafcdfa79b704fa4ca6096dba5cb6c886d0c9955f8fd0b",
+      "reviewed_witness_sha256": "8acda03079e0ff60a4142cba3325d21870abfd7077b9be1b2065b055d661ab60",
+      "reviewer": "Repository owner",
+      "source": "src/eda_studio/diagnostics/distributions.py",
+      "source_sha256": "5a489bfadb6b8f59b264dfc82ec0ea4ef932973f5953ec4fc9ddf2861734627b",
+      "state": "owner-approved",
+      "supported_domain": "Verified EDA Studio DataFrame and benchmark contracts in Scientific and Product Requirements v1.0.2. Standard NumPy and pandas objects on the reviewed Linux runtime.",
+      "variant_sha256": "2900251f41fb0062818f9f31cecf13ac24b6ab60600470aa1128df344d8cf15c"
+    },
+    {
+      "date": "2026-12-12",
+      "dependencies": "CPython 3.12.1, NumPy 2.5.5, pandas 2.3.3, scikit-learn 1.9.1, locked wheel and maintained caller contracts.",
+      "diff": "--- src/eda_studio/diagnostics/distributions.py\n+++ src/eda_studio/diagnostics/distributions.py\n@@ -4,7 +4,7 @@\n     lo, hi = np.longdouble(values.min()), np.longdouble(values.max())\n     if lo == hi:\n         lo, hi = lo - 0.5, hi + 0.5\n-    edges = np.unique(np.linspace(lo, hi, size + 1).astype(np.float64))\n+    edges = np.unique(np.linspace(lo, hi, size + 1).astype(None))\n     if edges.size == 1:\n         edges = np.repeat(edges, 2)\n     counts, _ = cast(_CountHistogram, np.histogram)(values, edges)\n",
+      "disposition": "equivalent",
+      "function": "_histogram",
+      "id": "F12-006",
+      "mutation": "eda_studio.diagnostics.distributions.x__histogram__mutmut_24",
+      "original_sha256": "d31871ff4755a6473fc4cf0676d86a6e690651101501fa98f398c8ec640b38ef",
+      "owner_approval": "Final Disposition Authorization, Stage 2, F12-006 in review/open.json SHA-256 0339cda69718bfc43fff6c2e634bd30a17d72874e855e55f5084cf9cc7f48481",
+      "proof_dependency_fingerprints": {
+        "package/numpy/_core/_multiarray_umath.cpython-312-x86_64-linux-gnu.so": "1650f5b6a42b0022f9821b475725469237dbc77595f1d5c7ae7bbc0288002095",
+        "repo/src/eda_studio/diagnostics/distributions.py": "5a489bfadb6b8f59b264dfc82ec0ea4ef932973f5953ec4fc9ddf2861734627b"
+      },
+      "reason": "NumPy 2.5.5 resolves ndarray.astype(None) to the default float64 descriptor. The longdouble edge vector on this Linux runtime goes through the identical narrowing, copy and uniqueness operation.",
+      "reproduction": "Inspect F12-006 in the 30b2fd8 review packet and compare the normalized change under the pinned implementation. Worker SHA-256 134c2dadfda89a607f5632cd54b96c2f017427779498d75be95c722a50f6dd67.",
+      "review_packet_sha256": "0339cda69718bfc43fff6c2e634bd30a17d72874e855e55f5084cf9cc7f48481",
+      "reviewed_candidate": "30b2fd8c81e310a43f2c0aca8e741ac58325fab9",
+      "reviewed_manifest_sha256": "92f6ec68f2d0766cfdeafcdfa79b704fa4ca6096dba5cb6c886d0c9955f8fd0b",
+      "reviewed_witness_sha256": "134c2dadfda89a607f5632cd54b96c2f017427779498d75be95c722a50f6dd67",
+      "reviewer": "Repository owner",
+      "source": "src/eda_studio/diagnostics/distributions.py",
+      "source_sha256": "5a489bfadb6b8f59b264dfc82ec0ea4ef932973f5953ec4fc9ddf2861734627b",
+      "state": "owner-approved",
+      "supported_domain": "Verified EDA Studio DataFrame and benchmark contracts in Scientific and Product Requirements v1.0.2. Standard NumPy and pandas objects on the reviewed Linux runtime.",
+      "variant_sha256": "dbf9e77a7fdda1530d55f2e11fe3c5a027af24635bf03d3b37ad604d36aee568"
+    },
+    {
+      "date": "2026-12-12",
+      "dependencies": "CPython 3.12.1, NumPy 2.5.5, pandas 2.3.3, scikit-learn 1.9.1, locked wheel and maintained caller contracts.",
+      "diff": "--- src/eda_studio/diagnostics/distributions.py\n+++ src/eda_studio/diagnostics/distributions.py\n@@ -7,7 +7,7 @@\n     edges = np.unique(np.linspace(lo, hi, size + 1).astype(np.float64))\n     if edges.size == 1:\n         edges = np.repeat(edges, 2)\n-    counts, _ = cast(_CountHistogram, np.histogram)(values, edges)\n+    counts, _ = cast(None, np.histogram)(values, edges)\n     return [\n         {\n             \"left\": float(edges[i]),\n",
+      "disposition": "equivalent",
+      "function": "_histogram",
+      "id": "F12-007",
+      "mutation": "eda_studio.diagnostics.distributions.x__histogram__mutmut_46",
+      "original_sha256": "d31871ff4755a6473fc4cf0676d86a6e690651101501fa98f398c8ec640b38ef",
+      "owner_approval": "Final Disposition Authorization, Stage 2, F12-007 in review/open.json SHA-256 0339cda69718bfc43fff6c2e634bd30a17d72874e855e55f5084cf9cc7f48481",
+      "proof_dependency_fingerprints": {
+        "repo/src/eda_studio/diagnostics/distributions.py": "5a489bfadb6b8f59b264dfc82ec0ea4ef932973f5953ec4fc9ddf2861734627b",
+        "stdlib/typing.py": "98317eb75a01ef6bc2c56b08685aea91ef9dbbfd7e0997c48192710ede971440"
+      },
+      "reason": "CPython typing.cast returns its second argument without type checks. The replaced type expression is a bound name or built-in generic with no user callbacks. The value and downstream operations are unchanged.",
+      "reproduction": "Inspect F12-007 in the 30b2fd8 review packet and compare the normalized change under the pinned implementation. Worker SHA-256 5a3d16761e555244edac096c58523761a5ccd5fc0a46eece909440770be92438.",
+      "review_packet_sha256": "0339cda69718bfc43fff6c2e634bd30a17d72874e855e55f5084cf9cc7f48481",
+      "reviewed_candidate": "30b2fd8c81e310a43f2c0aca8e741ac58325fab9",
+      "reviewed_manifest_sha256": "92f6ec68f2d0766cfdeafcdfa79b704fa4ca6096dba5cb6c886d0c9955f8fd0b",
+      "reviewed_witness_sha256": "5a3d16761e555244edac096c58523761a5ccd5fc0a46eece909440770be92438",
+      "reviewer": "Repository owner",
+      "source": "src/eda_studio/diagnostics/distributions.py",
+      "source_sha256": "5a489bfadb6b8f59b264dfc82ec0ea4ef932973f5953ec4fc9ddf2861734627b",
+      "state": "owner-approved",
+      "supported_domain": "Verified EDA Studio DataFrame and benchmark contracts in Scientific and Product Requirements v1.0.2. Standard NumPy and pandas objects on the reviewed Linux runtime.",
+      "variant_sha256": "46b51ab6a7ebf98c904fdb1dcf493638e32d46379f42810d80c41c73225f71a3"
+    },
+    {
+      "date": "2026-12-12",
+      "dependencies": "CPython 3.12.1, NumPy 2.5.5, pandas 2.3.3, scikit-learn 1.9.1, locked wheel and maintained caller contracts.",
+      "diff": "--- src/eda_studio/diagnostics/distributions.py\n+++ src/eda_studio/diagnostics/distributions.py\n@@ -16,7 +16,7 @@\n         or not pd.api.types.is_numeric_dtype(series.dtype)\n     )\n     if not categorical:\n-        sample = numeric_series(series).to_numpy(dtype=np.float64, na_value=np.nan)\n+        sample = numeric_series(series).to_numpy(dtype=np.float64, )\n         finite = sample[np.isfinite(sample)]\n         return {\n             \"kind\": \"numeric\",\n",
+      "disposition": "equivalent",
+      "function": "distribution_for_column",
+      "id": "F12-008",
+      "mutation": "eda_studio.diagnostics.distributions.x_distribution_for_column__mutmut_20",
+      "original_sha256": "99fb98c80dbff19a6a44957d08d21cc0780de9c9daed928a4d8386ad8ca9f33e",
+      "owner_approval": "Final Disposition Authorization, Stage 2, F12-008 in review/open.json SHA-256 0339cda69718bfc43fff6c2e634bd30a17d72874e855e55f5084cf9cc7f48481",
+      "proof_dependency_fingerprints": {
+        "package/numpy/_core/_multiarray_umath.cpython-312-x86_64-linux-gnu.so": "1650f5b6a42b0022f9821b475725469237dbc77595f1d5c7ae7bbc0288002095",
+        "package/pandas/core/arrays/_utils.py": "466c0ecbac4d86067ad6a9a4fcf167439b16f9156b90e86c97802f432a8eb806",
+        "package/pandas/core/arrays/masked.py": "a9aedf24209246efea9c660cd9c8bbdcccd7bf9eb07fd4372131a2ff1369f2f5",
+        "package/pandas/core/arrays/sparse/array.py": "b4803118a5f7c875ba6030732ef7e321b4170493fe310ba9f1ffd4e72ba799a8",
+        "package/pandas/core/base.py": "7a6e35746f6ccab41759e186e5ff2ffee6e261f80ff460d97efc302cd335b09b",
+        "package/pandas/core/series.py": "adc3e9aa7d5b5181c63dfddab0050ecd78bee0b32b81c91aeb27d1fc27dce429",
+        "package/pandas/core/tools/numeric.py": "267970b2f26565388d53147f3192c7c7d1aacfebf03653646978073f5ea28dc3",
+        "repo/src/eda_studio/data/schema.py": "e4f42c9f34e59062604cc984b0d2babc72250229fd10010cfc745df7d2bef8f6",
+        "repo/src/eda_studio/diagnostics/distributions.py": "5a489bfadb6b8f59b264dfc82ec0ea4ef932973f5953ec4fc9ddf2861734627b"
+      },
+      "reason": "The numeric boundary has already densified sparse storage. Series.to_numpy with explicit float64 preserves native NaNs. For nullable integers and floats the masked-array conversion infers NaN for missing slots when an explicit floating dtype is requested. No object extension conversion remains.",
+      "reproduction": "Inspect F12-008 in the 30b2fd8 review packet and compare the normalized change under the pinned implementation. Worker SHA-256 9f77959677a60834dbdbb6428877b84d772c4732aed1e5434a50bc0ae7ead0f6.",
+      "review_packet_sha256": "0339cda69718bfc43fff6c2e634bd30a17d72874e855e55f5084cf9cc7f48481",
+      "reviewed_candidate": "30b2fd8c81e310a43f2c0aca8e741ac58325fab9",
+      "reviewed_manifest_sha256": "92f6ec68f2d0766cfdeafcdfa79b704fa4ca6096dba5cb6c886d0c9955f8fd0b",
+      "reviewed_witness_sha256": "9f77959677a60834dbdbb6428877b84d772c4732aed1e5434a50bc0ae7ead0f6",
+      "reviewer": "Repository owner",
+      "schema_boundary_review": {
+        "basis": "Only numeric_series gained a post-coercion range check. Both paths reject unsupported finite overflow before narrowing. The returned in-domain series, paired support, built-in conversions, caller arguments and unchanged body pair retain the reviewed premise.",
+        "date": "2026-12-12",
+        "prior_commit": "30b2fd8c81e310a43f2c0aca8e741ac58325fab9",
+        "prior_source": "bea27679c3668cf661d2678d6993787cfad9a033f1cbbc5d46a9a0916d1ba7ac"
+      },
+      "source": "src/eda_studio/diagnostics/distributions.py",
+      "source_sha256": "5a489bfadb6b8f59b264dfc82ec0ea4ef932973f5953ec4fc9ddf2861734627b",
+      "state": "owner-approved",
+      "supported_domain": "Verified EDA Studio DataFrame and benchmark contracts in Scientific and Product Requirements v1.0.2. Standard NumPy and pandas objects on the reviewed Linux runtime.",
+      "variant_sha256": "99c182c79424ab6abbff07887752e693e653859e696a34d20bd0ca302917cb73"
+    },
+    {
+      "date": "2026-12-12",
+      "dependencies": "CPython 3.12.1, NumPy 2.5.5, pandas 2.3.3, scikit-learn 1.9.1, locked wheel and maintained caller contracts.",
+      "diff": "--- src/eda_studio/diagnostics/distributions.py\n+++ src/eda_studio/diagnostics/distributions.py\n@@ -1,6 +1,6 @@\n def x_scale_extreme_series__mutmut_orig(values: pd.Series[Any]) -> tuple[pd.Series[Any], int]:\n     \"\"\"Scale extreme finite numeric samples before calculations that square deviations.\"\"\"\n-    sample = np.asarray(values.to_numpy(dtype=float, na_value=np.nan), dtype=np.float64)\n+    sample = np.asarray(values.to_numpy(dtype=float, na_value=np.nan), dtype=None)\n     largest = np.max(np.abs(sample), initial=0.0, where=np.isfinite(sample))\n     _, exponent = frexp(float(largest))\n     # This leaves room for both squaring and summing a large float64 sample.\n",
+      "disposition": "equivalent",
+      "function": "scale_extreme_series",
+      "id": "F12-009",
+      "mutation": "eda_studio.diagnostics.distributions.x_scale_extreme_series__mutmut_3",
+      "original_sha256": "36693202696977dac32c0d609384451b9974c3f5464308cb1b1d8f5eafcf61ec",
+      "owner_approval": "Final Disposition Authorization, Stage 2, F12-009 in review/open.json SHA-256 0339cda69718bfc43fff6c2e634bd30a17d72874e855e55f5084cf9cc7f48481",
+      "proof_dependency_fingerprints": {
+        "package/numpy/_core/_multiarray_umath.cpython-312-x86_64-linux-gnu.so": "1650f5b6a42b0022f9821b475725469237dbc77595f1d5c7ae7bbc0288002095",
+        "package/pandas/core/arrays/_utils.py": "466c0ecbac4d86067ad6a9a4fcf167439b16f9156b90e86c97802f432a8eb806",
+        "package/pandas/core/arrays/masked.py": "a9aedf24209246efea9c660cd9c8bbdcccd7bf9eb07fd4372131a2ff1369f2f5",
+        "package/pandas/core/arrays/sparse/array.py": "b4803118a5f7c875ba6030732ef7e321b4170493fe310ba9f1ffd4e72ba799a8",
+        "package/pandas/core/base.py": "7a6e35746f6ccab41759e186e5ff2ffee6e261f80ff460d97efc302cd335b09b",
+        "package/pandas/core/series.py": "adc3e9aa7d5b5181c63dfddab0050ecd78bee0b32b81c91aeb27d1fc27dce429",
+        "package/pandas/core/tools/numeric.py": "267970b2f26565388d53147f3192c7c7d1aacfebf03653646978073f5ea28dc3",
+        "repo/src/eda_studio/data/schema.py": "e4f42c9f34e59062604cc984b0d2babc72250229fd10010cfc745df7d2bef8f6",
+        "repo/src/eda_studio/diagnostics/distributions.py": "5a489bfadb6b8f59b264dfc82ec0ea4ef932973f5953ec4fc9ddf2861734627b"
+      },
+      "reason": "The inner to_numpy already returns a native float64 ndarray with NaN fill. asarray on that base array with omitted, None or identical float64 dtype returns the same buffer before any arithmetic.",
+      "reproduction": "Inspect F12-009 in the 30b2fd8 review packet and compare the normalized change under the pinned implementation. Worker SHA-256 6e997e9c4193c6119f8557876e92e5fdd5524c3aed042abcd547b49a3df39af2.",
+      "review_packet_sha256": "0339cda69718bfc43fff6c2e634bd30a17d72874e855e55f5084cf9cc7f48481",
+      "reviewed_candidate": "30b2fd8c81e310a43f2c0aca8e741ac58325fab9",
+      "reviewed_manifest_sha256": "92f6ec68f2d0766cfdeafcdfa79b704fa4ca6096dba5cb6c886d0c9955f8fd0b",
+      "reviewed_witness_sha256": "6e997e9c4193c6119f8557876e92e5fdd5524c3aed042abcd547b49a3df39af2",
+      "reviewer": "Repository owner",
+      "schema_boundary_review": {
+        "basis": "Only numeric_series gained a post-coercion range check. Both paths reject unsupported finite overflow before narrowing. The returned in-domain series, paired support, built-in conversions, caller arguments and unchanged body pair retain the reviewed premise.",
+        "date": "2026-12-12",
+        "prior_commit": "30b2fd8c81e310a43f2c0aca8e741ac58325fab9",
+        "prior_source": "bea27679c3668cf661d2678d6993787cfad9a033f1cbbc5d46a9a0916d1ba7ac"
+      },
+      "source": "src/eda_studio/diagnostics/distributions.py",
+      "source_sha256": "5a489bfadb6b8f59b264dfc82ec0ea4ef932973f5953ec4fc9ddf2861734627b",
+      "state": "owner-approved",
+      "supported_domain": "Verified EDA Studio DataFrame and benchmark contracts in Scientific and Product Requirements v1.0.2. Standard NumPy and pandas objects on the reviewed Linux runtime.",
+      "variant_sha256": "83b7a80074949c8ff94caf4a1e6136dc4293781415b40d6bb07497dbdbf1c0d5"
+    },
+    {
+      "date": "2026-12-12",
+      "dependencies": "CPython 3.12.1, NumPy 2.5.5, pandas 2.3.3, scikit-learn 1.9.1, locked wheel and maintained caller contracts.",
+      "diff": "--- src/eda_studio/diagnostics/distributions.py\n+++ src/eda_studio/diagnostics/distributions.py\n@@ -1,6 +1,6 @@\n def x_scale_extreme_series__mutmut_orig(values: pd.Series[Any]) -> tuple[pd.Series[Any], int]:\n     \"\"\"Scale extreme finite numeric samples before calculations that square deviations.\"\"\"\n-    sample = np.asarray(values.to_numpy(dtype=float, na_value=np.nan), dtype=np.float64)\n+    sample = np.asarray(values.to_numpy(dtype=float, na_value=np.nan), )\n     largest = np.max(np.abs(sample), initial=0.0, where=np.isfinite(sample))\n     _, exponent = frexp(float(largest))\n     # This leaves room for both squaring and summing a large float64 sample.\n",
+      "disposition": "equivalent",
+      "function": "scale_extreme_series",
+      "id": "F12-010",
+      "mutation": "eda_studio.diagnostics.distributions.x_scale_extreme_series__mutmut_5",
+      "original_sha256": "36693202696977dac32c0d609384451b9974c3f5464308cb1b1d8f5eafcf61ec",
+      "owner_approval": "Final Disposition Authorization, Stage 2, F12-010 in review/open.json SHA-256 0339cda69718bfc43fff6c2e634bd30a17d72874e855e55f5084cf9cc7f48481",
+      "proof_dependency_fingerprints": {
+        "package/numpy/_core/_multiarray_umath.cpython-312-x86_64-linux-gnu.so": "1650f5b6a42b0022f9821b475725469237dbc77595f1d5c7ae7bbc0288002095",
+        "package/pandas/core/arrays/_utils.py": "466c0ecbac4d86067ad6a9a4fcf167439b16f9156b90e86c97802f432a8eb806",
+        "package/pandas/core/arrays/masked.py": "a9aedf24209246efea9c660cd9c8bbdcccd7bf9eb07fd4372131a2ff1369f2f5",
+        "package/pandas/core/arrays/sparse/array.py": "b4803118a5f7c875ba6030732ef7e321b4170493fe310ba9f1ffd4e72ba799a8",
+        "package/pandas/core/base.py": "7a6e35746f6ccab41759e186e5ff2ffee6e261f80ff460d97efc302cd335b09b",
+        "package/pandas/core/series.py": "adc3e9aa7d5b5181c63dfddab0050ecd78bee0b32b81c91aeb27d1fc27dce429",
+        "package/pandas/core/tools/numeric.py": "267970b2f26565388d53147f3192c7c7d1aacfebf03653646978073f5ea28dc3",
+        "repo/src/eda_studio/data/schema.py": "e4f42c9f34e59062604cc984b0d2babc72250229fd10010cfc745df7d2bef8f6",
+        "repo/src/eda_studio/diagnostics/distributions.py": "5a489bfadb6b8f59b264dfc82ec0ea4ef932973f5953ec4fc9ddf2861734627b"
+      },
+      "reason": "The inner to_numpy already returns a native float64 ndarray with NaN fill. asarray on that base array with omitted, None or identical float64 dtype returns the same buffer before any arithmetic.",
+      "reproduction": "Inspect F12-010 in the 30b2fd8 review packet and compare the normalized change under the pinned implementation. Worker SHA-256 bfeb571324bd9e83616eb6c9cf4ab4d34f26e69538cc7657e4a2ed331a9f9694.",
+      "review_packet_sha256": "0339cda69718bfc43fff6c2e634bd30a17d72874e855e55f5084cf9cc7f48481",
+      "reviewed_candidate": "30b2fd8c81e310a43f2c0aca8e741ac58325fab9",
+      "reviewed_manifest_sha256": "92f6ec68f2d0766cfdeafcdfa79b704fa4ca6096dba5cb6c886d0c9955f8fd0b",
+      "reviewed_witness_sha256": "bfeb571324bd9e83616eb6c9cf4ab4d34f26e69538cc7657e4a2ed331a9f9694",
+      "reviewer": "Repository owner",
+      "schema_boundary_review": {
+        "basis": "Only numeric_series gained a post-coercion range check. Both paths reject unsupported finite overflow before narrowing. The returned in-domain series, paired support, built-in conversions, caller arguments and unchanged body pair retain the reviewed premise.",
+        "date": "2026-12-12",
+        "prior_commit": "30b2fd8c81e310a43f2c0aca8e741ac58325fab9",
+        "prior_source": "bea27679c3668cf661d2678d6993787cfad9a033f1cbbc5d46a9a0916d1ba7ac"
+      },
+      "source": "src/eda_studio/diagnostics/distributions.py",
+      "source_sha256": "5a489bfadb6b8f59b264dfc82ec0ea4ef932973f5953ec4fc9ddf2861734627b",
+      "state": "owner-approved",
+      "supported_domain": "Verified EDA Studio DataFrame and benchmark contracts in Scientific and Product Requirements v1.0.2. Standard NumPy and pandas objects on the reviewed Linux runtime.",
+      "variant_sha256": "6e6df86e4e56d9735483767434579e7a4a149ffeca4d0c188c9fe75b308c95b3"
+    },
+    {
+      "date": "2026-12-12",
+      "dependencies": "CPython 3.12.1, NumPy 2.5.5, pandas 2.3.3, scikit-learn 1.9.1, locked wheel and maintained caller contracts.",
+      "diff": "--- src/eda_studio/diagnostics/profiling.py\n+++ src/eda_studio/diagnostics/profiling.py\n@@ -10,7 +10,7 @@\n         # Numeric class labels and overrides retain a categorical chart but the\n         # original-data summary still describes their physical storage.\n         if item[\"kind\"] == \"categorical\":\n-            item = distribution_for_column(source, is_target=False, task_type=\"regression\")\n+            item = distribution_for_column(source, is_target=None, task_type=\"regression\")\n         box: dict[str, float | None] = item[\"box\"] or {}\n         summaries.append(\n             pd.Series(\n",
+      "disposition": "equivalent",
+      "function": "_describe_original",
+      "id": "F12-011",
+      "mutation": "eda_studio.diagnostics.profiling.x__describe_original__mutmut_21",
+      "original_sha256": "b28deb403ee00042ef68118df7f354732ffff628506ef87763738604101f1965",
+      "owner_approval": "Final Disposition Authorization, Stage 2, F12-011 in review/open.json SHA-256 0339cda69718bfc43fff6c2e634bd30a17d72874e855e55f5084cf9cc7f48481",
+      "proof_dependency_fingerprints": {
+        "repo/src/eda_studio/data/schema.py": "e4f42c9f34e59062604cc984b0d2babc72250229fd10010cfc745df7d2bef8f6",
+        "repo/src/eda_studio/diagnostics/distributions.py": "5a489bfadb6b8f59b264dfc82ec0ea4ef932973f5953ec4fc9ddf2861734627b",
+        "repo/src/eda_studio/diagnostics/profiling.py": "bdf1405f27843ac444d4ff626d29b6de8343c5a1c9fd73438de0e3b8c414c2af"
+      },
+      "reason": "The branch requires a physical numeric series. force_categorical defaults false. The only remaining categorical test is is_target AND classification. Each single change leaves at least one operand false, preserving the numeric summary even for numeric labels.",
+      "reproduction": "Inspect F12-011 in the 30b2fd8 review packet and compare the normalized change under the pinned implementation. Worker SHA-256 48df7fbaabbc6e2fd096522f3a07d7de8e97aa4fe3ccaface85cef586d74642e.",
+      "review_packet_sha256": "0339cda69718bfc43fff6c2e634bd30a17d72874e855e55f5084cf9cc7f48481",
+      "reviewed_candidate": "30b2fd8c81e310a43f2c0aca8e741ac58325fab9",
+      "reviewed_manifest_sha256": "92f6ec68f2d0766cfdeafcdfa79b704fa4ca6096dba5cb6c886d0c9955f8fd0b",
+      "reviewed_witness_sha256": "48df7fbaabbc6e2fd096522f3a07d7de8e97aa4fe3ccaface85cef586d74642e",
+      "reviewer": "Repository owner",
+      "schema_boundary_review": {
+        "basis": "Only numeric_series gained a post-coercion range check. Both paths reject unsupported finite overflow before narrowing. The returned in-domain series, paired support, built-in conversions, caller arguments and unchanged body pair retain the reviewed premise.",
+        "date": "2026-12-12",
+        "prior_commit": "30b2fd8c81e310a43f2c0aca8e741ac58325fab9",
+        "prior_source": "bea27679c3668cf661d2678d6993787cfad9a033f1cbbc5d46a9a0916d1ba7ac"
+      },
+      "source": "src/eda_studio/diagnostics/profiling.py",
+      "source_sha256": "bdf1405f27843ac444d4ff626d29b6de8343c5a1c9fd73438de0e3b8c414c2af",
+      "state": "owner-approved",
+      "supported_domain": "Verified EDA Studio DataFrame and benchmark contracts in Scientific and Product Requirements v1.0.2. Standard NumPy and pandas objects on the reviewed Linux runtime.",
+      "variant_sha256": "45e5b0285a0d7ee8965f2c1aede83733f726a256260069a2d7308aa890a74b64"
+    },
+    {
+      "date": "2026-12-12",
+      "dependencies": "CPython 3.12.1, NumPy 2.5.5, pandas 2.3.3, scikit-learn 1.9.1, locked wheel and maintained caller contracts.",
+      "diff": "--- src/eda_studio/diagnostics/profiling.py\n+++ src/eda_studio/diagnostics/profiling.py\n@@ -10,7 +10,7 @@\n         # Numeric class labels and overrides retain a categorical chart but the\n         # original-data summary still describes their physical storage.\n         if item[\"kind\"] == \"categorical\":\n-            item = distribution_for_column(source, is_target=False, task_type=\"regression\")\n+            item = distribution_for_column(source, is_target=False, task_type=None)\n         box: dict[str, float | None] = item[\"box\"] or {}\n         summaries.append(\n             pd.Series(\n",
+      "disposition": "equivalent",
+      "function": "_describe_original",
+      "id": "F12-012",
+      "mutation": "eda_studio.diagnostics.profiling.x__describe_original__mutmut_22",
+      "original_sha256": "b28deb403ee00042ef68118df7f354732ffff628506ef87763738604101f1965",
+      "owner_approval": "Final Disposition Authorization, Stage 2, F12-012 in review/open.json SHA-256 0339cda69718bfc43fff6c2e634bd30a17d72874e855e55f5084cf9cc7f48481",
+      "proof_dependency_fingerprints": {
+        "repo/src/eda_studio/data/schema.py": "e4f42c9f34e59062604cc984b0d2babc72250229fd10010cfc745df7d2bef8f6",
+        "repo/src/eda_studio/diagnostics/distributions.py": "5a489bfadb6b8f59b264dfc82ec0ea4ef932973f5953ec4fc9ddf2861734627b",
+        "repo/src/eda_studio/diagnostics/profiling.py": "bdf1405f27843ac444d4ff626d29b6de8343c5a1c9fd73438de0e3b8c414c2af"
+      },
+      "reason": "The branch requires a physical numeric series. force_categorical defaults false. The only remaining categorical test is is_target AND classification. Each single change leaves at least one operand false, preserving the numeric summary even for numeric labels.",
+      "reproduction": "Inspect F12-012 in the 30b2fd8 review packet and compare the normalized change under the pinned implementation. Worker SHA-256 0ded574fc5ed52cd0e6048a434d6aa26bbfe37005ade1021e9cc9d82ee314170.",
+      "review_packet_sha256": "0339cda69718bfc43fff6c2e634bd30a17d72874e855e55f5084cf9cc7f48481",
+      "reviewed_candidate": "30b2fd8c81e310a43f2c0aca8e741ac58325fab9",
+      "reviewed_manifest_sha256": "92f6ec68f2d0766cfdeafcdfa79b704fa4ca6096dba5cb6c886d0c9955f8fd0b",
+      "reviewed_witness_sha256": "0ded574fc5ed52cd0e6048a434d6aa26bbfe37005ade1021e9cc9d82ee314170",
+      "reviewer": "Repository owner",
+      "schema_boundary_review": {
+        "basis": "Only numeric_series gained a post-coercion range check. Both paths reject unsupported finite overflow before narrowing. The returned in-domain series, paired support, built-in conversions, caller arguments and unchanged body pair retain the reviewed premise.",
+        "date": "2026-12-12",
+        "prior_commit": "30b2fd8c81e310a43f2c0aca8e741ac58325fab9",
+        "prior_source": "bea27679c3668cf661d2678d6993787cfad9a033f1cbbc5d46a9a0916d1ba7ac"
+      },
+      "source": "src/eda_studio/diagnostics/profiling.py",
+      "source_sha256": "bdf1405f27843ac444d4ff626d29b6de8343c5a1c9fd73438de0e3b8c414c2af",
+      "state": "owner-approved",
+      "supported_domain": "Verified EDA Studio DataFrame and benchmark contracts in Scientific and Product Requirements v1.0.2. Standard NumPy and pandas objects on the reviewed Linux runtime.",
+      "variant_sha256": "f65e81ffef2b37ab11e9498d72c29a996204928de8aca34465b7ef62b3c3fb0b"
+    },
+    {
+      "date": "2026-12-12",
+      "dependencies": "CPython 3.12.1, NumPy 2.5.5, pandas 2.3.3, scikit-learn 1.9.1, locked wheel and maintained caller contracts.",
+      "diff": "--- src/eda_studio/diagnostics/profiling.py\n+++ src/eda_studio/diagnostics/profiling.py\n@@ -10,7 +10,7 @@\n         # Numeric class labels and overrides retain a categorical chart but the\n         # original-data summary still describes their physical storage.\n         if item[\"kind\"] == \"categorical\":\n-            item = distribution_for_column(source, is_target=False, task_type=\"regression\")\n+            item = distribution_for_column(source, is_target=True, task_type=\"regression\")\n         box: dict[str, float | None] = item[\"box\"] or {}\n         summaries.append(\n             pd.Series(\n",
+      "disposition": "equivalent",
+      "function": "_describe_original",
+      "id": "F12-013",
+      "mutation": "eda_studio.diagnostics.profiling.x__describe_original__mutmut_26",
+      "original_sha256": "b28deb403ee00042ef68118df7f354732ffff628506ef87763738604101f1965",
+      "owner_approval": "Final Disposition Authorization, Stage 2, F12-013 in review/open.json SHA-256 0339cda69718bfc43fff6c2e634bd30a17d72874e855e55f5084cf9cc7f48481",
+      "proof_dependency_fingerprints": {
+        "repo/src/eda_studio/data/schema.py": "e4f42c9f34e59062604cc984b0d2babc72250229fd10010cfc745df7d2bef8f6",
+        "repo/src/eda_studio/diagnostics/distributions.py": "5a489bfadb6b8f59b264dfc82ec0ea4ef932973f5953ec4fc9ddf2861734627b",
+        "repo/src/eda_studio/diagnostics/profiling.py": "bdf1405f27843ac444d4ff626d29b6de8343c5a1c9fd73438de0e3b8c414c2af"
+      },
+      "reason": "The branch requires a physical numeric series. force_categorical defaults false. The only remaining categorical test is is_target AND classification. Each single change leaves at least one operand false, preserving the numeric summary even for numeric labels.",
+      "reproduction": "Inspect F12-013 in the 30b2fd8 review packet and compare the normalized change under the pinned implementation. Worker SHA-256 8326f14455ba46b5a361355453176b7678a8756facdd23ddcabb1f38d6a37109.",
+      "review_packet_sha256": "0339cda69718bfc43fff6c2e634bd30a17d72874e855e55f5084cf9cc7f48481",
+      "reviewed_candidate": "30b2fd8c81e310a43f2c0aca8e741ac58325fab9",
+      "reviewed_manifest_sha256": "92f6ec68f2d0766cfdeafcdfa79b704fa4ca6096dba5cb6c886d0c9955f8fd0b",
+      "reviewed_witness_sha256": "8326f14455ba46b5a361355453176b7678a8756facdd23ddcabb1f38d6a37109",
+      "reviewer": "Repository owner",
+      "schema_boundary_review": {
+        "basis": "Only numeric_series gained a post-coercion range check. Both paths reject unsupported finite overflow before narrowing. The returned in-domain series, paired support, built-in conversions, caller arguments and unchanged body pair retain the reviewed premise.",
+        "date": "2026-12-12",
+        "prior_commit": "30b2fd8c81e310a43f2c0aca8e741ac58325fab9",
+        "prior_source": "bea27679c3668cf661d2678d6993787cfad9a033f1cbbc5d46a9a0916d1ba7ac"
+      },
+      "source": "src/eda_studio/diagnostics/profiling.py",
+      "source_sha256": "bdf1405f27843ac444d4ff626d29b6de8343c5a1c9fd73438de0e3b8c414c2af",
+      "state": "owner-approved",
+      "supported_domain": "Verified EDA Studio DataFrame and benchmark contracts in Scientific and Product Requirements v1.0.2. Standard NumPy and pandas objects on the reviewed Linux runtime.",
+      "variant_sha256": "ebf9619687e5e7f21f3ce8694b5ae913a93f3798e6ddd89ff1a1e9f63efa8ef1"
+    },
+    {
+      "date": "2026-12-12",
+      "dependencies": "CPython 3.12.1, NumPy 2.5.5, pandas 2.3.3, scikit-learn 1.9.1, locked wheel and maintained caller contracts.",
+      "diff": "--- src/eda_studio/diagnostics/profiling.py\n+++ src/eda_studio/diagnostics/profiling.py\n@@ -10,7 +10,7 @@\n         # Numeric class labels and overrides retain a categorical chart but the\n         # original-data summary still describes their physical storage.\n         if item[\"kind\"] == \"categorical\":\n-            item = distribution_for_column(source, is_target=False, task_type=\"regression\")\n+            item = distribution_for_column(source, is_target=False, task_type=\"XXregressionXX\")\n         box: dict[str, float | None] = item[\"box\"] or {}\n         summaries.append(\n             pd.Series(\n",
+      "disposition": "equivalent",
+      "function": "_describe_original",
+      "id": "F12-014",
+      "mutation": "eda_studio.diagnostics.profiling.x__describe_original__mutmut_27",
+      "original_sha256": "b28deb403ee00042ef68118df7f354732ffff628506ef87763738604101f1965",
+      "owner_approval": "Final Disposition Authorization, Stage 2, F12-014 in review/open.json SHA-256 0339cda69718bfc43fff6c2e634bd30a17d72874e855e55f5084cf9cc7f48481",
+      "proof_dependency_fingerprints": {
+        "repo/src/eda_studio/data/schema.py": "e4f42c9f34e59062604cc984b0d2babc72250229fd10010cfc745df7d2bef8f6",
+        "repo/src/eda_studio/diagnostics/distributions.py": "5a489bfadb6b8f59b264dfc82ec0ea4ef932973f5953ec4fc9ddf2861734627b",
+        "repo/src/eda_studio/diagnostics/profiling.py": "bdf1405f27843ac444d4ff626d29b6de8343c5a1c9fd73438de0e3b8c414c2af"
+      },
+      "reason": "The branch requires a physical numeric series. force_categorical defaults false. The only remaining categorical test is is_target AND classification. Each single change leaves at least one operand false, preserving the numeric summary even for numeric labels.",
+      "reproduction": "Inspect F12-014 in the 30b2fd8 review packet and compare the normalized change under the pinned implementation. Worker SHA-256 8a8da79660c4a5a96b8a9ccfd942bce49b9f7660ff1fbe22ac89726a7af7b0bf.",
+      "review_packet_sha256": "0339cda69718bfc43fff6c2e634bd30a17d72874e855e55f5084cf9cc7f48481",
+      "reviewed_candidate": "30b2fd8c81e310a43f2c0aca8e741ac58325fab9",
+      "reviewed_manifest_sha256": "92f6ec68f2d0766cfdeafcdfa79b704fa4ca6096dba5cb6c886d0c9955f8fd0b",
+      "reviewed_witness_sha256": "8a8da79660c4a5a96b8a9ccfd942bce49b9f7660ff1fbe22ac89726a7af7b0bf",
+      "reviewer": "Repository owner",
+      "schema_boundary_review": {
+        "basis": "Only numeric_series gained a post-coercion range check. Both paths reject unsupported finite overflow before narrowing. The returned in-domain series, paired support, built-in conversions, caller arguments and unchanged body pair retain the reviewed premise.",
+        "date": "2026-12-12",
+        "prior_commit": "30b2fd8c81e310a43f2c0aca8e741ac58325fab9",
+        "prior_source": "bea27679c3668cf661d2678d6993787cfad9a033f1cbbc5d46a9a0916d1ba7ac"
+      },
+      "source": "src/eda_studio/diagnostics/profiling.py",
+      "source_sha256": "bdf1405f27843ac444d4ff626d29b6de8343c5a1c9fd73438de0e3b8c414c2af",
+      "state": "owner-approved",
+      "supported_domain": "Verified EDA Studio DataFrame and benchmark contracts in Scientific and Product Requirements v1.0.2. Standard NumPy and pandas objects on the reviewed Linux runtime.",
+      "variant_sha256": "6dbdaf7391c44d12b63b06e682a5ef33d21059c3e3e746b95b0aa84b257bb285"
+    },
+    {
+      "date": "2026-12-12",
+      "dependencies": "CPython 3.12.1, NumPy 2.5.5, pandas 2.3.3, scikit-learn 1.9.1, locked wheel and maintained caller contracts.",
+      "diff": "--- src/eda_studio/diagnostics/profiling.py\n+++ src/eda_studio/diagnostics/profiling.py\n@@ -10,7 +10,7 @@\n         # Numeric class labels and overrides retain a categorical chart but the\n         # original-data summary still describes their physical storage.\n         if item[\"kind\"] == \"categorical\":\n-            item = distribution_for_column(source, is_target=False, task_type=\"regression\")\n+            item = distribution_for_column(source, is_target=False, task_type=\"REGRESSION\")\n         box: dict[str, float | None] = item[\"box\"] or {}\n         summaries.append(\n             pd.Series(\n",
+      "disposition": "equivalent",
+      "function": "_describe_original",
+      "id": "F12-015",
+      "mutation": "eda_studio.diagnostics.profiling.x__describe_original__mutmut_28",
+      "original_sha256": "b28deb403ee00042ef68118df7f354732ffff628506ef87763738604101f1965",
+      "owner_approval": "Final Disposition Authorization, Stage 2, F12-015 in review/open.json SHA-256 0339cda69718bfc43fff6c2e634bd30a17d72874e855e55f5084cf9cc7f48481",
+      "proof_dependency_fingerprints": {
+        "repo/src/eda_studio/data/schema.py": "e4f42c9f34e59062604cc984b0d2babc72250229fd10010cfc745df7d2bef8f6",
+        "repo/src/eda_studio/diagnostics/distributions.py": "5a489bfadb6b8f59b264dfc82ec0ea4ef932973f5953ec4fc9ddf2861734627b",
+        "repo/src/eda_studio/diagnostics/profiling.py": "bdf1405f27843ac444d4ff626d29b6de8343c5a1c9fd73438de0e3b8c414c2af"
+      },
+      "reason": "The branch requires a physical numeric series. force_categorical defaults false. The only remaining categorical test is is_target AND classification. Each single change leaves at least one operand false, preserving the numeric summary even for numeric labels.",
+      "reproduction": "Inspect F12-015 in the 30b2fd8 review packet and compare the normalized change under the pinned implementation. Worker SHA-256 dce3f069796f323aa1bf05b5a6135a05e4c367c31a575ed94f3cbe0890b6fbc4.",
+      "review_packet_sha256": "0339cda69718bfc43fff6c2e634bd30a17d72874e855e55f5084cf9cc7f48481",
+      "reviewed_candidate": "30b2fd8c81e310a43f2c0aca8e741ac58325fab9",
+      "reviewed_manifest_sha256": "92f6ec68f2d0766cfdeafcdfa79b704fa4ca6096dba5cb6c886d0c9955f8fd0b",
+      "reviewed_witness_sha256": "dce3f069796f323aa1bf05b5a6135a05e4c367c31a575ed94f3cbe0890b6fbc4",
+      "reviewer": "Repository owner",
+      "schema_boundary_review": {
+        "basis": "Only numeric_series gained a post-coercion range check. Both paths reject unsupported finite overflow before narrowing. The returned in-domain series, paired support, built-in conversions, caller arguments and unchanged body pair retain the reviewed premise.",
+        "date": "2026-12-12",
+        "prior_commit": "30b2fd8c81e310a43f2c0aca8e741ac58325fab9",
+        "prior_source": "bea27679c3668cf661d2678d6993787cfad9a033f1cbbc5d46a9a0916d1ba7ac"
+      },
+      "source": "src/eda_studio/diagnostics/profiling.py",
+      "source_sha256": "bdf1405f27843ac444d4ff626d29b6de8343c5a1c9fd73438de0e3b8c414c2af",
+      "state": "owner-approved",
+      "supported_domain": "Verified EDA Studio DataFrame and benchmark contracts in Scientific and Product Requirements v1.0.2. Standard NumPy and pandas objects on the reviewed Linux runtime.",
+      "variant_sha256": "5063ae17dd993ec78ccf4ad4a7ebd61a6896d4dc96b8d262386cc1b7da30a3f5"
+    },
+    {
+      "date": "2026-12-12",
+      "dependencies": "CPython 3.12.1, NumPy 2.5.5, pandas 2.3.3, scikit-learn 1.9.1, locked wheel and maintained caller contracts.",
+      "diff": "--- src/eda_studio/diagnostics/profiling.py\n+++ src/eda_studio/diagnostics/profiling.py\n@@ -2,7 +2,7 @@\n     \"\"\"Show signed infinity as explicit text while keeping missing cells null.\"\"\"\n     head = frame.head(5)\n     records = _records(head)\n-    for row, values in zip(records, head.itertuples(index=False, name=None), strict=True):\n+    for row, values in zip(records, head.itertuples(index=False, name=None), strict=None):\n         for name, value in zip(row, values, strict=True):\n             if isinstance(value, float | np.floating) and isinf(float(cast(SupportsFloat, value))):\n                 row[name] = \"+Infinity\" if value > 0 else \"-Infinity\"\n",
+      "disposition": "equivalent",
+      "function": "_preview",
+      "id": "F12-016",
+      "mutation": "eda_studio.diagnostics.profiling.x__preview__mutmut_8",
+      "original_sha256": "e5531c6b0edfbf90e6800ed28d726259fff20b18f8609dd30e69ffe8dc5864d3",
+      "owner_approval": "Final Disposition Authorization, Stage 2, F12-016 in review/open.json SHA-256 0339cda69718bfc43fff6c2e634bd30a17d72874e855e55f5084cf9cc7f48481",
+      "proof_dependency_fingerprints": {
+        "package/pandas/core/frame.py": "f2edd11fa07e96db34e0d006025b9b66200f67ebe016c1e011dd23ec173dec5b",
+        "package/pandas/core/generic.py": "a6a4b494c8896a26c1abe527e6a0d567ea9863dc55726b7bec3c852ff9f81809",
+        "repo/src/eda_studio/application.py": "70d5ac1e3de7525373b33598b8020b702f60213e6ea69317856b32e0c95b5766",
+        "repo/src/eda_studio/data/schema.py": "e4f42c9f34e59062604cc984b0d2babc72250229fd10010cfc745df7d2bef8f6",
+        "repo/src/eda_studio/diagnostics/profiling.py": "bdf1405f27843ac444d4ff626d29b6de8343c5a1c9fd73438de0e3b8c414c2af",
+        "stdlib/json/__init__.py": "d5d41e2c29049515d295d81a6d40b4890fbec8d8482cfb401630f8ef2f77e4d5"
+      },
+      "reason": "_records already uses strict outer and inner zips on the same head and tuple options. It returns one record per row with the same keys. Updating existing keys does not change width. The supported nonempty tabular request cannot change shape before the second pass.",
+      "reproduction": "Inspect F12-016 in the 30b2fd8 review packet and compare the normalized change under the pinned implementation. Worker SHA-256 333f064179ef6f3656ec585a72a3248798e7e7d734551b07803a92c31bef9b68.",
+      "review_packet_sha256": "0339cda69718bfc43fff6c2e634bd30a17d72874e855e55f5084cf9cc7f48481",
+      "reviewed_candidate": "30b2fd8c81e310a43f2c0aca8e741ac58325fab9",
+      "reviewed_manifest_sha256": "92f6ec68f2d0766cfdeafcdfa79b704fa4ca6096dba5cb6c886d0c9955f8fd0b",
+      "reviewed_witness_sha256": "333f064179ef6f3656ec585a72a3248798e7e7d734551b07803a92c31bef9b68",
+      "reviewer": "Repository owner",
+      "schema_boundary_review": {
+        "basis": "Only numeric_series gained a post-coercion range check. Both paths reject unsupported finite overflow before narrowing. The returned in-domain series, paired support, built-in conversions, caller arguments and unchanged body pair retain the reviewed premise.",
+        "date": "2026-12-12",
+        "prior_commit": "30b2fd8c81e310a43f2c0aca8e741ac58325fab9",
+        "prior_source": "bea27679c3668cf661d2678d6993787cfad9a033f1cbbc5d46a9a0916d1ba7ac"
+      },
+      "source": "src/eda_studio/diagnostics/profiling.py",
+      "source_sha256": "bdf1405f27843ac444d4ff626d29b6de8343c5a1c9fd73438de0e3b8c414c2af",
+      "state": "owner-approved",
+      "supported_domain": "Verified EDA Studio DataFrame and benchmark contracts in Scientific and Product Requirements v1.0.2. Standard NumPy and pandas objects on the reviewed Linux runtime.",
+      "variant_sha256": "6eddbf27fc9d307c99cf61ce9d80be1a78f36dc58c1844852b1a2bf0cd24431d"
+    },
+    {
+      "date": "2026-12-12",
+      "dependencies": "CPython 3.12.1, NumPy 2.5.5, pandas 2.3.3, scikit-learn 1.9.1, locked wheel and maintained caller contracts.",
+      "diff": "--- src/eda_studio/diagnostics/profiling.py\n+++ src/eda_studio/diagnostics/profiling.py\n@@ -2,7 +2,7 @@\n     \"\"\"Show signed infinity as explicit text while keeping missing cells null.\"\"\"\n     head = frame.head(5)\n     records = _records(head)\n-    for row, values in zip(records, head.itertuples(index=False, name=None), strict=True):\n+    for row, values in zip(records, head.itertuples(index=False, name=None), ):\n         for name, value in zip(row, values, strict=True):\n             if isinstance(value, float | np.floating) and isinf(float(cast(SupportsFloat, value))):\n                 row[name] = \"+Infinity\" if value > 0 else \"-Infinity\"\n",
+      "disposition": "equivalent",
+      "function": "_preview",
+      "id": "F12-017",
+      "mutation": "eda_studio.diagnostics.profiling.x__preview__mutmut_11",
+      "original_sha256": "e5531c6b0edfbf90e6800ed28d726259fff20b18f8609dd30e69ffe8dc5864d3",
+      "owner_approval": "Final Disposition Authorization, Stage 2, F12-017 in review/open.json SHA-256 0339cda69718bfc43fff6c2e634bd30a17d72874e855e55f5084cf9cc7f48481",
+      "proof_dependency_fingerprints": {
+        "package/pandas/core/frame.py": "f2edd11fa07e96db34e0d006025b9b66200f67ebe016c1e011dd23ec173dec5b",
+        "package/pandas/core/generic.py": "a6a4b494c8896a26c1abe527e6a0d567ea9863dc55726b7bec3c852ff9f81809",
+        "repo/src/eda_studio/application.py": "70d5ac1e3de7525373b33598b8020b702f60213e6ea69317856b32e0c95b5766",
+        "repo/src/eda_studio/data/schema.py": "e4f42c9f34e59062604cc984b0d2babc72250229fd10010cfc745df7d2bef8f6",
+        "repo/src/eda_studio/diagnostics/profiling.py": "bdf1405f27843ac444d4ff626d29b6de8343c5a1c9fd73438de0e3b8c414c2af",
+        "stdlib/json/__init__.py": "d5d41e2c29049515d295d81a6d40b4890fbec8d8482cfb401630f8ef2f77e4d5"
+      },
+      "reason": "_records already uses strict outer and inner zips on the same head and tuple options. It returns one record per row with the same keys. Updating existing keys does not change width. The supported nonempty tabular request cannot change shape before the second pass.",
+      "reproduction": "Inspect F12-017 in the 30b2fd8 review packet and compare the normalized change under the pinned implementation. Worker SHA-256 696407b43b8c032ae3abdb2d418c393419e06a1b9ee03da239820d0e17d873a6.",
+      "review_packet_sha256": "0339cda69718bfc43fff6c2e634bd30a17d72874e855e55f5084cf9cc7f48481",
+      "reviewed_candidate": "30b2fd8c81e310a43f2c0aca8e741ac58325fab9",
+      "reviewed_manifest_sha256": "92f6ec68f2d0766cfdeafcdfa79b704fa4ca6096dba5cb6c886d0c9955f8fd0b",
+      "reviewed_witness_sha256": "696407b43b8c032ae3abdb2d418c393419e06a1b9ee03da239820d0e17d873a6",
+      "reviewer": "Repository owner",
+      "schema_boundary_review": {
+        "basis": "Only numeric_series gained a post-coercion range check. Both paths reject unsupported finite overflow before narrowing. The returned in-domain series, paired support, built-in conversions, caller arguments and unchanged body pair retain the reviewed premise.",
+        "date": "2026-12-12",
+        "prior_commit": "30b2fd8c81e310a43f2c0aca8e741ac58325fab9",
+        "prior_source": "bea27679c3668cf661d2678d6993787cfad9a033f1cbbc5d46a9a0916d1ba7ac"
+      },
+      "source": "src/eda_studio/diagnostics/profiling.py",
+      "source_sha256": "bdf1405f27843ac444d4ff626d29b6de8343c5a1c9fd73438de0e3b8c414c2af",
+      "state": "owner-approved",
+      "supported_domain": "Verified EDA Studio DataFrame and benchmark contracts in Scientific and Product Requirements v1.0.2. Standard NumPy and pandas objects on the reviewed Linux runtime.",
+      "variant_sha256": "d669e2a493f9cbfe33a3b9f8b8c7538cd05d4c52de27cb26d2d428739946dd85"
+    },
+    {
+      "date": "2026-12-12",
+      "dependencies": "CPython 3.12.1, NumPy 2.5.5, pandas 2.3.3, scikit-learn 1.9.1, locked wheel and maintained caller contracts.",
+      "diff": "--- src/eda_studio/diagnostics/profiling.py\n+++ src/eda_studio/diagnostics/profiling.py\n@@ -2,7 +2,7 @@\n     \"\"\"Show signed infinity as explicit text while keeping missing cells null.\"\"\"\n     head = frame.head(5)\n     records = _records(head)\n-    for row, values in zip(records, head.itertuples(index=False, name=None), strict=True):\n+    for row, values in zip(records, head.itertuples(index=None, name=None), strict=True):\n         for name, value in zip(row, values, strict=True):\n             if isinstance(value, float | np.floating) and isinf(float(cast(SupportsFloat, value))):\n                 row[name] = \"+Infinity\" if value > 0 else \"-Infinity\"\n",
+      "disposition": "equivalent",
+      "function": "_preview",
+      "id": "F12-018",
+      "mutation": "eda_studio.diagnostics.profiling.x__preview__mutmut_12",
+      "original_sha256": "e5531c6b0edfbf90e6800ed28d726259fff20b18f8609dd30e69ffe8dc5864d3",
+      "owner_approval": "Final Disposition Authorization, Stage 2, F12-018 in review/open.json SHA-256 0339cda69718bfc43fff6c2e634bd30a17d72874e855e55f5084cf9cc7f48481",
+      "proof_dependency_fingerprints": {
+        "package/pandas/core/frame.py": "f2edd11fa07e96db34e0d006025b9b66200f67ebe016c1e011dd23ec173dec5b",
+        "package/pandas/core/generic.py": "a6a4b494c8896a26c1abe527e6a0d567ea9863dc55726b7bec3c852ff9f81809",
+        "repo/src/eda_studio/application.py": "70d5ac1e3de7525373b33598b8020b702f60213e6ea69317856b32e0c95b5766",
+        "repo/src/eda_studio/data/schema.py": "e4f42c9f34e59062604cc984b0d2babc72250229fd10010cfc745df7d2bef8f6",
+        "repo/src/eda_studio/diagnostics/profiling.py": "bdf1405f27843ac444d4ff626d29b6de8343c5a1c9fd73438de0e3b8c414c2af",
+        "stdlib/json/__init__.py": "d5d41e2c29049515d295d81a6d40b4890fbec8d8482cfb401630f8ef2f77e4d5"
+      },
+      "reason": "DataFrame.itertuples branches on truth of index. Both flags exclude the index. name=None keeps positional tuples.",
+      "reproduction": "Inspect F12-018 in the 30b2fd8 review packet and compare the normalized change under the pinned implementation. Worker SHA-256 e25dc4ba1f22411a28627a49a2fefa40148e086db01abd624de885a1ac7b1005.",
+      "review_packet_sha256": "0339cda69718bfc43fff6c2e634bd30a17d72874e855e55f5084cf9cc7f48481",
+      "reviewed_candidate": "30b2fd8c81e310a43f2c0aca8e741ac58325fab9",
+      "reviewed_manifest_sha256": "92f6ec68f2d0766cfdeafcdfa79b704fa4ca6096dba5cb6c886d0c9955f8fd0b",
+      "reviewed_witness_sha256": "e25dc4ba1f22411a28627a49a2fefa40148e086db01abd624de885a1ac7b1005",
+      "reviewer": "Repository owner",
+      "schema_boundary_review": {
+        "basis": "Only numeric_series gained a post-coercion range check. Both paths reject unsupported finite overflow before narrowing. The returned in-domain series, paired support, built-in conversions, caller arguments and unchanged body pair retain the reviewed premise.",
+        "date": "2026-12-12",
+        "prior_commit": "30b2fd8c81e310a43f2c0aca8e741ac58325fab9",
+        "prior_source": "bea27679c3668cf661d2678d6993787cfad9a033f1cbbc5d46a9a0916d1ba7ac"
+      },
+      "source": "src/eda_studio/diagnostics/profiling.py",
+      "source_sha256": "bdf1405f27843ac444d4ff626d29b6de8343c5a1c9fd73438de0e3b8c414c2af",
+      "state": "owner-approved",
+      "supported_domain": "Verified EDA Studio DataFrame and benchmark contracts in Scientific and Product Requirements v1.0.2. Standard NumPy and pandas objects on the reviewed Linux runtime.",
+      "variant_sha256": "aad4545610bd534c9836b26a54cba3d0fc12ca2104f2c83146e65d16ef638f36"
+    },
+    {
+      "date": "2026-12-12",
+      "dependencies": "CPython 3.12.1, NumPy 2.5.5, pandas 2.3.3, scikit-learn 1.9.1, locked wheel and maintained caller contracts.",
+      "diff": "--- src/eda_studio/diagnostics/profiling.py\n+++ src/eda_studio/diagnostics/profiling.py\n@@ -2,7 +2,7 @@\n     \"\"\"Show signed infinity as explicit text while keeping missing cells null.\"\"\"\n     head = frame.head(5)\n     records = _records(head)\n-    for row, values in zip(records, head.itertuples(index=False, name=None), strict=True):\n+    for row, values in zip(records, head.itertuples(index=False, name=None), strict=False):\n         for name, value in zip(row, values, strict=True):\n             if isinstance(value, float | np.floating) and isinf(float(cast(SupportsFloat, value))):\n                 row[name] = \"+Infinity\" if value > 0 else \"-Infinity\"\n",
+      "disposition": "equivalent",
+      "function": "_preview",
+      "id": "F12-019",
+      "mutation": "eda_studio.diagnostics.profiling.x__preview__mutmut_16",
+      "original_sha256": "e5531c6b0edfbf90e6800ed28d726259fff20b18f8609dd30e69ffe8dc5864d3",
+      "owner_approval": "Final Disposition Authorization, Stage 2, F12-019 in review/open.json SHA-256 0339cda69718bfc43fff6c2e634bd30a17d72874e855e55f5084cf9cc7f48481",
+      "proof_dependency_fingerprints": {
+        "package/pandas/core/frame.py": "f2edd11fa07e96db34e0d006025b9b66200f67ebe016c1e011dd23ec173dec5b",
+        "package/pandas/core/generic.py": "a6a4b494c8896a26c1abe527e6a0d567ea9863dc55726b7bec3c852ff9f81809",
+        "repo/src/eda_studio/application.py": "70d5ac1e3de7525373b33598b8020b702f60213e6ea69317856b32e0c95b5766",
+        "repo/src/eda_studio/data/schema.py": "e4f42c9f34e59062604cc984b0d2babc72250229fd10010cfc745df7d2bef8f6",
+        "repo/src/eda_studio/diagnostics/profiling.py": "bdf1405f27843ac444d4ff626d29b6de8343c5a1c9fd73438de0e3b8c414c2af",
+        "stdlib/json/__init__.py": "d5d41e2c29049515d295d81a6d40b4890fbec8d8482cfb401630f8ef2f77e4d5"
+      },
+      "reason": "_records already uses strict outer and inner zips on the same head and tuple options. It returns one record per row with the same keys. Updating existing keys does not change width. The supported nonempty tabular request cannot change shape before the second pass.",
+      "reproduction": "Inspect F12-019 in the 30b2fd8 review packet and compare the normalized change under the pinned implementation. Worker SHA-256 a91992326d741316374b5fe351ef435286cb05c843e170da2515ce4b4566bf7e.",
+      "review_packet_sha256": "0339cda69718bfc43fff6c2e634bd30a17d72874e855e55f5084cf9cc7f48481",
+      "reviewed_candidate": "30b2fd8c81e310a43f2c0aca8e741ac58325fab9",
+      "reviewed_manifest_sha256": "92f6ec68f2d0766cfdeafcdfa79b704fa4ca6096dba5cb6c886d0c9955f8fd0b",
+      "reviewed_witness_sha256": "a91992326d741316374b5fe351ef435286cb05c843e170da2515ce4b4566bf7e",
+      "reviewer": "Repository owner",
+      "schema_boundary_review": {
+        "basis": "Only numeric_series gained a post-coercion range check. Both paths reject unsupported finite overflow before narrowing. The returned in-domain series, paired support, built-in conversions, caller arguments and unchanged body pair retain the reviewed premise.",
+        "date": "2026-12-12",
+        "prior_commit": "30b2fd8c81e310a43f2c0aca8e741ac58325fab9",
+        "prior_source": "bea27679c3668cf661d2678d6993787cfad9a033f1cbbc5d46a9a0916d1ba7ac"
+      },
+      "source": "src/eda_studio/diagnostics/profiling.py",
+      "source_sha256": "bdf1405f27843ac444d4ff626d29b6de8343c5a1c9fd73438de0e3b8c414c2af",
+      "state": "owner-approved",
+      "supported_domain": "Verified EDA Studio DataFrame and benchmark contracts in Scientific and Product Requirements v1.0.2. Standard NumPy and pandas objects on the reviewed Linux runtime.",
+      "variant_sha256": "44e56d3c0e4286431a5bf515bc7d48377e0db7f2d9f1600cc25f0417b84133f8"
+    },
+    {
+      "date": "2026-12-12",
+      "dependencies": "CPython 3.12.1, NumPy 2.5.5, pandas 2.3.3, scikit-learn 1.9.1, locked wheel and maintained caller contracts.",
+      "diff": "--- src/eda_studio/diagnostics/profiling.py\n+++ src/eda_studio/diagnostics/profiling.py\n@@ -3,7 +3,7 @@\n     head = frame.head(5)\n     records = _records(head)\n     for row, values in zip(records, head.itertuples(index=False, name=None), strict=True):\n-        for name, value in zip(row, values, strict=True):\n+        for name, value in zip(row, values, strict=None):\n             if isinstance(value, float | np.floating) and isinf(float(cast(SupportsFloat, value))):\n                 row[name] = \"+Infinity\" if value > 0 else \"-Infinity\"\n     return records\n",
+      "disposition": "equivalent",
+      "function": "_preview",
+      "id": "F12-020",
+      "mutation": "eda_studio.diagnostics.profiling.x__preview__mutmut_19",
+      "original_sha256": "e5531c6b0edfbf90e6800ed28d726259fff20b18f8609dd30e69ffe8dc5864d3",
+      "owner_approval": "Final Disposition Authorization, Stage 2, F12-020 in review/open.json SHA-256 0339cda69718bfc43fff6c2e634bd30a17d72874e855e55f5084cf9cc7f48481",
+      "proof_dependency_fingerprints": {
+        "package/pandas/core/frame.py": "f2edd11fa07e96db34e0d006025b9b66200f67ebe016c1e011dd23ec173dec5b",
+        "package/pandas/core/generic.py": "a6a4b494c8896a26c1abe527e6a0d567ea9863dc55726b7bec3c852ff9f81809",
+        "repo/src/eda_studio/application.py": "70d5ac1e3de7525373b33598b8020b702f60213e6ea69317856b32e0c95b5766",
+        "repo/src/eda_studio/data/schema.py": "e4f42c9f34e59062604cc984b0d2babc72250229fd10010cfc745df7d2bef8f6",
+        "repo/src/eda_studio/diagnostics/profiling.py": "bdf1405f27843ac444d4ff626d29b6de8343c5a1c9fd73438de0e3b8c414c2af",
+        "stdlib/json/__init__.py": "d5d41e2c29049515d295d81a6d40b4890fbec8d8482cfb401630f8ef2f77e4d5"
+      },
+      "reason": "_records already uses strict outer and inner zips on the same head and tuple options. It returns one record per row with the same keys. Updating existing keys does not change width. The supported nonempty tabular request cannot change shape before the second pass.",
+      "reproduction": "Inspect F12-020 in the 30b2fd8 review packet and compare the normalized change under the pinned implementation. Worker SHA-256 053c4e40235debfbd39c1fc04d1add12982028e7ebaf3563a24cadabe9f7bec1.",
+      "review_packet_sha256": "0339cda69718bfc43fff6c2e634bd30a17d72874e855e55f5084cf9cc7f48481",
+      "reviewed_candidate": "30b2fd8c81e310a43f2c0aca8e741ac58325fab9",
+      "reviewed_manifest_sha256": "92f6ec68f2d0766cfdeafcdfa79b704fa4ca6096dba5cb6c886d0c9955f8fd0b",
+      "reviewed_witness_sha256": "053c4e40235debfbd39c1fc04d1add12982028e7ebaf3563a24cadabe9f7bec1",
+      "reviewer": "Repository owner",
+      "schema_boundary_review": {
+        "basis": "Only numeric_series gained a post-coercion range check. Both paths reject unsupported finite overflow before narrowing. The returned in-domain series, paired support, built-in conversions, caller arguments and unchanged body pair retain the reviewed premise.",
+        "date": "2026-12-12",
+        "prior_commit": "30b2fd8c81e310a43f2c0aca8e741ac58325fab9",
+        "prior_source": "bea27679c3668cf661d2678d6993787cfad9a033f1cbbc5d46a9a0916d1ba7ac"
+      },
+      "source": "src/eda_studio/diagnostics/profiling.py",
+      "source_sha256": "bdf1405f27843ac444d4ff626d29b6de8343c5a1c9fd73438de0e3b8c414c2af",
+      "state": "owner-approved",
+      "supported_domain": "Verified EDA Studio DataFrame and benchmark contracts in Scientific and Product Requirements v1.0.2. Standard NumPy and pandas objects on the reviewed Linux runtime.",
+      "variant_sha256": "a4eb2ca27d98d5eb3a96b5bd46fd2bc71e261d6c384027846cba2445a2e827c7"
+    },
+    {
+      "date": "2026-12-12",
+      "dependencies": "CPython 3.12.1, NumPy 2.5.5, pandas 2.3.3, scikit-learn 1.9.1, locked wheel and maintained caller contracts.",
+      "diff": "--- src/eda_studio/diagnostics/profiling.py\n+++ src/eda_studio/diagnostics/profiling.py\n@@ -3,7 +3,7 @@\n     head = frame.head(5)\n     records = _records(head)\n     for row, values in zip(records, head.itertuples(index=False, name=None), strict=True):\n-        for name, value in zip(row, values, strict=True):\n+        for name, value in zip(row, values, ):\n             if isinstance(value, float | np.floating) and isinf(float(cast(SupportsFloat, value))):\n                 row[name] = \"+Infinity\" if value > 0 else \"-Infinity\"\n     return records\n",
+      "disposition": "equivalent",
+      "function": "_preview",
+      "id": "F12-021",
+      "mutation": "eda_studio.diagnostics.profiling.x__preview__mutmut_22",
+      "original_sha256": "e5531c6b0edfbf90e6800ed28d726259fff20b18f8609dd30e69ffe8dc5864d3",
+      "owner_approval": "Final Disposition Authorization, Stage 2, F12-021 in review/open.json SHA-256 0339cda69718bfc43fff6c2e634bd30a17d72874e855e55f5084cf9cc7f48481",
+      "proof_dependency_fingerprints": {
+        "package/pandas/core/frame.py": "f2edd11fa07e96db34e0d006025b9b66200f67ebe016c1e011dd23ec173dec5b",
+        "package/pandas/core/generic.py": "a6a4b494c8896a26c1abe527e6a0d567ea9863dc55726b7bec3c852ff9f81809",
+        "repo/src/eda_studio/application.py": "70d5ac1e3de7525373b33598b8020b702f60213e6ea69317856b32e0c95b5766",
+        "repo/src/eda_studio/data/schema.py": "e4f42c9f34e59062604cc984b0d2babc72250229fd10010cfc745df7d2bef8f6",
+        "repo/src/eda_studio/diagnostics/profiling.py": "bdf1405f27843ac444d4ff626d29b6de8343c5a1c9fd73438de0e3b8c414c2af",
+        "stdlib/json/__init__.py": "d5d41e2c29049515d295d81a6d40b4890fbec8d8482cfb401630f8ef2f77e4d5"
+      },
+      "reason": "_records already uses strict outer and inner zips on the same head and tuple options. It returns one record per row with the same keys. Updating existing keys does not change width. The supported nonempty tabular request cannot change shape before the second pass.",
+      "reproduction": "Inspect F12-021 in the 30b2fd8 review packet and compare the normalized change under the pinned implementation. Worker SHA-256 db32addb5d128e7ad36efaad4db6be2b01b8ef6bbb1dc4a1bcb9236f33173004.",
+      "review_packet_sha256": "0339cda69718bfc43fff6c2e634bd30a17d72874e855e55f5084cf9cc7f48481",
+      "reviewed_candidate": "30b2fd8c81e310a43f2c0aca8e741ac58325fab9",
+      "reviewed_manifest_sha256": "92f6ec68f2d0766cfdeafcdfa79b704fa4ca6096dba5cb6c886d0c9955f8fd0b",
+      "reviewed_witness_sha256": "db32addb5d128e7ad36efaad4db6be2b01b8ef6bbb1dc4a1bcb9236f33173004",
+      "reviewer": "Repository owner",
+      "schema_boundary_review": {
+        "basis": "Only numeric_series gained a post-coercion range check. Both paths reject unsupported finite overflow before narrowing. The returned in-domain series, paired support, built-in conversions, caller arguments and unchanged body pair retain the reviewed premise.",
+        "date": "2026-12-12",
+        "prior_commit": "30b2fd8c81e310a43f2c0aca8e741ac58325fab9",
+        "prior_source": "bea27679c3668cf661d2678d6993787cfad9a033f1cbbc5d46a9a0916d1ba7ac"
+      },
+      "source": "src/eda_studio/diagnostics/profiling.py",
+      "source_sha256": "bdf1405f27843ac444d4ff626d29b6de8343c5a1c9fd73438de0e3b8c414c2af",
+      "state": "owner-approved",
+      "supported_domain": "Verified EDA Studio DataFrame and benchmark contracts in Scientific and Product Requirements v1.0.2. Standard NumPy and pandas objects on the reviewed Linux runtime.",
+      "variant_sha256": "c9ae7900c3b90f3d568e51e9ddbf3cbe1bfe1917d2022af4a44f0d4078be68ec"
+    },
+    {
+      "date": "2026-12-12",
+      "dependencies": "CPython 3.12.1, NumPy 2.5.5, pandas 2.3.3, scikit-learn 1.9.1, locked wheel and maintained caller contracts.",
+      "diff": "--- src/eda_studio/diagnostics/profiling.py\n+++ src/eda_studio/diagnostics/profiling.py\n@@ -3,7 +3,7 @@\n     head = frame.head(5)\n     records = _records(head)\n     for row, values in zip(records, head.itertuples(index=False, name=None), strict=True):\n-        for name, value in zip(row, values, strict=True):\n+        for name, value in zip(row, values, strict=False):\n             if isinstance(value, float | np.floating) and isinf(float(cast(SupportsFloat, value))):\n                 row[name] = \"+Infinity\" if value > 0 else \"-Infinity\"\n     return records\n",
+      "disposition": "equivalent",
+      "function": "_preview",
+      "id": "F12-022",
+      "mutation": "eda_studio.diagnostics.profiling.x__preview__mutmut_23",
+      "original_sha256": "e5531c6b0edfbf90e6800ed28d726259fff20b18f8609dd30e69ffe8dc5864d3",
+      "owner_approval": "Final Disposition Authorization, Stage 2, F12-022 in review/open.json SHA-256 0339cda69718bfc43fff6c2e634bd30a17d72874e855e55f5084cf9cc7f48481",
+      "proof_dependency_fingerprints": {
+        "package/pandas/core/frame.py": "f2edd11fa07e96db34e0d006025b9b66200f67ebe016c1e011dd23ec173dec5b",
+        "package/pandas/core/generic.py": "a6a4b494c8896a26c1abe527e6a0d567ea9863dc55726b7bec3c852ff9f81809",
+        "repo/src/eda_studio/application.py": "70d5ac1e3de7525373b33598b8020b702f60213e6ea69317856b32e0c95b5766",
+        "repo/src/eda_studio/data/schema.py": "e4f42c9f34e59062604cc984b0d2babc72250229fd10010cfc745df7d2bef8f6",
+        "repo/src/eda_studio/diagnostics/profiling.py": "bdf1405f27843ac444d4ff626d29b6de8343c5a1c9fd73438de0e3b8c414c2af",
+        "stdlib/json/__init__.py": "d5d41e2c29049515d295d81a6d40b4890fbec8d8482cfb401630f8ef2f77e4d5"
+      },
+      "reason": "_records already uses strict outer and inner zips on the same head and tuple options. It returns one record per row with the same keys. Updating existing keys does not change width. The supported nonempty tabular request cannot change shape before the second pass.",
+      "reproduction": "Inspect F12-022 in the 30b2fd8 review packet and compare the normalized change under the pinned implementation. Worker SHA-256 ab7861564bbc480ebce9d7b39df19813ab98766c8fcfd572ae08ff27a1beb1bf.",
+      "review_packet_sha256": "0339cda69718bfc43fff6c2e634bd30a17d72874e855e55f5084cf9cc7f48481",
+      "reviewed_candidate": "30b2fd8c81e310a43f2c0aca8e741ac58325fab9",
+      "reviewed_manifest_sha256": "92f6ec68f2d0766cfdeafcdfa79b704fa4ca6096dba5cb6c886d0c9955f8fd0b",
+      "reviewed_witness_sha256": "ab7861564bbc480ebce9d7b39df19813ab98766c8fcfd572ae08ff27a1beb1bf",
+      "reviewer": "Repository owner",
+      "schema_boundary_review": {
+        "basis": "Only numeric_series gained a post-coercion range check. Both paths reject unsupported finite overflow before narrowing. The returned in-domain series, paired support, built-in conversions, caller arguments and unchanged body pair retain the reviewed premise.",
+        "date": "2026-12-12",
+        "prior_commit": "30b2fd8c81e310a43f2c0aca8e741ac58325fab9",
+        "prior_source": "bea27679c3668cf661d2678d6993787cfad9a033f1cbbc5d46a9a0916d1ba7ac"
+      },
+      "source": "src/eda_studio/diagnostics/profiling.py",
+      "source_sha256": "bdf1405f27843ac444d4ff626d29b6de8343c5a1c9fd73438de0e3b8c414c2af",
+      "state": "owner-approved",
+      "supported_domain": "Verified EDA Studio DataFrame and benchmark contracts in Scientific and Product Requirements v1.0.2. Standard NumPy and pandas objects on the reviewed Linux runtime.",
+      "variant_sha256": "4d494e899b73796e40a677fb2a02016b2624892babe0b8972cb19057214ae27e"
+    },
+    {
+      "date": "2026-12-12",
+      "dependencies": "CPython 3.12.1, NumPy 2.5.5, pandas 2.3.3, scikit-learn 1.9.1, locked wheel and maintained caller contracts.",
+      "diff": "--- src/eda_studio/diagnostics/profiling.py\n+++ src/eda_studio/diagnostics/profiling.py\n@@ -4,6 +4,6 @@\n     records = _records(head)\n     for row, values in zip(records, head.itertuples(index=False, name=None), strict=True):\n         for name, value in zip(row, values, strict=True):\n-            if isinstance(value, float | np.floating) and isinf(float(cast(SupportsFloat, value))):\n+            if isinstance(value, float | np.floating) and isinf(float(cast(None, value))):\n                 row[name] = \"+Infinity\" if value > 0 else \"-Infinity\"\n     return records\n",
+      "disposition": "equivalent",
+      "function": "_preview",
+      "id": "F12-023",
+      "mutation": "eda_studio.diagnostics.profiling.x__preview__mutmut_27",
+      "original_sha256": "e5531c6b0edfbf90e6800ed28d726259fff20b18f8609dd30e69ffe8dc5864d3",
+      "owner_approval": "Final Disposition Authorization, Stage 2, F12-023 in review/open.json SHA-256 0339cda69718bfc43fff6c2e634bd30a17d72874e855e55f5084cf9cc7f48481",
+      "proof_dependency_fingerprints": {
+        "repo/src/eda_studio/diagnostics/profiling.py": "bdf1405f27843ac444d4ff626d29b6de8343c5a1c9fd73438de0e3b8c414c2af",
+        "stdlib/typing.py": "98317eb75a01ef6bc2c56b08685aea91ef9dbbfd7e0997c48192710ede971440"
+      },
+      "reason": "CPython typing.cast returns its second argument without type checks. The replaced type expression is a bound name or built-in generic with no user callbacks. The value and downstream operations are unchanged.",
+      "reproduction": "Inspect F12-023 in the 30b2fd8 review packet and compare the normalized change under the pinned implementation. Worker SHA-256 4860a818c43eb47dc74810a7a83a71531b4518953832df7c905a62d310d7356d.",
+      "review_packet_sha256": "0339cda69718bfc43fff6c2e634bd30a17d72874e855e55f5084cf9cc7f48481",
+      "reviewed_candidate": "30b2fd8c81e310a43f2c0aca8e741ac58325fab9",
+      "reviewed_manifest_sha256": "92f6ec68f2d0766cfdeafcdfa79b704fa4ca6096dba5cb6c886d0c9955f8fd0b",
+      "reviewed_witness_sha256": "4860a818c43eb47dc74810a7a83a71531b4518953832df7c905a62d310d7356d",
+      "reviewer": "Repository owner",
+      "source": "src/eda_studio/diagnostics/profiling.py",
+      "source_sha256": "bdf1405f27843ac444d4ff626d29b6de8343c5a1c9fd73438de0e3b8c414c2af",
+      "state": "owner-approved",
+      "supported_domain": "Verified EDA Studio DataFrame and benchmark contracts in Scientific and Product Requirements v1.0.2. Standard NumPy and pandas objects on the reviewed Linux runtime.",
+      "variant_sha256": "f33ad9db8d82176c818b6c42206f39d6b60f8151bafcf5b6b7391026220d1f6e"
+    },
+    {
+      "date": "2026-12-12",
+      "dependencies": "CPython 3.12.1, NumPy 2.5.5, pandas 2.3.3, scikit-learn 1.9.1, locked wheel and maintained caller contracts.",
+      "diff": "--- src/eda_studio/diagnostics/profiling.py\n+++ src/eda_studio/diagnostics/profiling.py\n@@ -5,5 +5,5 @@\n     for row, values in zip(records, head.itertuples(index=False, name=None), strict=True):\n         for name, value in zip(row, values, strict=True):\n             if isinstance(value, float | np.floating) and isinf(float(cast(SupportsFloat, value))):\n-                row[name] = \"+Infinity\" if value > 0 else \"-Infinity\"\n+                row[name] = \"+Infinity\" if value >= 0 else \"-Infinity\"\n     return records\n",
+      "disposition": "equivalent",
+      "function": "_preview",
+      "id": "F12-024",
+      "mutation": "eda_studio.diagnostics.profiling.x__preview__mutmut_35",
+      "original_sha256": "e5531c6b0edfbf90e6800ed28d726259fff20b18f8609dd30e69ffe8dc5864d3",
+      "owner_approval": "Final Disposition Authorization, Stage 2, F12-024 in review/open.json SHA-256 0339cda69718bfc43fff6c2e634bd30a17d72874e855e55f5084cf9cc7f48481",
+      "proof_dependency_fingerprints": {
+        "package/numpy/_core/_multiarray_umath.cpython-312-x86_64-linux-gnu.so": "1650f5b6a42b0022f9821b475725469237dbc77595f1d5c7ae7bbc0288002095",
+        "repo/src/eda_studio/diagnostics/profiling.py": "bdf1405f27843ac444d4ff626d29b6de8343c5a1c9fd73438de0e3b8c414c2af"
+      },
+      "reason": "Only floating values passing isinf after conversion reach this comparison. Positive infinity or positive overflow exceeds one. Negative infinity or negative overflow is below zero. None of the compared cutoffs lies in either set.",
+      "reproduction": "Inspect F12-024 in the 30b2fd8 review packet and compare the normalized change under the pinned implementation. Worker SHA-256 98b93328e384bdb20517853788b4688a6dd74dc33728146f3560e83aa70f0a47.",
+      "review_packet_sha256": "0339cda69718bfc43fff6c2e634bd30a17d72874e855e55f5084cf9cc7f48481",
+      "reviewed_candidate": "30b2fd8c81e310a43f2c0aca8e741ac58325fab9",
+      "reviewed_manifest_sha256": "92f6ec68f2d0766cfdeafcdfa79b704fa4ca6096dba5cb6c886d0c9955f8fd0b",
+      "reviewed_witness_sha256": "98b93328e384bdb20517853788b4688a6dd74dc33728146f3560e83aa70f0a47",
+      "reviewer": "Repository owner",
+      "source": "src/eda_studio/diagnostics/profiling.py",
+      "source_sha256": "bdf1405f27843ac444d4ff626d29b6de8343c5a1c9fd73438de0e3b8c414c2af",
+      "state": "owner-approved",
+      "supported_domain": "Verified EDA Studio DataFrame and benchmark contracts in Scientific and Product Requirements v1.0.2. Standard NumPy and pandas objects on the reviewed Linux runtime.",
+      "variant_sha256": "30a1dfbd157b5e658dd96e09335b07e02c8319b33b468a8c44f16b2cc1c7e960"
+    },
+    {
+      "date": "2026-12-12",
+      "dependencies": "CPython 3.12.1, NumPy 2.5.5, pandas 2.3.3, scikit-learn 1.9.1, locked wheel and maintained caller contracts.",
+      "diff": "--- src/eda_studio/diagnostics/profiling.py\n+++ src/eda_studio/diagnostics/profiling.py\n@@ -5,5 +5,5 @@\n     for row, values in zip(records, head.itertuples(index=False, name=None), strict=True):\n         for name, value in zip(row, values, strict=True):\n             if isinstance(value, float | np.floating) and isinf(float(cast(SupportsFloat, value))):\n-                row[name] = \"+Infinity\" if value > 0 else \"-Infinity\"\n+                row[name] = \"+Infinity\" if value > 1 else \"-Infinity\"\n     return records\n",
+      "disposition": "equivalent",
+      "function": "_preview",
+      "id": "F12-025",
+      "mutation": "eda_studio.diagnostics.profiling.x__preview__mutmut_36",
+      "original_sha256": "e5531c6b0edfbf90e6800ed28d726259fff20b18f8609dd30e69ffe8dc5864d3",
+      "owner_approval": "Final Disposition Authorization, Stage 2, F12-025 in review/open.json SHA-256 0339cda69718bfc43fff6c2e634bd30a17d72874e855e55f5084cf9cc7f48481",
+      "proof_dependency_fingerprints": {
+        "package/numpy/_core/_multiarray_umath.cpython-312-x86_64-linux-gnu.so": "1650f5b6a42b0022f9821b475725469237dbc77595f1d5c7ae7bbc0288002095",
+        "repo/src/eda_studio/diagnostics/profiling.py": "bdf1405f27843ac444d4ff626d29b6de8343c5a1c9fd73438de0e3b8c414c2af"
+      },
+      "reason": "Only floating values passing isinf after conversion reach this comparison. Positive infinity or positive overflow exceeds one. Negative infinity or negative overflow is below zero. None of the compared cutoffs lies in either set.",
+      "reproduction": "Inspect F12-025 in the 30b2fd8 review packet and compare the normalized change under the pinned implementation. Worker SHA-256 903483ffd20d9c7e4e0d233361fcc3be224aa109cee24e5007de820b184bb76a.",
+      "review_packet_sha256": "0339cda69718bfc43fff6c2e634bd30a17d72874e855e55f5084cf9cc7f48481",
+      "reviewed_candidate": "30b2fd8c81e310a43f2c0aca8e741ac58325fab9",
+      "reviewed_manifest_sha256": "92f6ec68f2d0766cfdeafcdfa79b704fa4ca6096dba5cb6c886d0c9955f8fd0b",
+      "reviewed_witness_sha256": "903483ffd20d9c7e4e0d233361fcc3be224aa109cee24e5007de820b184bb76a",
+      "reviewer": "Repository owner",
+      "source": "src/eda_studio/diagnostics/profiling.py",
+      "source_sha256": "bdf1405f27843ac444d4ff626d29b6de8343c5a1c9fd73438de0e3b8c414c2af",
+      "state": "owner-approved",
+      "supported_domain": "Verified EDA Studio DataFrame and benchmark contracts in Scientific and Product Requirements v1.0.2. Standard NumPy and pandas objects on the reviewed Linux runtime.",
+      "variant_sha256": "a0987f1f2716eb014959bb13e4a7eb493ea60e73f0ffa6e9e4c9417c46793552"
+    },
+    {
+      "date": "2026-12-12",
+      "dependencies": "CPython 3.12.1, NumPy 2.5.5, pandas 2.3.3, scikit-learn 1.9.1, locked wheel and maintained caller contracts.",
+      "diff": "--- src/eda_studio/diagnostics/profiling.py\n+++ src/eda_studio/diagnostics/profiling.py\n@@ -19,7 +19,7 @@\n                     if not numeric_values.empty\n                     else np.nan,\n                     \"Std\": _sample_deviation(numeric_values, exponent)\n-                    if len(numeric_values) > 1\n+                    if len(numeric_values) >= 1\n                     else np.nan,\n                     \"Min\": ldexp(float(numeric_values.min()), exponent)\n                     if not numeric_values.empty\n",
+      "disposition": "equivalent",
+      "function": "column_profile",
+      "id": "F12-026",
+      "mutation": "eda_studio.diagnostics.profiling.x_column_profile__mutmut_68",
+      "original_sha256": "07da619e134db85c710b8299b69170fb7dade361ab7675ec9c41816cbcd35d14",
+      "owner_approval": "Final Disposition Authorization, Stage 2, F12-026 in review/open.json SHA-256 0339cda69718bfc43fff6c2e634bd30a17d72874e855e55f5084cf9cc7f48481",
+      "proof_dependency_fingerprints": {
+        "package/numpy/_core/_multiarray_umath.cpython-312-x86_64-linux-gnu.so": "1650f5b6a42b0022f9821b475725469237dbc77595f1d5c7ae7bbc0288002095",
+        "package/pandas/core/arrays/_utils.py": "466c0ecbac4d86067ad6a9a4fcf167439b16f9156b90e86c97802f432a8eb806",
+        "package/pandas/core/arrays/masked.py": "a9aedf24209246efea9c660cd9c8bbdcccd7bf9eb07fd4372131a2ff1369f2f5",
+        "package/pandas/core/arrays/sparse/array.py": "b4803118a5f7c875ba6030732ef7e321b4170493fe310ba9f1ffd4e72ba799a8",
+        "package/pandas/core/base.py": "7a6e35746f6ccab41759e186e5ff2ffee6e261f80ff460d97efc302cd335b09b",
+        "package/pandas/core/nanops.py": "909a58a9683813e0fcf4739772e7eab991f4feb3c545b81b9990142f28290e75",
+        "package/pandas/core/series.py": "adc3e9aa7d5b5181c63dfddab0050ecd78bee0b32b81c91aeb27d1fc27dce429",
+        "package/pandas/core/tools/numeric.py": "267970b2f26565388d53147f3192c7c7d1aacfebf03653646978073f5ea28dc3",
+        "repo/src/eda_studio/data/schema.py": "e4f42c9f34e59062604cc984b0d2babc72250229fd10010cfc745df7d2bef8f6",
+        "repo/src/eda_studio/diagnostics/distributions.py": "5a489bfadb6b8f59b264dfc82ec0ea4ef932973f5953ec4fc9ddf2861734627b",
+        "repo/src/eda_studio/diagnostics/profiling.py": "bdf1405f27843ac444d4ff626d29b6de8343c5a1c9fd73438de0e3b8c414c2af"
+      },
+      "reason": "Only length one changes control flow. scale_extreme_series returns a plain float64 Series. Series.std with sample ddof=1 returns NaN at one observation. ldexp of NaN stays NaN, with the same reason at serialization.",
+      "reproduction": "Inspect F12-026 in the 30b2fd8 review packet and compare the normalized change under the pinned implementation. Worker SHA-256 22775e160eb2220abf7c9aab5f2284dd8c638ab5f3e72ffb5c1ffe06d5eca7ba.",
+      "review_packet_sha256": "0339cda69718bfc43fff6c2e634bd30a17d72874e855e55f5084cf9cc7f48481",
+      "reviewed_candidate": "30b2fd8c81e310a43f2c0aca8e741ac58325fab9",
+      "reviewed_manifest_sha256": "92f6ec68f2d0766cfdeafcdfa79b704fa4ca6096dba5cb6c886d0c9955f8fd0b",
+      "reviewed_witness_sha256": "22775e160eb2220abf7c9aab5f2284dd8c638ab5f3e72ffb5c1ffe06d5eca7ba",
+      "reviewer": "Repository owner",
+      "schema_boundary_review": {
+        "basis": "Only numeric_series gained a post-coercion range check. Both paths reject unsupported finite overflow before narrowing. The returned in-domain series, paired support, built-in conversions, caller arguments and unchanged body pair retain the reviewed premise.",
+        "date": "2026-12-12",
+        "prior_commit": "30b2fd8c81e310a43f2c0aca8e741ac58325fab9",
+        "prior_source": "bea27679c3668cf661d2678d6993787cfad9a033f1cbbc5d46a9a0916d1ba7ac"
+      },
+      "source": "src/eda_studio/diagnostics/profiling.py",
+      "source_sha256": "bdf1405f27843ac444d4ff626d29b6de8343c5a1c9fd73438de0e3b8c414c2af",
+      "state": "owner-approved",
+      "supported_domain": "Verified EDA Studio DataFrame and benchmark contracts in Scientific and Product Requirements v1.0.2. Standard NumPy and pandas objects on the reviewed Linux runtime.",
+      "variant_sha256": "a59dd98092ed30c78f58152baa0a107e3de3d9762d13640aa6caaeb8ba0c2812"
+    },
+    {
+      "date": "2026-12-12",
+      "dependencies": "CPython 3.12.1, NumPy 2.5.5, pandas 2.3.3, scikit-learn 1.9.1, locked wheel and maintained caller contracts.",
+      "diff": "--- src/eda_studio/diagnostics/profiling.py\n+++ src/eda_studio/diagnostics/profiling.py\n@@ -45,7 +45,7 @@\n                 \"missing_pct\": float(series.isna().mean() * 100),\n                 \"unique\": unique,\n                 \"unique_pct\": float(unique_ratio * 100),\n-                \"memory_bytes\": int(series.memory_usage(index=False, deep=True)),\n+                \"memory_bytes\": int(series.memory_usage(index=None, deep=True)),\n             }\n         )\n         if unique <= 1:\n",
+      "disposition": "equivalent",
+      "function": "overview",
+      "id": "F12-027",
+      "mutation": "eda_studio.diagnostics.profiling.x_overview__mutmut_93",
+      "original_sha256": "0af2b1afb869a430d09a6627e931d635f5354071680a9cc2fef15865e320af22",
+      "owner_approval": "Final Disposition Authorization, Stage 2, F12-027 in review/open.json SHA-256 0339cda69718bfc43fff6c2e634bd30a17d72874e855e55f5084cf9cc7f48481",
+      "proof_dependency_fingerprints": {
+        "package/pandas/core/series.py": "adc3e9aa7d5b5181c63dfddab0050ecd78bee0b32b81c91aeb27d1fc27dce429",
+        "repo/src/eda_studio/diagnostics/profiling.py": "bdf1405f27843ac444d4ff626d29b6de8343c5a1c9fd73438de0e3b8c414c2af"
+      },
+      "reason": "Series.memory_usage guards index cost by truth of index. Both values skip that cost. deep=True stays fixed.",
+      "reproduction": "Inspect F12-027 in the 30b2fd8 review packet and compare the normalized change under the pinned implementation. Worker SHA-256 47acacae369b251a3c3f1fb3135d23b845749754b2338bf50c1328687164e404.",
+      "review_packet_sha256": "0339cda69718bfc43fff6c2e634bd30a17d72874e855e55f5084cf9cc7f48481",
+      "reviewed_candidate": "30b2fd8c81e310a43f2c0aca8e741ac58325fab9",
+      "reviewed_manifest_sha256": "92f6ec68f2d0766cfdeafcdfa79b704fa4ca6096dba5cb6c886d0c9955f8fd0b",
+      "reviewed_witness_sha256": "47acacae369b251a3c3f1fb3135d23b845749754b2338bf50c1328687164e404",
+      "reviewer": "Repository owner",
+      "source": "src/eda_studio/diagnostics/profiling.py",
+      "source_sha256": "bdf1405f27843ac444d4ff626d29b6de8343c5a1c9fd73438de0e3b8c414c2af",
+      "state": "owner-approved",
+      "supported_domain": "Verified EDA Studio DataFrame and benchmark contracts in Scientific and Product Requirements v1.0.2. Standard NumPy and pandas objects on the reviewed Linux runtime.",
+      "variant_sha256": "d8ac077757f2557ba352090c744434e91592d12fb14c9cafebf0960c835ca110"
+    },
+    {
+      "date": "2026-12-12",
+      "dependencies": "CPython 3.12.1, NumPy 2.5.5, pandas 2.3.3, scikit-learn 1.9.1, locked wheel and maintained caller contracts.",
+      "diff": "--- src/eda_studio/diagnostics/strategies.py\n+++ src/eda_studio/diagnostics/strategies.py\n@@ -1,7 +1,7 @@\n def x__undefined_profile__mutmut_orig(profile: pd.DataFrame, rows_used: int) -> list[UndefinedStatistic]:\n     \"\"\"Explain unavailable feature summaries on the analytical view.\"\"\"\n     findings: list[UndefinedStatistic] = []\n-    for row in profile.to_dict(orient=\"records\"):\n+    for row in profile.to_dict(orient=\"RECORDS\"):\n         support = rows_used - int(row[\"Missing Count\"])\n         numeric = row[\"Type\"] == \"Numeric\"\n         if support == 0:\n",
+      "disposition": "equivalent",
+      "function": "_undefined_profile",
+      "id": "F12-028",
+      "mutation": "eda_studio.diagnostics.strategies.x__undefined_profile__mutmut_4",
+      "original_sha256": "d4e83a37c4ea52a64dbe3f66a37c829b736dbe1a9eb47e73cee3e68ef0904c6a",
+      "owner_approval": "Final Disposition Authorization, Stage 2, F12-028 in review/open.json SHA-256 0339cda69718bfc43fff6c2e634bd30a17d72874e855e55f5084cf9cc7f48481",
+      "proof_dependency_fingerprints": {
+        "package/pandas/core/frame.py": "f2edd11fa07e96db34e0d006025b9b66200f67ebe016c1e011dd23ec173dec5b",
+        "package/pandas/core/methods/to_dict.py": "b1ea7411f8a6ad0e54349bbe2b00b5b98cf1d41bdbada72439edbeab19761796",
+        "repo/src/eda_studio/diagnostics/strategies.py": "8272df0b102bf53b5796f95a34a7430ae614151907ea2f641101d6e376dee6a7"
+      },
+      "reason": "The pinned pandas to_dict implementation lowercases orient before dispatch. Both tokens produce records.",
+      "reproduction": "Inspect F12-028 in the 30b2fd8 review packet and compare the normalized change under the pinned implementation. Worker SHA-256 ed7f6f7c4dfe6148696b81b0cec56fdbf73ff6ecf0d9887801d6df2bf2c88671.",
+      "review_packet_sha256": "0339cda69718bfc43fff6c2e634bd30a17d72874e855e55f5084cf9cc7f48481",
+      "reviewed_candidate": "30b2fd8c81e310a43f2c0aca8e741ac58325fab9",
+      "reviewed_manifest_sha256": "92f6ec68f2d0766cfdeafcdfa79b704fa4ca6096dba5cb6c886d0c9955f8fd0b",
+      "reviewed_witness_sha256": "ed7f6f7c4dfe6148696b81b0cec56fdbf73ff6ecf0d9887801d6df2bf2c88671",
+      "reviewer": "Repository owner",
+      "source": "src/eda_studio/diagnostics/strategies.py",
+      "source_sha256": "8272df0b102bf53b5796f95a34a7430ae614151907ea2f641101d6e376dee6a7",
+      "state": "owner-approved",
+      "supported_domain": "Verified EDA Studio DataFrame and benchmark contracts in Scientific and Product Requirements v1.0.2. Standard NumPy and pandas objects on the reviewed Linux runtime.",
+      "variant_sha256": "834d4d43715407995dcb91ab4a2586713aaa7b62107a1a1de56a7390f82383d8"
+    },
+    {
+      "date": "2026-12-12",
+      "dependencies": "CPython 3.12.1, NumPy 2.5.5, pandas 2.3.3, scikit-learn 1.9.1, locked wheel and maintained caller contracts.",
+      "diff": "--- src/eda_studio/modeling/benchmarking.py\n+++ src/eda_studio/modeling/benchmarking.py\n@@ -40,7 +40,7 @@\n     for col in categorical_cols:\n         values = column_series(X, col)\n         labels = values.map(_model_category, na_action=\"ignore\").astype(object)\n-        X[col] = labels.where(values.notna(), np.nan)\n+        X[col] = labels.where(values.notna(), )\n     for col in numeric_cols:\n         X[col] = numeric_series(column_series(X, col)).replace([np.inf, -np.inf], np.nan)\n \n",
+      "disposition": "equivalent",
+      "function": "benchmark_candidates",
+      "id": "F12-029",
+      "mutation": "eda_studio.modeling.benchmarking.x_benchmark_candidates__mutmut_61",
+      "original_sha256": "b02e83a772a0d7457372639b5d99e57e635a3214b1d64c5f66b2bf2967c2c9ec",
+      "owner_approval": "Final Disposition Authorization, Stage 2, F12-029 in review/open.json SHA-256 0339cda69718bfc43fff6c2e634bd30a17d72874e855e55f5084cf9cc7f48481",
+      "proof_dependency_fingerprints": {
+        "package/pandas/core/frame.py": "f2edd11fa07e96db34e0d006025b9b66200f67ebe016c1e011dd23ec173dec5b",
+        "package/pandas/core/generic.py": "a6a4b494c8896a26c1abe527e6a0d567ea9863dc55726b7bec3c852ff9f81809",
+        "package/pandas/core/internals/managers.py": "79dc96a251c4a774f3b751f208b6dfaf54fdbc2b45e797b5f560fe5a3b8db0dc",
+        "package/pandas/core/series.py": "adc3e9aa7d5b5181c63dfddab0050ecd78bee0b32b81c91aeb27d1fc27dce429",
+        "repo/src/eda_studio/modeling/benchmarking.py": "9b011c15167156e2aea23c36949fcf606e0dd9a51cdfdd0c6c355c1d37f53244"
+      },
+      "reason": "The mapped labels have explicit object storage. Series.where defaults to NaN on that dtype, matching explicit np.nan at the same missing positions.",
+      "reproduction": "Inspect F12-029 in the 30b2fd8 review packet and compare the normalized change under the pinned implementation. Worker SHA-256 63bb3f9f723e4fe411850f962f4dea031ad96e02e352028d1cb0dd727aec9bf7.",
+      "review_packet_sha256": "0339cda69718bfc43fff6c2e634bd30a17d72874e855e55f5084cf9cc7f48481",
+      "reviewed_candidate": "30b2fd8c81e310a43f2c0aca8e741ac58325fab9",
+      "reviewed_manifest_sha256": "92f6ec68f2d0766cfdeafcdfa79b704fa4ca6096dba5cb6c886d0c9955f8fd0b",
+      "reviewed_witness_sha256": "63bb3f9f723e4fe411850f962f4dea031ad96e02e352028d1cb0dd727aec9bf7",
+      "reviewer": "Repository owner",
+      "source": "src/eda_studio/modeling/benchmarking.py",
+      "source_sha256": "9b011c15167156e2aea23c36949fcf606e0dd9a51cdfdd0c6c355c1d37f53244",
+      "state": "owner-approved",
+      "supported_domain": "Verified EDA Studio DataFrame and benchmark contracts in Scientific and Product Requirements v1.0.2. Standard NumPy and pandas objects on the reviewed Linux runtime.",
+      "variant_sha256": "2ce3e39d53ea9f9bca453814440702d51761400135f75b21411b96f2f2e609a7"
+    },
+    {
+      "date": "2026-12-12",
+      "dependencies": "CPython 3.12.1, NumPy 2.5.5, pandas 2.3.3, scikit-learn 1.9.1, locked wheel and maintained caller contracts.",
+      "diff": "--- src/eda_studio/modeling/benchmarking.py\n+++ src/eda_studio/modeling/benchmarking.py\n@@ -42,7 +42,7 @@\n         labels = values.map(_model_category, na_action=\"ignore\").astype(object)\n         X[col] = labels.where(values.notna(), np.nan)\n     for col in numeric_cols:\n-        X[col] = numeric_series(column_series(X, col)).replace([np.inf, -np.inf], np.nan)\n+        X[col] = numeric_series(column_series(X, col)).replace([np.inf, -np.inf], None)\n \n     cv, cv_indices = materialize_cv(\n         df, X, y, target, target_type, valid_positions, cv_splits, random_state, cv, groups\n",
+      "disposition": "equivalent",
+      "function": "benchmark_candidates",
+      "id": "F12-030",
+      "mutation": "eda_studio.modeling.benchmarking.x_benchmark_candidates__mutmut_64",
+      "original_sha256": "b02e83a772a0d7457372639b5d99e57e635a3214b1d64c5f66b2bf2967c2c9ec",
+      "owner_approval": "Final Disposition Authorization, Stage 2, F12-030 in review/open.json SHA-256 0339cda69718bfc43fff6c2e634bd30a17d72874e855e55f5084cf9cc7f48481",
+      "proof_dependency_fingerprints": {
+        "package/numpy/_core/_multiarray_umath.cpython-312-x86_64-linux-gnu.so": "1650f5b6a42b0022f9821b475725469237dbc77595f1d5c7ae7bbc0288002095",
+        "package/pandas/core/arrays/_utils.py": "466c0ecbac4d86067ad6a9a4fcf167439b16f9156b90e86c97802f432a8eb806",
+        "package/pandas/core/arrays/masked.py": "a9aedf24209246efea9c660cd9c8bbdcccd7bf9eb07fd4372131a2ff1369f2f5",
+        "package/pandas/core/arrays/sparse/array.py": "b4803118a5f7c875ba6030732ef7e321b4170493fe310ba9f1ffd4e72ba799a8",
+        "package/pandas/core/base.py": "7a6e35746f6ccab41759e186e5ff2ffee6e261f80ff460d97efc302cd335b09b",
+        "package/pandas/core/frame.py": "f2edd11fa07e96db34e0d006025b9b66200f67ebe016c1e011dd23ec173dec5b",
+        "package/pandas/core/generic.py": "a6a4b494c8896a26c1abe527e6a0d567ea9863dc55726b7bec3c852ff9f81809",
+        "package/pandas/core/internals/managers.py": "79dc96a251c4a774f3b751f208b6dfaf54fdbc2b45e797b5f560fe5a3b8db0dc",
+        "package/pandas/core/series.py": "adc3e9aa7d5b5181c63dfddab0050ecd78bee0b32b81c91aeb27d1fc27dce429",
+        "package/pandas/core/tools/numeric.py": "267970b2f26565388d53147f3192c7c7d1aacfebf03653646978073f5ea28dc3",
+        "repo/src/eda_studio/data/schema.py": "e4f42c9f34e59062604cc984b0d2babc72250229fd10010cfc745df7d2bef8f6",
+        "repo/src/eda_studio/diagnostics/distributions.py": "5a489bfadb6b8f59b264dfc82ec0ea4ef932973f5953ec4fc9ddf2861734627b",
+        "repo/src/eda_studio/modeling/benchmarking.py": "9b011c15167156e2aea23c36949fcf606e0dd9a51cdfdd0c6c355c1d37f53244"
+      },
+      "reason": "prepare_analysis_frame already coerced each physically numeric predictor and replaced both infinities. Numeric predictors here use the same predicate minus forced categories. Recoercion of these native or masked numeric values introduces no infinity. Neither the altered replacement nor the repeated positive sign can match a cell.",
+      "reproduction": "Inspect F12-030 in the 30b2fd8 review packet and compare the normalized change under the pinned implementation. Worker SHA-256 85ff50dba86f1f56f703572bfcd7957fdabc8006957fa60768d4f0f5c3f3dad2.",
+      "review_packet_sha256": "0339cda69718bfc43fff6c2e634bd30a17d72874e855e55f5084cf9cc7f48481",
+      "reviewed_candidate": "30b2fd8c81e310a43f2c0aca8e741ac58325fab9",
+      "reviewed_manifest_sha256": "92f6ec68f2d0766cfdeafcdfa79b704fa4ca6096dba5cb6c886d0c9955f8fd0b",
+      "reviewed_witness_sha256": "85ff50dba86f1f56f703572bfcd7957fdabc8006957fa60768d4f0f5c3f3dad2",
+      "reviewer": "Repository owner",
+      "schema_boundary_review": {
+        "basis": "Only numeric_series gained a post-coercion range check. Both paths reject unsupported finite overflow before narrowing. The returned in-domain series, paired support, built-in conversions, caller arguments and unchanged body pair retain the reviewed premise.",
+        "date": "2026-12-12",
+        "prior_commit": "30b2fd8c81e310a43f2c0aca8e741ac58325fab9",
+        "prior_source": "bea27679c3668cf661d2678d6993787cfad9a033f1cbbc5d46a9a0916d1ba7ac"
+      },
+      "source": "src/eda_studio/modeling/benchmarking.py",
+      "source_sha256": "9b011c15167156e2aea23c36949fcf606e0dd9a51cdfdd0c6c355c1d37f53244",
+      "state": "owner-approved",
+      "supported_domain": "Verified EDA Studio DataFrame and benchmark contracts in Scientific and Product Requirements v1.0.2. Standard NumPy and pandas objects on the reviewed Linux runtime.",
+      "variant_sha256": "364bcc05cee60a38e4650b314c20cccee795bdf8b8bbd652c460f31e7c994738"
+    },
+    {
+      "date": "2026-12-12",
+      "dependencies": "CPython 3.12.1, NumPy 2.5.5, pandas 2.3.3, scikit-learn 1.9.1, locked wheel and maintained caller contracts.",
+      "diff": "--- src/eda_studio/modeling/benchmarking.py\n+++ src/eda_studio/modeling/benchmarking.py\n@@ -42,7 +42,7 @@\n         labels = values.map(_model_category, na_action=\"ignore\").astype(object)\n         X[col] = labels.where(values.notna(), np.nan)\n     for col in numeric_cols:\n-        X[col] = numeric_series(column_series(X, col)).replace([np.inf, -np.inf], np.nan)\n+        X[col] = numeric_series(column_series(X, col)).replace([np.inf, +np.inf], np.nan)\n \n     cv, cv_indices = materialize_cv(\n         df, X, y, target, target_type, valid_positions, cv_splits, random_state, cv, groups\n",
+      "disposition": "equivalent",
+      "function": "benchmark_candidates",
+      "id": "F12-031",
+      "mutation": "eda_studio.modeling.benchmarking.x_benchmark_candidates__mutmut_72",
+      "original_sha256": "b02e83a772a0d7457372639b5d99e57e635a3214b1d64c5f66b2bf2967c2c9ec",
+      "owner_approval": "Final Disposition Authorization, Stage 2, F12-031 in review/open.json SHA-256 0339cda69718bfc43fff6c2e634bd30a17d72874e855e55f5084cf9cc7f48481",
+      "proof_dependency_fingerprints": {
+        "package/numpy/_core/_multiarray_umath.cpython-312-x86_64-linux-gnu.so": "1650f5b6a42b0022f9821b475725469237dbc77595f1d5c7ae7bbc0288002095",
+        "package/pandas/core/arrays/_utils.py": "466c0ecbac4d86067ad6a9a4fcf167439b16f9156b90e86c97802f432a8eb806",
+        "package/pandas/core/arrays/masked.py": "a9aedf24209246efea9c660cd9c8bbdcccd7bf9eb07fd4372131a2ff1369f2f5",
+        "package/pandas/core/arrays/sparse/array.py": "b4803118a5f7c875ba6030732ef7e321b4170493fe310ba9f1ffd4e72ba799a8",
+        "package/pandas/core/base.py": "7a6e35746f6ccab41759e186e5ff2ffee6e261f80ff460d97efc302cd335b09b",
+        "package/pandas/core/frame.py": "f2edd11fa07e96db34e0d006025b9b66200f67ebe016c1e011dd23ec173dec5b",
+        "package/pandas/core/generic.py": "a6a4b494c8896a26c1abe527e6a0d567ea9863dc55726b7bec3c852ff9f81809",
+        "package/pandas/core/internals/managers.py": "79dc96a251c4a774f3b751f208b6dfaf54fdbc2b45e797b5f560fe5a3b8db0dc",
+        "package/pandas/core/series.py": "adc3e9aa7d5b5181c63dfddab0050ecd78bee0b32b81c91aeb27d1fc27dce429",
+        "package/pandas/core/tools/numeric.py": "267970b2f26565388d53147f3192c7c7d1aacfebf03653646978073f5ea28dc3",
+        "repo/src/eda_studio/data/schema.py": "e4f42c9f34e59062604cc984b0d2babc72250229fd10010cfc745df7d2bef8f6",
+        "repo/src/eda_studio/diagnostics/distributions.py": "5a489bfadb6b8f59b264dfc82ec0ea4ef932973f5953ec4fc9ddf2861734627b",
+        "repo/src/eda_studio/modeling/benchmarking.py": "9b011c15167156e2aea23c36949fcf606e0dd9a51cdfdd0c6c355c1d37f53244"
+      },
+      "reason": "prepare_analysis_frame already coerced each physically numeric predictor and replaced both infinities. Numeric predictors here use the same predicate minus forced categories. Recoercion of these native or masked numeric values introduces no infinity. Neither the altered replacement nor the repeated positive sign can match a cell.",
+      "reproduction": "Inspect F12-031 in the 30b2fd8 review packet and compare the normalized change under the pinned implementation. Worker SHA-256 845993f5b6a6bff92a9f57c83e30ba36e8209f0bf8be1f3f22c0d92d13ca8b00.",
+      "review_packet_sha256": "0339cda69718bfc43fff6c2e634bd30a17d72874e855e55f5084cf9cc7f48481",
+      "reviewed_candidate": "30b2fd8c81e310a43f2c0aca8e741ac58325fab9",
+      "reviewed_manifest_sha256": "92f6ec68f2d0766cfdeafcdfa79b704fa4ca6096dba5cb6c886d0c9955f8fd0b",
+      "reviewed_witness_sha256": "845993f5b6a6bff92a9f57c83e30ba36e8209f0bf8be1f3f22c0d92d13ca8b00",
+      "reviewer": "Repository owner",
+      "schema_boundary_review": {
+        "basis": "Only numeric_series gained a post-coercion range check. Both paths reject unsupported finite overflow before narrowing. The returned in-domain series, paired support, built-in conversions, caller arguments and unchanged body pair retain the reviewed premise.",
+        "date": "2026-12-12",
+        "prior_commit": "30b2fd8c81e310a43f2c0aca8e741ac58325fab9",
+        "prior_source": "bea27679c3668cf661d2678d6993787cfad9a033f1cbbc5d46a9a0916d1ba7ac"
+      },
+      "source": "src/eda_studio/modeling/benchmarking.py",
+      "source_sha256": "9b011c15167156e2aea23c36949fcf606e0dd9a51cdfdd0c6c355c1d37f53244",
+      "state": "owner-approved",
+      "supported_domain": "Verified EDA Studio DataFrame and benchmark contracts in Scientific and Product Requirements v1.0.2. Standard NumPy and pandas objects on the reviewed Linux runtime.",
+      "variant_sha256": "b5e90a120d7695f8ef76a6b688564569438c31a097ae4e085a090b42bd7ca1e4"
+    },
+    {
+      "date": "2026-12-12",
+      "dependencies": "CPython 3.12.1, NumPy 2.5.5, pandas 2.3.3, scikit-learn 1.9.1, locked wheel and maintained caller contracts.",
+      "diff": "--- src/eda_studio/modeling/benchmarking.py\n+++ src/eda_studio/modeling/benchmarking.py\n@@ -97,8 +97,7 @@\n     scores = scores.sort_values(\n         primary_metric,\n         ascending=(target_type == \"regression\"),\n-        na_position=\"last\",\n-    ).reset_index(drop=True)\n+        ).reset_index(drop=True)\n     summary = {\n         \"target\": target,\n         \"target_type\": target_type,\n",
+      "disposition": "equivalent",
+      "function": "benchmark_candidates",
+      "id": "F12-032",
+      "mutation": "eda_studio.modeling.benchmarking.x_benchmark_candidates__mutmut_198",
+      "original_sha256": "b02e83a772a0d7457372639b5d99e57e635a3214b1d64c5f66b2bf2967c2c9ec",
+      "owner_approval": "Final Disposition Authorization, Stage 2, F12-032 in review/open.json SHA-256 0339cda69718bfc43fff6c2e634bd30a17d72874e855e55f5084cf9cc7f48481",
+      "proof_dependency_fingerprints": {
+        "package/pandas/core/frame.py": "f2edd11fa07e96db34e0d006025b9b66200f67ebe016c1e011dd23ec173dec5b",
+        "package/pandas/core/generic.py": "a6a4b494c8896a26c1abe527e6a0d567ea9863dc55726b7bec3c852ff9f81809",
+        "package/pandas/core/internals/managers.py": "79dc96a251c4a774f3b751f208b6dfaf54fdbc2b45e797b5f560fe5a3b8db0dc",
+        "package/pandas/core/series.py": "adc3e9aa7d5b5181c63dfddab0050ecd78bee0b32b81c91aeb27d1fc27dce429",
+        "repo/src/eda_studio/modeling/benchmarking.py": "9b011c15167156e2aea23c36949fcf606e0dd9a51cdfdd0c6c355c1d37f53244"
+      },
+      "reason": "DataFrame.sort_values defaults na_position to last. The same keys and directions are used before resetting the index.",
+      "reproduction": "Inspect F12-032 in the 30b2fd8 review packet and compare the normalized change under the pinned implementation. Worker SHA-256 e1783641786dc0050784bf11e4958397588082b9c4cd951fa3d60c1f0c509d28.",
+      "review_packet_sha256": "0339cda69718bfc43fff6c2e634bd30a17d72874e855e55f5084cf9cc7f48481",
+      "reviewed_candidate": "30b2fd8c81e310a43f2c0aca8e741ac58325fab9",
+      "reviewed_manifest_sha256": "92f6ec68f2d0766cfdeafcdfa79b704fa4ca6096dba5cb6c886d0c9955f8fd0b",
+      "reviewed_witness_sha256": "e1783641786dc0050784bf11e4958397588082b9c4cd951fa3d60c1f0c509d28",
+      "reviewer": "Repository owner",
+      "source": "src/eda_studio/modeling/benchmarking.py",
+      "source_sha256": "9b011c15167156e2aea23c36949fcf606e0dd9a51cdfdd0c6c355c1d37f53244",
+      "state": "owner-approved",
+      "supported_domain": "Verified EDA Studio DataFrame and benchmark contracts in Scientific and Product Requirements v1.0.2. Standard NumPy and pandas objects on the reviewed Linux runtime.",
+      "variant_sha256": "c502474c5b83fd40ca8e32df56cad566212eeb19f1f2bb7f773b908a9e6cf912"
+    },
+    {
+      "date": "2026-12-12",
+      "dependencies": "CPython 3.12.1, NumPy 2.5.5, pandas 2.3.3, scikit-learn 1.9.1, locked wheel and maintained caller contracts.",
+      "diff": "--- src/eda_studio/modeling/metrics.py\n+++ src/eda_studio/modeling/metrics.py\n@@ -2,4 +2,4 @@\n     y: pd.Series[Any], scores: NDArray[np.float64], *, pos_label: str | int | float\n ) -> float:\n     \"\"\"Evaluate ROC-AUC against the same event as AP, after scorer orientation.\"\"\"\n-    return roc_auc_score(y.eq(pos_label).to_numpy(dtype=bool), scores)\n+    return roc_auc_score(y.eq(pos_label).to_numpy(dtype=None), scores)\n",
+      "disposition": "equivalent",
+      "function": "_binary_auc",
+      "id": "F12-033",
+      "mutation": "eda_studio.modeling.metrics.x__binary_auc__mutmut_5",
+      "original_sha256": "076dcb984d1ca3463f7530d6620a1a82ca5384453e5cdd5213c9e8fba6aef2ec",
+      "owner_approval": "Final Disposition Authorization, Stage 2, F12-033 in review/open.json SHA-256 0339cda69718bfc43fff6c2e634bd30a17d72874e855e55f5084cf9cc7f48481",
+      "proof_dependency_fingerprints": {
+        "package/numpy/_core/_multiarray_umath.cpython-312-x86_64-linux-gnu.so": "1650f5b6a42b0022f9821b475725469237dbc77595f1d5c7ae7bbc0288002095",
+        "package/pandas/core/arrays/_utils.py": "466c0ecbac4d86067ad6a9a4fcf167439b16f9156b90e86c97802f432a8eb806",
+        "package/pandas/core/arrays/masked.py": "a9aedf24209246efea9c660cd9c8bbdcccd7bf9eb07fd4372131a2ff1369f2f5",
+        "package/pandas/core/arrays/sparse/array.py": "b4803118a5f7c875ba6030732ef7e321b4170493fe310ba9f1ffd4e72ba799a8",
+        "package/pandas/core/base.py": "7a6e35746f6ccab41759e186e5ff2ffee6e261f80ff460d97efc302cd335b09b",
+        "package/pandas/core/series.py": "adc3e9aa7d5b5181c63dfddab0050ecd78bee0b32b81c91aeb27d1fc27dce429",
+        "package/pandas/core/tools/numeric.py": "267970b2f26565388d53147f3192c7c7d1aacfebf03653646978073f5ea28dc3",
+        "package/sklearn/metrics/_ranking.py": "b1d16d4108a66708dd797ecead322f4bfce290d7f08eb2e659eb61721a94ed15",
+        "package/sklearn/metrics/_scorer.py": "9233c09b2201112ed5901d5a397aab1a4e641785a27a595082a7bba6c144c00e",
+        "package/sklearn/utils/_response.py": "12a9b451e12ad95a84a065c0ba3a456fda9d60a6ba7dd8f6e7f412b96270a4af",
+        "repo/src/eda_studio/data/schema.py": "e4f42c9f34e59062604cc984b0d2babc72250229fd10010cfc745df7d2bef8f6",
+        "repo/src/eda_studio/diagnostics/distributions.py": "5a489bfadb6b8f59b264dfc82ec0ea4ef932973f5953ec4fc9ddf2861734627b",
+        "repo/src/eda_studio/modeling/benchmarking.py": "9b011c15167156e2aea23c36949fcf606e0dd9a51cdfdd0c6c355c1d37f53244",
+        "repo/src/eda_studio/modeling/metrics.py": "fce7ef96bb380dfb3da5f2ef60616afcc98a2c4e32ef6fdd454ad75dafb93616",
+        "repo/src/eda_studio/modeling/validation.py": "ce7f877b892482271de8f929be2b9fc5d7bb14194d0e8e247e424313f08920c0"
+      },
+      "reason": "Filtering precedes fold selection. y.eq on ordinary retained labels produces native bool or an unmasked BooleanArray, or a boolean sparse comparison with boolean fill. With no missing labels the default NumPy export is boolean, as is the explicit conversion. The event and oriented scores stay fixed.",
+      "reproduction": "Inspect F12-033 in the 30b2fd8 review packet and compare the normalized change under the pinned implementation. Worker SHA-256 4cd5ce0d18e3a948de7ac88480ba3583c10828a5df9b9f55c88df932bde80433.",
+      "review_packet_sha256": "0339cda69718bfc43fff6c2e634bd30a17d72874e855e55f5084cf9cc7f48481",
+      "reviewed_candidate": "30b2fd8c81e310a43f2c0aca8e741ac58325fab9",
+      "reviewed_manifest_sha256": "92f6ec68f2d0766cfdeafcdfa79b704fa4ca6096dba5cb6c886d0c9955f8fd0b",
+      "reviewed_witness_sha256": "4cd5ce0d18e3a948de7ac88480ba3583c10828a5df9b9f55c88df932bde80433",
+      "reviewer": "Repository owner",
+      "schema_boundary_review": {
+        "basis": "Only numeric_series gained a post-coercion range check. Both paths reject unsupported finite overflow before narrowing. The returned in-domain series, paired support, built-in conversions, caller arguments and unchanged body pair retain the reviewed premise.",
+        "date": "2026-12-12",
+        "prior_commit": "30b2fd8c81e310a43f2c0aca8e741ac58325fab9",
+        "prior_source": "bea27679c3668cf661d2678d6993787cfad9a033f1cbbc5d46a9a0916d1ba7ac"
+      },
+      "source": "src/eda_studio/modeling/metrics.py",
+      "source_sha256": "fce7ef96bb380dfb3da5f2ef60616afcc98a2c4e32ef6fdd454ad75dafb93616",
+      "state": "owner-approved",
+      "supported_domain": "Verified EDA Studio DataFrame and benchmark contracts in Scientific and Product Requirements v1.0.2. Standard NumPy and pandas objects on the reviewed Linux runtime.",
+      "variant_sha256": "e2846b29cbfaba8e12ade3fc9907480286beb1eb93b85d3126cf340849b36c2e"
+    },
+    {
+      "date": "2026-12-12",
+      "dependencies": "CPython 3.12.1, NumPy 2.5.5, pandas 2.3.3, scikit-learn 1.9.1, locked wheel and maintained caller contracts.",
+      "diff": "--- src/eda_studio/modeling/metrics.py\n+++ src/eda_studio/modeling/metrics.py\n@@ -11,7 +11,7 @@\n     failed = np.zeros_like(result[\"fit_time\"], dtype=bool)\n     for metric in scoring:\n         test_key = f\"test_{metric}\"\n-        test_undefined = declared_undefined.get(test_key, False)\n+        test_undefined = declared_undefined.get(test_key, None)\n         values = _finite_scores(result[test_key])\n         failed |= ~np.isfinite(values) & np.logical_not(test_undefined)\n         values = np.where(test_undefined, np.nan, values)\n",
+      "disposition": "equivalent",
+      "function": "summarize_scores",
+      "id": "F12-034",
+      "mutation": "eda_studio.modeling.metrics.x_summarize_scores__mutmut_17",
+      "original_sha256": "57de5049290bf55391643a7c81fc2bf70dbf0bd5ab916a22feae96e29292d54f",
+      "owner_approval": "Final Disposition Authorization, Stage 2, F12-034 in review/open.json SHA-256 0339cda69718bfc43fff6c2e634bd30a17d72874e855e55f5084cf9cc7f48481",
+      "proof_dependency_fingerprints": {
+        "package/numpy/_core/_multiarray_umath.cpython-312-x86_64-linux-gnu.so": "1650f5b6a42b0022f9821b475725469237dbc77595f1d5c7ae7bbc0288002095",
+        "repo/src/eda_studio/modeling/metrics.py": "fce7ef96bb380dfb3da5f2ef60616afcc98a2c4e32ef6fdd454ad75dafb93616"
+      },
+      "reason": "Only an absent key differs. None and False are scalar false in np.where and give the same true value under logical_not for the failure mask. Explicit declared arrays are identical. Neither alternative selects a new score.",
+      "reproduction": "Inspect F12-034 in the 30b2fd8 review packet and compare the normalized change under the pinned implementation. Worker SHA-256 50ded545d6dc0097271a2d08af3cecc3fd5219380df85bb48ecdd36b13e85caa.",
+      "review_packet_sha256": "0339cda69718bfc43fff6c2e634bd30a17d72874e855e55f5084cf9cc7f48481",
+      "reviewed_candidate": "30b2fd8c81e310a43f2c0aca8e741ac58325fab9",
+      "reviewed_manifest_sha256": "92f6ec68f2d0766cfdeafcdfa79b704fa4ca6096dba5cb6c886d0c9955f8fd0b",
+      "reviewed_witness_sha256": "50ded545d6dc0097271a2d08af3cecc3fd5219380df85bb48ecdd36b13e85caa",
+      "reviewer": "Repository owner",
+      "source": "src/eda_studio/modeling/metrics.py",
+      "source_sha256": "fce7ef96bb380dfb3da5f2ef60616afcc98a2c4e32ef6fdd454ad75dafb93616",
+      "state": "owner-approved",
+      "supported_domain": "Verified EDA Studio DataFrame and benchmark contracts in Scientific and Product Requirements v1.0.2. Standard NumPy and pandas objects on the reviewed Linux runtime.",
+      "variant_sha256": "5c6a7cf073ed009c0369890fd94569fe59d7026b2704ec736c313b2aaa36693d"
+    },
+    {
+      "date": "2026-12-12",
+      "dependencies": "CPython 3.12.1, NumPy 2.5.5, pandas 2.3.3, scikit-learn 1.9.1, locked wheel and maintained caller contracts.",
+      "diff": "--- src/eda_studio/modeling/metrics.py\n+++ src/eda_studio/modeling/metrics.py\n@@ -11,7 +11,7 @@\n     failed = np.zeros_like(result[\"fit_time\"], dtype=bool)\n     for metric in scoring:\n         test_key = f\"test_{metric}\"\n-        test_undefined = declared_undefined.get(test_key, False)\n+        test_undefined = declared_undefined.get(test_key, )\n         values = _finite_scores(result[test_key])\n         failed |= ~np.isfinite(values) & np.logical_not(test_undefined)\n         values = np.where(test_undefined, np.nan, values)\n",
+      "disposition": "equivalent",
+      "function": "summarize_scores",
+      "id": "F12-035",
+      "mutation": "eda_studio.modeling.metrics.x_summarize_scores__mutmut_19",
+      "original_sha256": "57de5049290bf55391643a7c81fc2bf70dbf0bd5ab916a22feae96e29292d54f",
+      "owner_approval": "Final Disposition Authorization, Stage 2, F12-035 in review/open.json SHA-256 0339cda69718bfc43fff6c2e634bd30a17d72874e855e55f5084cf9cc7f48481",
+      "proof_dependency_fingerprints": {
+        "package/numpy/_core/_multiarray_umath.cpython-312-x86_64-linux-gnu.so": "1650f5b6a42b0022f9821b475725469237dbc77595f1d5c7ae7bbc0288002095",
+        "repo/src/eda_studio/modeling/metrics.py": "fce7ef96bb380dfb3da5f2ef60616afcc98a2c4e32ef6fdd454ad75dafb93616"
+      },
+      "reason": "Only an absent key differs. None and False are scalar false in np.where and give the same true value under logical_not for the failure mask. Explicit declared arrays are identical. Neither alternative selects a new score.",
+      "reproduction": "Inspect F12-035 in the 30b2fd8 review packet and compare the normalized change under the pinned implementation. Worker SHA-256 f816dc5ab9407f1e3cb09a172f092e1a95b159c44d07c390df9e8d344574a569.",
+      "review_packet_sha256": "0339cda69718bfc43fff6c2e634bd30a17d72874e855e55f5084cf9cc7f48481",
+      "reviewed_candidate": "30b2fd8c81e310a43f2c0aca8e741ac58325fab9",
+      "reviewed_manifest_sha256": "92f6ec68f2d0766cfdeafcdfa79b704fa4ca6096dba5cb6c886d0c9955f8fd0b",
+      "reviewed_witness_sha256": "f816dc5ab9407f1e3cb09a172f092e1a95b159c44d07c390df9e8d344574a569",
+      "reviewer": "Repository owner",
+      "source": "src/eda_studio/modeling/metrics.py",
+      "source_sha256": "fce7ef96bb380dfb3da5f2ef60616afcc98a2c4e32ef6fdd454ad75dafb93616",
+      "state": "owner-approved",
+      "supported_domain": "Verified EDA Studio DataFrame and benchmark contracts in Scientific and Product Requirements v1.0.2. Standard NumPy and pandas objects on the reviewed Linux runtime.",
+      "variant_sha256": "104c6589d0480d7399e2c7890770a5a222d5f724f81d4c15c0e2fa68654500d2"
+    },
+    {
+      "date": "2026-12-12",
+      "dependencies": "CPython 3.12.1, NumPy 2.5.5, pandas 2.3.3, scikit-learn 1.9.1, locked wheel and maintained caller contracts.",
+      "diff": "--- src/eda_studio/modeling/metrics.py\n+++ src/eda_studio/modeling/metrics.py\n@@ -31,7 +31,7 @@\n \n         train_key = f\"train_{metric}\"\n         train_values = _finite_scores(result[train_key])\n-        train_values = np.where(declared_undefined.get(train_key, False), np.nan, train_values)\n+        train_values = np.where(declared_undefined.get(train_key, None), np.nan, train_values)\n         if metric in (\"neg_mae\", \"neg_rmse\"):\n             train_values = -train_values\n         train_mean = float(np.nanmean(train_values)) if np.isfinite(train_values).any() else np.nan\n",
+      "disposition": "equivalent",
+      "function": "summarize_scores",
+      "id": "F12-036",
+      "mutation": "eda_studio.modeling.metrics.x_summarize_scores__mutmut_83",
+      "original_sha256": "57de5049290bf55391643a7c81fc2bf70dbf0bd5ab916a22feae96e29292d54f",
+      "owner_approval": "Final Disposition Authorization, Stage 2, F12-036 in review/open.json SHA-256 0339cda69718bfc43fff6c2e634bd30a17d72874e855e55f5084cf9cc7f48481",
+      "proof_dependency_fingerprints": {
+        "package/numpy/_core/_multiarray_umath.cpython-312-x86_64-linux-gnu.so": "1650f5b6a42b0022f9821b475725469237dbc77595f1d5c7ae7bbc0288002095",
+        "repo/src/eda_studio/modeling/metrics.py": "fce7ef96bb380dfb3da5f2ef60616afcc98a2c4e32ef6fdd454ad75dafb93616"
+      },
+      "reason": "Only an absent key differs. None and False are scalar false in np.where and give the same true value under logical_not for the failure mask. Explicit declared arrays are identical. Neither alternative selects a new score.",
+      "reproduction": "Inspect F12-036 in the 30b2fd8 review packet and compare the normalized change under the pinned implementation. Worker SHA-256 094184b3baf5525586c748ff1363e13a4360e488b0531cd8190dfcd91000163b.",
+      "review_packet_sha256": "0339cda69718bfc43fff6c2e634bd30a17d72874e855e55f5084cf9cc7f48481",
+      "reviewed_candidate": "30b2fd8c81e310a43f2c0aca8e741ac58325fab9",
+      "reviewed_manifest_sha256": "92f6ec68f2d0766cfdeafcdfa79b704fa4ca6096dba5cb6c886d0c9955f8fd0b",
+      "reviewed_witness_sha256": "094184b3baf5525586c748ff1363e13a4360e488b0531cd8190dfcd91000163b",
+      "reviewer": "Repository owner",
+      "source": "src/eda_studio/modeling/metrics.py",
+      "source_sha256": "fce7ef96bb380dfb3da5f2ef60616afcc98a2c4e32ef6fdd454ad75dafb93616",
+      "state": "owner-approved",
+      "supported_domain": "Verified EDA Studio DataFrame and benchmark contracts in Scientific and Product Requirements v1.0.2. Standard NumPy and pandas objects on the reviewed Linux runtime.",
+      "variant_sha256": "34336c980885907daa0c0c28bf0a5271290561e256461048df15cd33905d5918"
+    },
+    {
+      "date": "2026-12-12",
+      "dependencies": "CPython 3.12.1, NumPy 2.5.5, pandas 2.3.3, scikit-learn 1.9.1, locked wheel and maintained caller contracts.",
+      "diff": "--- src/eda_studio/modeling/metrics.py\n+++ src/eda_studio/modeling/metrics.py\n@@ -31,7 +31,7 @@\n \n         train_key = f\"train_{metric}\"\n         train_values = _finite_scores(result[train_key])\n-        train_values = np.where(declared_undefined.get(train_key, False), np.nan, train_values)\n+        train_values = np.where(declared_undefined.get(train_key, ), np.nan, train_values)\n         if metric in (\"neg_mae\", \"neg_rmse\"):\n             train_values = -train_values\n         train_mean = float(np.nanmean(train_values)) if np.isfinite(train_values).any() else np.nan\n",
+      "disposition": "equivalent",
+      "function": "summarize_scores",
+      "id": "F12-037",
+      "mutation": "eda_studio.modeling.metrics.x_summarize_scores__mutmut_85",
+      "original_sha256": "57de5049290bf55391643a7c81fc2bf70dbf0bd5ab916a22feae96e29292d54f",
+      "owner_approval": "Final Disposition Authorization, Stage 2, F12-037 in review/open.json SHA-256 0339cda69718bfc43fff6c2e634bd30a17d72874e855e55f5084cf9cc7f48481",
+      "proof_dependency_fingerprints": {
+        "package/numpy/_core/_multiarray_umath.cpython-312-x86_64-linux-gnu.so": "1650f5b6a42b0022f9821b475725469237dbc77595f1d5c7ae7bbc0288002095",
+        "repo/src/eda_studio/modeling/metrics.py": "fce7ef96bb380dfb3da5f2ef60616afcc98a2c4e32ef6fdd454ad75dafb93616"
+      },
+      "reason": "Only an absent key differs. None and False are scalar false in np.where and give the same true value under logical_not for the failure mask. Explicit declared arrays are identical. Neither alternative selects a new score.",
+      "reproduction": "Inspect F12-037 in the 30b2fd8 review packet and compare the normalized change under the pinned implementation. Worker SHA-256 fd416ad33bac4d3bb55ac0a37423875246401f0cb4ffe26696b7a693511055d6.",
+      "review_packet_sha256": "0339cda69718bfc43fff6c2e634bd30a17d72874e855e55f5084cf9cc7f48481",
+      "reviewed_candidate": "30b2fd8c81e310a43f2c0aca8e741ac58325fab9",
+      "reviewed_manifest_sha256": "92f6ec68f2d0766cfdeafcdfa79b704fa4ca6096dba5cb6c886d0c9955f8fd0b",
+      "reviewed_witness_sha256": "fd416ad33bac4d3bb55ac0a37423875246401f0cb4ffe26696b7a693511055d6",
+      "reviewer": "Repository owner",
+      "source": "src/eda_studio/modeling/metrics.py",
+      "source_sha256": "fce7ef96bb380dfb3da5f2ef60616afcc98a2c4e32ef6fdd454ad75dafb93616",
+      "state": "owner-approved",
+      "supported_domain": "Verified EDA Studio DataFrame and benchmark contracts in Scientific and Product Requirements v1.0.2. Standard NumPy and pandas objects on the reviewed Linux runtime.",
+      "variant_sha256": "afbee3acd48e1fbfbe1f7c7fb5bf0ea34b940bdb17a33f3d21c22c155e6936dd"
+    },
+    {
+      "date": "2026-12-12",
+      "dependencies": "CPython 3.12.1, NumPy 2.5.5, pandas 2.3.3, scikit-learn 1.9.1, locked wheel and maintained caller contracts.",
+      "diff": "--- src/eda_studio/modeling/metrics.py\n+++ src/eda_studio/modeling/metrics.py\n@@ -44,7 +44,7 @@\n         cv_mean = row[f\"Mean {output_name}\"]\n         # Positive gap means the training folds score better than held-out folds.\n         # For loss metrics, larger held-out error is the positive direction.\n-        if np.isfinite(train_mean) and np.isfinite(cv_mean):\n+        if np.isfinite(train_mean) or np.isfinite(cv_mean):\n             gap = (\n                 (cv_mean - train_mean) if output_name in (\"MAE\", \"RMSE\") else (train_mean - cv_mean)\n             )\n",
+      "disposition": "equivalent",
+      "function": "summarize_scores",
+      "id": "F12-038",
+      "mutation": "eda_studio.modeling.metrics.x_summarize_scores__mutmut_110",
+      "original_sha256": "57de5049290bf55391643a7c81fc2bf70dbf0bd5ab916a22feae96e29292d54f",
+      "owner_approval": "Final Disposition Authorization, Stage 2, F12-038 in review/open.json SHA-256 0339cda69718bfc43fff6c2e634bd30a17d72874e855e55f5084cf9cc7f48481",
+      "proof_dependency_fingerprints": {
+        "package/numpy/_core/_multiarray_umath.cpython-312-x86_64-linux-gnu.so": "1650f5b6a42b0022f9821b475725469237dbc77595f1d5c7ae7bbc0288002095",
+        "repo/src/eda_studio/modeling/metrics.py": "fce7ef96bb380dfb3da5f2ef60616afcc98a2c4e32ef6fdd454ad75dafb93616"
+      },
+      "reason": "_finite_scores maps invalid entries to NaN. With both means finite or both unavailable, the branch is unchanged. With one unavailable, subtraction is nonfinite and the final isfinite guard emits NaN, with the same downstream undefined reason.",
+      "reproduction": "Inspect F12-038 in the 30b2fd8 review packet and compare the normalized change under the pinned implementation. Worker SHA-256 9117584f60a6a658fd46deacbf5602a75e0d29c2d45d1d280a55b1b93b555b59.",
+      "review_packet_sha256": "0339cda69718bfc43fff6c2e634bd30a17d72874e855e55f5084cf9cc7f48481",
+      "reviewed_candidate": "30b2fd8c81e310a43f2c0aca8e741ac58325fab9",
+      "reviewed_manifest_sha256": "92f6ec68f2d0766cfdeafcdfa79b704fa4ca6096dba5cb6c886d0c9955f8fd0b",
+      "reviewed_witness_sha256": "9117584f60a6a658fd46deacbf5602a75e0d29c2d45d1d280a55b1b93b555b59",
+      "reviewer": "Repository owner",
+      "source": "src/eda_studio/modeling/metrics.py",
+      "source_sha256": "fce7ef96bb380dfb3da5f2ef60616afcc98a2c4e32ef6fdd454ad75dafb93616",
+      "state": "owner-approved",
+      "supported_domain": "Verified EDA Studio DataFrame and benchmark contracts in Scientific and Product Requirements v1.0.2. Standard NumPy and pandas objects on the reviewed Linux runtime.",
+      "variant_sha256": "3eb757eb9013064dbd06ade786afb13c5849b4be2501a7e706fe4f2616bb9921"
     }
   ],
   "lock_sha256": "d0bc4764e1adced217a0ba64a985f189c34719d3bcf550bdb65bb6c4a0136085",
-  "maintained_sha256": "0af258976ebdace38caea3d90549182643831e39bbeaa4643efeba3d8a93ef04",
+  "maintained_sha256": "a757cb7de092ae26c7668eb22c05cc43c75e8e199ba9b7ce01cddb4ab2798542",
   "mutmut": "3.3.1",
   "owner_decision_sha256": "5b8b2c398e975c571bb075eba1bf3569f580dd502b1cae4af7bf0dc0ece69b1c",
   "proof_inputs": {
@@ -8439,6 +9828,8 @@
     "package/pandas/core/frame.py": "f2edd11fa07e96db34e0d006025b9b66200f67ebe016c1e011dd23ec173dec5b",
     "package/pandas/core/generic.py": "a6a4b494c8896a26c1abe527e6a0d567ea9863dc55726b7bec3c852ff9f81809",
     "package/pandas/core/internals/managers.py": "79dc96a251c4a774f3b751f208b6dfaf54fdbc2b45e797b5f560fe5a3b8db0dc",
+    "package/pandas/core/methods/to_dict.py": "b1ea7411f8a6ad0e54349bbe2b00b5b98cf1d41bdbada72439edbeab19761796",
+    "package/pandas/core/nanops.py": "909a58a9683813e0fcf4739772e7eab991f4feb3c545b81b9990142f28290e75",
     "package/pandas/core/series.py": "adc3e9aa7d5b5181c63dfddab0050ecd78bee0b32b81c91aeb27d1fc27dce429",
     "package/pandas/core/tools/numeric.py": "267970b2f26565388d53147f3192c7c7d1aacfebf03653646978073f5ea28dc3",
     "package/pandas/core/util/hashing.py": "2e562825f9fcd33d338f4c4db793f73d845514969f5c8ddb467498577eb502fb",
@@ -8453,7 +9844,7 @@
     "package/sklearn/utils/_response.py": "12a9b451e12ad95a84a065c0ba3a456fda9d60a6ba7dd8f6e7f412b96270a4af",
     "repo/src/eda_studio/application.py": "70d5ac1e3de7525373b33598b8020b702f60213e6ea69317856b32e0c95b5766",
     "repo/src/eda_studio/cli.py": "861aacf6498f2d02a8788742f7103c8be3d95ab16a44806fb076f75bf481cc66",
-    "repo/src/eda_studio/data/schema.py": "bea27679c3668cf661d2678d6993787cfad9a033f1cbbc5d46a9a0916d1ba7ac",
+    "repo/src/eda_studio/data/schema.py": "e4f42c9f34e59062604cc984b0d2babc72250229fd10010cfc745df7d2bef8f6",
     "repo/src/eda_studio/data/sources.py": "73e9951608afa51423de7bea0b794080ccb43a598b2ca99051e88efe96141c5f",
     "repo/src/eda_studio/diagnostics/associations.py": "6787ddbba2d1158fb928a504eecaf5a5c0366e873efe5128df33a6c24544cad9",
     "repo/src/eda_studio/diagnostics/distributions.py": "5a489bfadb6b8f59b264dfc82ec0ea4ef932973f5953ec4fc9ddf2861734627b",
@@ -8475,7 +9866,7 @@
     "stdlib/typing.py": "98317eb75a01ef6bc2c56b08685aea91ef9dbbfd7e0997c48192710ede971440",
     "stdlib/urllib/parse.py": "2582309acd08b572a7b80b22c2d976cdc42be417503a12afce2d129498456ae8"
   },
-  "proof_sha256": "1d4f21f1ffb1aa3d3080a26524394f62455c18750629f444533716895cd30b1a",
+  "proof_sha256": "4b1f2d8f75ff3381525e6e626e65f5a0ff662035c834819400dc4197390c2e20",
   "python": "3.12.1",
   "reviewed_candidate": "a477a8a36246bc2d5308d28e487a85983fc9a0a2",
   "schema": 2

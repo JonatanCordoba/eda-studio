@@ -183,6 +183,11 @@ def numeric_series(series: pd.Series[Any]) -> pd.Series[Any]:
     result = require_series(pd.to_numeric(series, errors="coerce"))
     if pd.api.types.is_complex_dtype(result.dtype):
         raise TypeError("Numeric analysis requires real values.")
+    if result.dtype == np.longdouble:
+        # Compare before narrowing so overflow cannot masquerade as source infinity.
+        magnitude = np.abs(result.to_numpy())
+        if np.any(np.isfinite(magnitude) & (magnitude > np.finfo(float).max)):
+            raise ValueError(f"Finite {result.dtype} value exceeds the float64 range.")
     return result
 
 

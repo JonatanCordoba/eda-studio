@@ -225,3 +225,24 @@ def test_unverified_numeric_extension_is_not_coerced() -> None:
     with pytest.raises(TypeError, match="Unsupported numerical extension dtype"):
         schema.numeric_series(unknown)
     assert schema.numeric_series(pd.Series(["1", None], dtype="string")).iloc[0] == 1
+
+
+@pytest.mark.parametrize("sparse", [False, True])
+def test_extended_finite_support(sparse: bool) -> None:
+    """Reject either sign beyond binary64 without treating real infinities as overflow."""
+    limit = np.longdouble(np.finfo(float).max)
+    data = np.array([limit, -limit, 0, np.nan, np.inf, -np.inf], dtype=np.longdouble)
+    dtype = pd.SparseDtype(np.longdouble, 0) if sparse else np.dtype(np.longdouble)
+    series = pd.Series(data, dtype=dtype)
+    item = distribution_for_column(series, is_target=False, task_type="regression")
+    assert (item["count"], item["missing"]) == (3, 1)
+    assert (item["positive_infinity"], item["negative_infinity"]) == (1, 1)
+    assert (item["box"]["min"], item["box"]["max"]) == (-limit, limit)
+    if np.finfo(np.longdouble).max > limit:
+        for sign in (1, -1):
+            outside = np.nextafter(limit, np.longdouble(np.inf)) * sign
+            sample = pd.Series(np.array([outside, 0, np.inf, -np.inf]), dtype=dtype)
+            original = sample.copy()
+            with pytest.raises(ValueError, match="float64"):
+                distribution_for_column(sample, is_target=False, task_type="regression")
+            pd.testing.assert_series_equal(sample, original)
