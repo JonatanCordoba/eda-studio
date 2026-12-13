@@ -86,6 +86,27 @@ For categorical features and classification targets:
 -   Support for integer-coded columns explicitly configured as
     categorical.
 
+**Numerical inputs and finite support**
+
+The DataFrame API supports real NumPy numeric columns, pandas nullable
+Int/UInt 8, 16, 32 and 64, Float32 and Float64, and real numeric pandas
+sparse columns. The dense payload of all sparse columns is limited to
+64 MiB per input, budgeting at least eight bytes per cell before expansion.
+This limit covers the materialized values, not total process memory.
+Analytics use float64 precision. Integers above 2⁵³ may round in derived
+statistics. Keep identifiers categorical. Existing numeric coercion of
+object values applies where a numeric role is requested. Booleans,
+categorical overrides and classification labels keep their semantic roles.
+Complex numbers and unverified numeric extension arrays are unsupported.
+
+Numeric distributions and original descriptive statistics use finite
+observations per column. `count` reports this support, `missing` counts
+actual nulls, and `positive_infinity` and `negative_infinity` count each
+excluded sign separately. Preview cells use the strings `+Infinity` and
+`-Infinity`. Zero remains an observation. Undefined statistics carry
+a null and a reason, including insufficient support or a result beyond
+the finite range. Histograms count each finite observation once.
+
 **Feature ↔ target relationships**
 
 -   Association metrics selected according to variable types.
@@ -142,6 +163,15 @@ them alongside the recommendations. Results are only displayed when the
 dataset signature, target, task, categorical overrides, and
 excluded-feature configuration match.
 
+Binary benchmarks use the higher of the two ordered class labels as a
+technical default, including 1 for 0/1 and right for left/right. This
+choice has no business meaning. Both ROC-AUC and non-interpolated
+average precision use the fitted estimator's class order to orient
+decision scores or, when unavailable, select the probability column.
+The experiment identity includes this convention and the effective
+positive class in `design.binary_ranking`. Historical binary ranking
+scores without matching provenance cannot be attached to a new report.
+
 Without matching empirical results, the dashboard makes that limitation
 explicit rather than presenting a statistical recommendation as a proven
 winner.
@@ -179,7 +209,8 @@ This automates:
 2.  CPython 3.12.1 installation and pinning.
 3.  Dependency installation.
 4.  Virtual environment activation.
-5.  Test execution.
+5.  Chromium installation (or validation of an explicit local browser override).
+6.  Test execution.
 
 **Important:** Source the script rather than executing it as a child
 process. This allows it to activate `.venv` in your current terminal.
@@ -187,7 +218,7 @@ process. This allows it to activate `.venv` in your current terminal.
 ### Launch the dashboard
 
 ``` bash
-uv run python run_analysis.py --serve --open-browser
+uv run eda-studio --serve --open-browser
 ```
 
 Open the dashboard at:
@@ -200,7 +231,7 @@ Stop the local server with `Ctrl+C`.
 
 By default, the application uses:
 
--   Dataset: `data/dataset_test.csv`
+-   Dataset: `src/eda_studio/resources/dataset_test.csv`
 -   Target: `churn`
 -   Task: `classification`
 
@@ -216,7 +247,7 @@ with the **Benchmark** button. Benchmark results are displayed in Tab 3.
 Classification example:
 
 ``` bash
-uv run python run_analysis.py \
+uv run eda-studio \
   --input data/my_dataset.csv \
   --target churned \
   --task classification \
@@ -228,7 +259,7 @@ uv run python run_analysis.py \
 Regression example:
 
 ``` bash
-uv run python run_analysis.py \
+uv run eda-studio \
   --input data/housing.csv \
   --target sale_price \
   --task regression \
@@ -268,7 +299,7 @@ The target is never included as a predictor.
 
 The browser sends the CSV to the local Python process. Python generates
 a new report, which the dashboard then renders. The Benchmark action invokes
-`run_benchmarks.py` with the active project interpreter, using the selected
+`python -m eda_studio.cli benchmark` with the active project interpreter, using the selected
 target, task, categorical overrides, and excluded features. The uploaded CSV
 is held in a temporary file that is removed after the command finishes.
 Benchmark results are then attached to the refreshed report and displayed in
@@ -277,9 +308,9 @@ Tab 3. Opening the recommendation tab alone never starts model fitting or CV.
 **Privacy considerations:** CSV processing happens locally; files are
 not sent to a third-party service. Reports include source-row previews
 and dataset summaries, so treat `reports/latest/` as potentially
-sensitive. The server binds to `127.0.0.1` by default. Do not expose it
-to an untrusted network without implementing authentication and
-transport security.
+sensitive. The server binds to `127.0.0.1:8765` by default and accepts loopback
+binding only. This single-user application has no authentication subsystem;
+remote or multi-user deployment is outside the current supported scope.
 
 
 ## Python Workflows
@@ -292,8 +323,8 @@ evaluation.
 This workflow does not train predictive models.
 
 ``` bash
-uv run python run_analysis.py \
-  --input data/dataset_test.csv \
+uv run eda-studio \
+  --input src/eda_studio/resources/dataset_test.csv \
   --target churn \
   --task classification
 ```
@@ -315,16 +346,17 @@ scikit-learn's mutual-information estimators.
 ``` python
 import pandas as pd
 
-from reporting import build_analysis_report, write_report
+from eda_studio.application import build_analysis_report
+from eda_studio.reporting.storage import write_report
 
-frame = pd.read_csv("data/dataset_test.csv")
+frame = pd.read_csv("src/eda_studio/resources/dataset_test.csv")
 
 report = build_analysis_report(
     frame,
     target="churn",
     task_type="classification",
-    categorical_features=["region_code"],
-    source_name="my_dataset.csv",
+    categorical_features=["account_code"],
+    source_name="dataset_test.csv",
 )
 
 write_report(report, "reports/latest/report.json")
@@ -338,8 +370,8 @@ baseline models and evaluates them using cross-validation.
 Classification:
 
 ``` bash
-uv run python run_benchmarks.py \
-  --input data/dataset_test.csv \
+uv run eda-studio-benchmark \
+  --input src/eda_studio/resources/dataset_test.csv \
   --target churn \
   --task classification \
   --cv-splits 5
@@ -348,8 +380,8 @@ uv run python run_benchmarks.py \
 Regression:
 
 ``` bash
-uv run python run_benchmarks.py \
-  --input data/dataset_test.csv \
+uv run eda-studio-benchmark \
+  --input src/eda_studio/resources/dataset_test.csv \
   --target revenue \
   --task regression \
   --cv-splits 5
@@ -358,7 +390,7 @@ uv run python run_benchmarks.py \
 Group-aware validation:
 
 ``` bash
-uv run python run_benchmarks.py \
+uv run eda-studio-benchmark \
   --input data/events.csv \
   --target converted \
   --task classification \
@@ -456,57 +488,13 @@ scores alone.**
 
 ## Architecture
 
-The project keeps computation, recommendations, benchmarking, and
-presentation separate.
-
-``` text
-.
-├── index.html
-├── eda_studio.py
-├── reporting.py
-├── recommendations.py
-├── app_server.py
-├── run_analysis.py
-├── run_benchmarks.py
-├── eda-studio.py
-├── data/
-│   └── dataset_test.csv
-├── reports/
-│   └── demo_report.json
-├── tests/
-│   ├── test_eda_studio.py
-│   ├── test_reporting.py
-│   └── test_web_app.py
-├── .github/
-│   └── workflows/
-│       └── ci.yml
-├── .python-version
-├── .gitignore
-├── setup.sh
-├── pyproject.toml
-├── LICENSE
-└── README.md
-```
-
-  | Component | Responsibility |
-  | --- | --- |
-  | `eda_studio.py` | Statistical association helpers and optional scikit-learn CV API |
-  | `reporting.py` | EDA profiling, distributions, and JSON report generation |
-  | `recommendations.py` | Explainable model-family recommendations; no model fitting |
-  | `run_analysis.py` | Run diagnostics and optionally launch the dashboard |
-  | `run_benchmarks.py` | Explicit baseline model training and cross-validation |
-  | `eda-studio.py` | Convenience entry point for the diagnostics dashboard |
-  | `app_server.py` | Local HTTP server with CSV analysis and explicit benchmark endpoints |
-  | `index.html` | Mobile-first dark dashboard for report visualization |
-  | `tests/` | Automated tests for diagnostics, reporting, and web application behavior |
-
-
-Python is the source of truth for all statistical calculations. The HTML
-dashboard consumes the generated JSON report.
-
-Generated reports and benchmark artifacts are stored under
-`reports/latest/` and ignored by Git. `reports/demo_report.json` is a
-sample report generated from the included synthetic dataset.
+One installable `src/eda_studio` package. `application.py` coordinates the
+`data`, `diagnostics`, `modeling`, and `reporting` domains; `cli.py` and
+`server.py` deliver the same workflows. Native web assets and synthetic demo
+resources are packaged once. Statistical computations remain in Python.
+See [MIGRATION.md](MIGRATION.md) for the historical migration map. Its earlier
+verification instructions are historical; the current CI and security policy
+is described below.
 
 ## Environment and Dependencies
 
@@ -538,9 +526,10 @@ If UV is already installed:
 
 ``` bash
 uv python install 3.12.1
-uv python pin 3.12.1
-uv sync --all-extras
-uv run pytest -q
+uv lock --check
+uv sync --locked --all-extras
+uv run --locked playwright install chromium
+uv run --locked pytest -q
 ```
 
 Alternatively, use the `setup.sh` script described in Quick Start.
@@ -548,22 +537,35 @@ Alternatively, use the `setup.sh` script described in Quick Start.
 
 ## Testing and Validation
 
+The verified CI configuration uses CPython 3.12.1, uv 0.13.10 and Node
+22.16.0. The current mandatory checks are `verify`, `sast (python)`,
+`sast (javascript-typescript)`, `sast (actions)`, `sca-and-security-tests`
+and `dast`. See [CI](.github/workflows/ci.yml) and
+[Security](.github/workflows/security.yml) for their executable definitions.
+
+- `verify` checks the locked environment, Ruff, strict Pyright, shell and
+  JavaScript syntax, functional tests with real Chromium, line and branch
+  coverage (at least 95% overall and 100% for the critical inventory), and
+  a wheel installation and browser smoke test outside the checkout.
+- Security checks enforce CodeQL findings, a full-lock dependency audit,
+  direct runtime security regressions and passive API/browser security
+  assessment of synthetic dashboard traffic. Passive assessment retains the
+  original scanner results and independently reviews findings; unresolved
+  potentially material risks and required execution failures block acceptance.
+- Full mutation testing is scheduled and advisory, not a required PR check.
+  Broad active security scanning is separate risk-based assurance, not a
+  claim of completed verification. Material defects remain blocking.
+
 Run the test suite:
 
 ``` bash
-uv run pytest -q
+uv run --locked pytest -q
 ```
 
 Compile the Python modules:
 
 ``` bash
-uv run python -m compileall -q \
-  eda_studio.py \
-  reporting.py \
-  recommendations.py \
-  app_server.py \
-  run_analysis.py \
-  run_benchmarks.py
+uv run --locked python -m compileall -q src
 ```
 
 Validate the setup script:

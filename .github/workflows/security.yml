@@ -1,0 +1,92 @@
+name: Security
+on:
+  push:
+  pull_request:
+  schedule:
+    - cron: '35 5 * * 1'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  sast:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        language: [python, javascript-typescript, actions]
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: github/codeql-action/init@74c1aea9df7c0f02e9b7bfe4a8935abf2e5e3aa6
+        with:
+          languages: ${{ matrix.language }}
+          queries: security-extended
+      - uses: github/codeql-action/analyze@74c1aea9df7c0f02e9b7bfe4a8935abf2e5e3aa6
+        with:
+          output: artifacts/codeql
+          upload: never
+      - run: python3 scripts/verify.py sarif artifacts/codeql
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: codeql-${{ matrix.language }}
+          path: artifacts/codeql
+          if-no-files-found: error
+  sca-and-security-tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      PYTHONWARNINGS: error
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@37802adc94f370d6bfd71619e3f0bf239e1f3b78
+        with:
+          enable-cache: false
+          version: "0.13.10"
+      - run: uv python install 3.12.1 && uv sync --locked --all-extras
+      - name: Audit every public package version and platform variant in the lock
+        run: |
+          set -euo pipefail
+          mkdir -p artifacts
+          uv lock --check
+          uv run --locked python scripts/verify.py audit-input artifacts/dependencies.txt
+          audit_status=0
+          uv run --locked pip-audit --require-hashes --disable-pip -r artifacts/dependencies.txt -f json -o artifacts/sca.json || audit_status=$?
+          uv run --locked python scripts/verify.py audit-report artifacts/sca.json
+          test "$audit_status" -eq 0
+      - run: uv run --locked pytest -q tests/security
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: sca-results
+          path: artifacts/
+          if-no-files-found: error
+  dast:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      PYTHONWARNINGS: error
+      OMP_NUM_THREADS: '2'
+      OPENBLAS_NUM_THREADS: '2'
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@37802adc94f370d6bfd71619e3f0bf239e1f3b78
+        with:
+          enable-cache: false
+          version: "0.13.10"
+      - run: uv python install 3.12.1 && uv sync --locked --all-extras
+      - run: uv run --locked playwright install --with-deps chromium
+      - name: Record synthetic dashboard traffic and review offline passive findings
+        run: uv run --locked python scripts/passive.py artifacts/passive
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: dast-results
+          path: artifacts/
+          if-no-files-found: error

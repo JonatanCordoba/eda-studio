@@ -1,0 +1,1 @@
+"""EDA Studio modeling domain."""
