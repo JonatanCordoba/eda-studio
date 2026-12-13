@@ -209,7 +209,8 @@ This automates:
 2.  CPython 3.12.1 installation and pinning.
 3.  Dependency installation.
 4.  Virtual environment activation.
-5.  Test execution.
+5.  Chromium installation (or validation of an explicit local browser override).
+6.  Test execution.
 
 **Important:** Source the script rather than executing it as a child
 process. This allows it to activate `.venv` in your current terminal.
@@ -298,7 +299,7 @@ The target is never included as a predictor.
 
 The browser sends the CSV to the local Python process. Python generates
 a new report, which the dashboard then renders. The Benchmark action invokes
-`run_benchmarks.py` with the active project interpreter, using the selected
+`python -m eda_studio.cli benchmark` with the active project interpreter, using the selected
 target, task, categorical overrides, and excluded features. The uploaded CSV
 is held in a temporary file that is removed after the command finishes.
 Benchmark results are then attached to the refreshed report and displayed in
@@ -307,9 +308,9 @@ Tab 3. Opening the recommendation tab alone never starts model fitting or CV.
 **Privacy considerations:** CSV processing happens locally; files are
 not sent to a third-party service. Reports include source-row previews
 and dataset summaries, so treat `reports/latest/` as potentially
-sensitive. The server binds to `127.0.0.1` by default. Do not expose it
-to an untrusted network without implementing authentication and
-transport security.
+sensitive. The server binds to `127.0.0.1:8765` by default and accepts loopback
+binding only. This single-user application has no authentication subsystem;
+remote or multi-user deployment is outside the current supported scope.
 
 
 ## Python Workflows
@@ -345,7 +346,8 @@ scikit-learn's mutual-information estimators.
 ``` python
 import pandas as pd
 
-from reporting import build_analysis_report, write_report
+from eda_studio.application import build_analysis_report
+from eda_studio.reporting.storage import write_report
 
 frame = pd.read_csv("src/eda_studio/resources/dataset_test.csv")
 
@@ -353,8 +355,8 @@ report = build_analysis_report(
     frame,
     target="churn",
     task_type="classification",
-    categorical_features=["region_code"],
-    source_name="my_dataset.csv",
+    categorical_features=["account_code"],
+    source_name="dataset_test.csv",
 )
 
 write_report(report, "reports/latest/report.json")
@@ -490,7 +492,9 @@ One installable `src/eda_studio` package. `application.py` coordinates the
 `data`, `diagnostics`, `modeling`, and `reporting` domains; `cli.py` and
 `server.py` deliver the same workflows. Native web assets and synthetic demo
 resources are packaged once. Statistical computations remain in Python.
-See `MIGRATION.md` for breaking changes and incomplete verification gates.
+See [MIGRATION.md](MIGRATION.md) for the historical migration map. Its earlier
+verification instructions are historical; the current CI and security policy
+is described below.
 
 ## Environment and Dependencies
 
@@ -532,6 +536,25 @@ Alternatively, use the `setup.sh` script described in Quick Start.
 
 
 ## Testing and Validation
+
+The verified CI configuration uses CPython 3.12.1, uv 0.13.10 and Node
+22.16.0. The current mandatory checks are `verify`, `sast (python)`,
+`sast (javascript-typescript)`, `sast (actions)`, `sca-and-security-tests`
+and `dast`. See [CI](.github/workflows/ci.yml) and
+[Security](.github/workflows/security.yml) for their executable definitions.
+
+- `verify` checks the locked environment, Ruff, strict Pyright, shell and
+  JavaScript syntax, functional tests with real Chromium, line and branch
+  coverage (at least 95% overall and 100% for the critical inventory), and
+  a wheel installation and browser smoke test outside the checkout.
+- Security checks enforce CodeQL findings, a full-lock dependency audit,
+  direct runtime security regressions and passive API/browser security
+  assessment of synthetic dashboard traffic. Passive assessment retains the
+  original scanner results and independently reviews findings; unresolved
+  potentially material risks and required execution failures block acceptance.
+- Full mutation testing is scheduled and advisory, not a required PR check.
+  Broad active security scanning is separate risk-based assurance, not a
+  claim of completed verification. Material defects remain blocking.
 
 Run the test suite:
 
