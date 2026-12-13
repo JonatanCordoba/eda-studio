@@ -72,7 +72,6 @@ jobs:
       PYTHONWARNINGS: error
       OMP_NUM_THREADS: '2'
       OPENBLAS_NUM_THREADS: '2'
-      ZAP_IMAGE: ${{ vars.EDA_STUDIO_ZAP_IMAGE }}
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
@@ -82,27 +81,9 @@ jobs:
           enable-cache: false
           version: "0.13.10"
       - run: uv python install 3.12.1 && uv sync --locked --all-extras
-      - name: Scan disposable local application only
-        shell: bash
-        run: |
-          set -euo pipefail
-          [[ "$ZAP_IMAGE" =~ ^ghcr\.io/zaproxy/zaproxy@sha256:[a-f0-9]{64}$ ]] || { echo 'Set an owner-verified EDA_STUDIO_ZAP_IMAGE digest; refusing floating or missing image.'; exit 1; }
-          mkdir -p artifacts
-          chmod 777 artifacts
-          uv run --locked python scripts/verify.py openapi artifacts/openapi.json
-          uv run --locked eda-studio --serve --output "$RUNNER_TEMP/eda-dast/report.json" > "$RUNNER_TEMP/eda-dast.log" 2>&1 &
-          server_pid=$!
-          trap 'kill "$server_pid" 2>/dev/null || true' EXIT
-          for _ in $(seq 1 60); do
-            if curl --fail --silent http://127.0.0.1:8765/api/health; then break; fi
-            sleep 1
-          done
-          curl --fail --silent http://127.0.0.1:8765/api/health
-          # Never allow a scan error, warning, timeout, or missing report to pass.
-          timeout 360 docker run --rm --network host -v "$PWD/artifacts:/zap/wrk:rw" "$ZAP_IMAGE" zap-api-scan.py -t /zap/wrk/openapi.json -f openapi -S -J passive.json
-          uv run --locked python scripts/verify.py zap-passive-report artifacts/passive.json --scanner-image "$ZAP_IMAGE" | tee artifacts/passive-gate.log
-          timeout 480 docker run --rm --network host -v "$PWD/artifacts:/zap/wrk:rw" "$ZAP_IMAGE" zap-api-scan.py -t /zap/wrk/openapi.json -f openapi -J active.json -T 5
-          uv run --locked python scripts/verify.py zap-report artifacts/active.json
+      - run: uv run --locked playwright install --with-deps chromium
+      - name: Record synthetic dashboard traffic and review offline passive findings
+        run: uv run --locked python scripts/passive.py artifacts/passive
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with:

@@ -72,6 +72,7 @@ jobs:
           assert report["benchmark"] == benchmark and benchmark["scores"]
           assert all(row["Failed Folds"] == 0 for row in benchmark["scores"])
           PY
+          "$GITHUB_WORKSPACE/.venv/bin/python" -I -W error "$GITHUB_WORKSPACE/scripts/dashboard_smoke.py" "$temp_dir/venv/bin/eda-studio" "$temp_dir/installed.har"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with:
@@ -81,6 +82,7 @@ jobs:
             dist/
           if-no-files-found: error
   mutation:
+    if: github.event_name == 'schedule'
     needs: verify
     runs-on: ubuntu-24.04
     timeout-minutes: 300

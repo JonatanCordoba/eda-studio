@@ -1,0 +1,36 @@
+# Assess recorded synthetic responses offline, without resending any requests.
+env:
+  contexts:
+    - name: dashboard
+      urls: ["http://127.0.0.1:8765"]
+  parameters:
+    failOnError: true
+    failOnWarning: true
+    progressToStdout: true
+jobs:
+  - type: import
+    parameters:
+      type: har
+      fileName: /zap/wrk/browser.har
+      sendRequests: false
+  - type: passiveScan-wait
+    parameters:
+      maxDuration: 3
+  - type: export
+    parameters:
+      type: har
+      source: history
+      fileName: /zap/wrk/history.har
+  - type: report
+    parameters:
+      template: traditional-json
+      reportDir: /zap/wrk
+      reportFile: passive.json
+      displayReport: false
+  - type: exitStatus
+    parameters:
+      errorLevel: Medium
+      warnLevel: Informational
+      okExitValue: 0
+      errorExitValue: 1
+      warnExitValue: 2

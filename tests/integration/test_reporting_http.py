@@ -283,7 +283,7 @@ def test_local_upload_endpoint_generates_python_report(tmp_path: Path) -> None:
     """Check local upload endpoint generates python report."""
     report_path = tmp_path / "latest" / "report.json"
     benchmark_path = tmp_path / "latest" / "benchmark.json"
-    server = ThreadingHTTPServer(("127.0.0.1", 0), make_handler(report_path, benchmark_path))
+    server = ThreadingHTTPServer(("127.0.0.1", 8765), make_handler(report_path, benchmark_path))
     thread = Thread(target=server.serve_forever, daemon=True)
     thread.start()
     try:
@@ -369,7 +369,7 @@ def test_benchmark_endpoint_executes_runner_and_refreshes_matching_report(tmp_pa
     """Check benchmark endpoint executes runner and refreshes matching report."""
     report_path = tmp_path / "latest" / "report.json"
     benchmark_path = tmp_path / "latest" / "benchmark.json"
-    server = ThreadingHTTPServer(("127.0.0.1", 0), make_handler(report_path, benchmark_path))
+    server = ThreadingHTTPServer(("127.0.0.1", 8765), make_handler(report_path, benchmark_path))
     thread = Thread(target=server.serve_forever, daemon=True)
     thread.start()
     try:

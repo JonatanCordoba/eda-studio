@@ -12,13 +12,15 @@ from eda_studio.server import DashboardHTTPServer, make_handler
 def test_browser_upload_diagnostics(tmp_path: Path) -> None:
     """Exercise diagnostics, benchmark retry and stale responses in Chromium."""
     server = DashboardHTTPServer(
-        ("127.0.0.1", 0), make_handler(tmp_path / "report.json", tmp_path / "benchmark.json")
+        ("127.0.0.1", 8765), make_handler(tmp_path / "report.json", tmp_path / "benchmark.json")
     )
     thread = Thread(target=server.serve_forever, daemon=True)
     thread.start()
     source = tmp_path / "synthetic.csv"
     rows = "".join(f"{value},{value * 2},{(value - 1) % 2}\n" for value in range(1, 9))
-    source.write_text("x,paired,target\n" + rows.replace("1,2,0\n", "inf,2,0\n"), encoding="utf-8")
+    source.write_text(
+        "x,paired<em>literal</em>,target\n" + rows.replace("1,2,0\n", "inf,2,0\n"), encoding="utf-8"
+    )
     try:
         with sync_playwright() as playwright:
             # CI uses the pinned browser; developers can explicitly select a local installation.
@@ -56,6 +58,8 @@ def test_browser_upload_diagnostics(tmp_path: Path) -> None:
                 assert (tmp_path / "report.json").is_file()
                 assert not (tmp_path / "benchmark.json").exists()
                 expect(page.locator("#describeTable")).to_contain_text("positive_infinity")
+                expect(page.locator("#describeTable")).to_contain_text("paired<em>literal</em>")
+                expect(page.locator("#describeTable em")).to_have_count(0)
                 page.locator("#tabExplore").click()
                 expect(page.locator("#distributionGrid")).to_contain_text("+∞ 1")
                 expect(page.locator("#pairHeatmap .heatmap-diagonal").first).to_have_css(
@@ -119,3 +123,4 @@ def test_browser_upload_diagnostics(tmp_path: Path) -> None:
         server.shutdown()
         server.server_close()
         thread.join(timeout=5)
+        assert not thread.is_alive()

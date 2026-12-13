@@ -48,14 +48,14 @@ def _check_codeql_run(run: dict[str, object], path: Path) -> None:
 
 def zap_gate(report: Path) -> None:
     """Check a ZAP result file identifies the authorized loopback site and has no alerts."""
-    _, alerts = _zap_alerts(report)
+    _, alerts = zap_alerts(report)
     if alerts:
         raise ValueError("Unresolved ZAP alerts: http://127.0.0.1:8765")
 
 
 def zap_active_gate(report: Path, image: str, registry: Path) -> None:
     """Record exact active decisions and reject any remaining alert, including informational."""
-    version, alerts = _zap_alerts(report)
+    version, alerts = zap_alerts(report)
     cache = [item for item in alerts if require_object(item).get("alertRef") == "10049-1"]
     for approval, digest in approved_instances(version, image, cache, registry, stage="active"):
         print(f"Owner-reviewed active observation {approval}: {digest}")
@@ -65,7 +65,7 @@ def zap_active_gate(report: Path, image: str, registry: Path) -> None:
 
 def zap_passive_gate(report: Path, image: str, registry: Path) -> None:
     """Enforce exact owner decisions on an identified passive report."""
-    version, alerts = _zap_alerts(report)
+    version, alerts = zap_alerts(report)
     for approval, digest in approved_passive_instances(version, image, alerts, registry):
         print(f"Owner-reviewed passive observation {approval}: {digest}")
 
@@ -84,7 +84,7 @@ def zap_evidence_gate(
         evidence, report, candidate=candidate, run_id=run_id, stage=stage, surface=surface
     )
     print(f"Packaged scanner exit {status}")
-    version, alerts = _zap_alerts(report)
+    version, alerts = zap_alerts(report)
     if version != "2.17.1":
         raise ValueError("Unexpected scanner version")
     if surface == "web":
@@ -125,7 +125,7 @@ def zap_evidence_bundle(directory: Path, candidate: str, run_id: str) -> None:
         raise ValueError("\n".join(failures))
 
 
-def _zap_alerts(report: Path) -> tuple[str, list[object]]:
+def zap_alerts(report: Path) -> tuple[str, list[object]]:
     """Require one report for the authorized loopback origin."""
     data = load_json(report)
     version = data.get("@version")
