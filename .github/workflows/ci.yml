@@ -73,7 +73,7 @@ jobs:
           assert all(row["Failed Folds"] == 0 for row in benchmark["scores"])
           PY
           "$GITHUB_WORKSPACE/.venv/bin/python" -I -W error "$GITHUB_WORKSPACE/scripts/dashboard_smoke.py" "$temp_dir/venv/bin/eda-studio" "$temp_dir/installed.har"
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         if: always()
         with:
           name: coverage-and-build
@@ -112,7 +112,7 @@ jobs:
             --report "$destination/results.txt" \
             --metadata "$destination/workspace/mutants" \
             --manifest "$destination/manifest.json" 2>&1 | tee "$destination/gate.log"
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         if: always()
         with:
           name: mutation-results
