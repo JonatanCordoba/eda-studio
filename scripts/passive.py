@@ -3,12 +3,15 @@
 from __future__ import annotations
 
 import base64
+import json
+import math
 import os
 import re
 import shutil
 import subprocess
 import sys
 import uuid
+from dataclasses import dataclass
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import cast
@@ -80,10 +83,97 @@ def exchanges(path: Path) -> Exchanges:
     return result
 
 
+@dataclass(frozen=True)
+class _Number:
+    """Retain JSON number tokens verbatim, distinct from strings and booleans."""
+
+    token: str
+
+    def __post_init__(self) -> None:
+        """Reject NaN, infinities and numeric overflow anywhere in the response."""
+        if not math.isfinite(float(self.token)):
+            raise ValueError("Nonfinite benchmark number")
+
+
+def _unique_object(pairs: list[tuple[str, object]]) -> Record:
+    """Reject ambiguous JSON names before looking up either score table."""
+    result = dict(pairs)
+    if len(result) != len(pairs):
+        raise ValueError("Duplicate benchmark key")
+    return result
+
+
+def _paired_scores(body: str) -> list[Record]:
+    """Compare ordered score tables independently of their enclosing metadata."""
+    payload = require_object(
+        json.loads(
+            body,
+            object_pairs_hook=_unique_object,
+            parse_int=_Number,
+            parse_float=_Number,
+            parse_constant=_Number,
+        )
+    )
+    if payload.get("status") != "ok":
+        raise ValueError("Expected successful benchmark response")
+    report = require_object(payload.get("report"))
+    recommendation = require_object(report.get("recommendation"))
+    scores = records(require_object(report.get("benchmark")).get("scores"))
+    copy = records(require_object(recommendation.get("benchmark")).get("scores"))
+    if not scores or scores != copy:
+        raise ValueError("Missing or inconsistent benchmark scores")
+    models: set[str] = set()
+    for row in scores:
+        model = row.get("Model")
+        if not isinstance(model, str) or not model.strip() or model in models:
+            raise ValueError("Ambiguous benchmark model")
+        models.add(model)
+        if any(
+            key != "Model" and value is not None and not isinstance(value, _Number)
+            for key, value in row.items()
+        ):
+            raise ValueError("Unexpected score type")
+        duration = row.get("Mean Fit Time (s)")
+        if "Mean Fit Time (s)" in row and (
+            not isinstance(duration, _Number) or duration.token.startswith("-")
+        ):
+            raise ValueError("Invalid fit duration")
+    return scores
+
+
+def _score_fraction(body: str, evidence: str) -> str:
+    """Prove both literal matches are the entire fractional part of one paired value."""
+    if not re.fullmatch(r"[0-9]{10}", evidence):
+        raise ValueError("Invalid timestamp evidence")
+    # Advance by one to include overlaps. Count keys, strings and unrelated numbers too.
+    first = body.find(evidence)
+    second = body.find(evidence, first + 1)
+    if second < 0 or body.find(evidence, second + 1) >= 0:
+        raise ValueError("Unreviewed passive instance")
+    field = METRICS.get(evidence, "Mean Fit Time (s)")
+    for index, row in enumerate(_paired_scores(body)):
+        number = row.get(field)
+        if not isinstance(number, _Number):
+            continue
+        if evidence in METRICS:
+            if number.token != "0." + evidence or row["Model"] != "LogisticRegression":
+                continue
+        elif number.token.partition(".")[2] != evidence or "e" in number.token.lower():
+            continue
+        # Exact token equality in both rows accounts for the two raw matches above.
+        return (
+            f"False positive: {field} for {row['Model']} at report.benchmark.scores[{index}] "
+            f"and report.recommendation.benchmark.scores[{index}]"
+        )
+    raise ValueError("Unreviewed passive instance")
+
+
 def classify(rule: str, item: Record, history: Exchanges) -> str:
-    """Limit the three reviewed observations to their actual synthetic response context."""
+    """Limit reviewed observations to their actual synthetic response context."""
     key = str(item["method"]), str(item["uri"])
-    evidence = str(item["evidence"])
+    evidence = item.get("evidence")
+    if not isinstance(evidence, str) or key not in history:
+        raise ValueError("Unexpected finding context")
     body = history[key][-1]
     if item.get("param") != "" or item.get("attack") != "":
         raise ValueError("Unexpected finding context")
@@ -94,11 +184,8 @@ def classify(rule: str, item: Record, history: Exchanges) -> str:
         and body.count(SCRIPT) == 1
     ):
         return "Informational: local dashboard loads its own app.js"
-    if rule == "10096" and key == ("POST", ORIGIN + "/api/benchmark") and evidence in METRICS:
-        field = METRICS[evidence]
-        # Every occurrence must be the fractional digits of the reviewed score.
-        if body.count(evidence) == body.count(f'"{field}": 0.{evidence},') == 2:
-            return f"False positive: two {field} fractions, no Unix timestamp"
+    if rule == "10096" and key == ("POST", ORIGIN + "/api/benchmark"):
+        return _score_fraction(body, evidence)
     raise ValueError("Unreviewed passive instance")
 
 
@@ -114,7 +201,9 @@ def findings(path: Path, history: Exchanges, start: datetime, end: datetime) -> 
     seen: set[tuple[str, str]] = set()
     for raw in alerts:
         alert = require_object(raw)
-        rule = str(alert["alertRef"])
+        rule = alert.get("alertRef")
+        if not isinstance(rule, str):
+            raise ValueError("Unreviewed passive finding")
         if rule == "10049-1":
             cache.append(alert)
             continue

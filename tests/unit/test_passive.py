@@ -111,31 +111,215 @@ def test_exact_approved_warning(tmp_path: Path) -> None:
     assert "D-07" in (tmp_path / "review.json").read_text()
 
 
-def test_false_positive_requires_metric_context(tmp_path: Path) -> None:
-    """An identical ten-digit field outside either reviewed fraction must block."""
-    key = ("POST", ORIGIN + "/api/benchmark")
-    item = OBSERVATION | {"method": key[0], "uri": key[1], "evidence": "1643167673"}
-    fixture(
-        tmp_path,
-        ALERT
-        | {
-            "alertRef": "10096",
-            "pluginid": "10096",
-            "riskcode": "1",
-            "confidence": "1",
-            "riskdesc": "Low (Low)",
-            "instances": [item],
-        },
+FIT = "Mean Fit Time (s)"
+BENCHMARK = ORIGIN + "/api/benchmark"
+
+
+def timing_alert(*digits: str) -> Record:
+    """Build the actual passive timestamp alert shape without storing a capture."""
+    return {
+        **ALERT,
+        "alertRef": "10096",
+        "pluginid": "10096",
+        "riskcode": "1",
+        "confidence": "1",
+        "riskdesc": "Low (Low)",
+        "count": str(len(digits)),
+        "instances": [
+            OBSERVATION | {"method": "POST", "uri": BENCHMARK, "evidence": value}
+            for value in digits
+        ],
+    }
+
+
+def paired(scores: str, other: str | None = None) -> str:
+    """Preserve numeric spellings and distinct benchmark metadata in the two views."""
+    return (
+        '{"status":"ok","report":{"benchmark":{"experiment_id":"synthetic","summary":{},'
+        '"scores":'
+        + scores
+        + '},"recommendation":{"benchmark":{"summary":{},"scores":'
+        + (scores if other is None else other)
+        + "}}}}"
     )
+
+
+def benchmark_fixture(root: Path, body: str, *alerts: Record) -> None:
+    """Record the same response in both synthetic HARs for an offline review."""
+    fixture(root, *alerts)
+    for name in ("browser.har", "history.har"):
+        path = root / name
+        data = json.loads(path.read_bytes())
+        for entry in data["log"]["entries"]:
+            if entry["request"]["url"] == BENCHMARK:
+                entry["response"]["content"]["text"] = body
+        path.write_text(json.dumps(data))
+
+
+@pytest.mark.parametrize("status", [0, 2])
+def test_hosted_fit_times(tmp_path: Path, status: int) -> None:
+    """Require both hosted fractions to resolve to their exact paired model rows."""
+    scores = json.dumps(
+        [
+            {"Model": "LogisticRegression", FIT: 0.0048238277},
+            {"Model": "DummyClassifier", FIT: 0.0062314034},
+            {"Model": "HistGradientBoostingClassifier", FIT: 0.0331005573},
+            {"Model": "RandomForestClassifier", FIT: 0.1901403427},
+            {"Model": "ExtraTreesClassifier", FIT: 0.1492721081},
+        ]
+    )
+    benchmark_fixture(tmp_path, paired(scores), timing_alert("1492721081", "1901403427"))
+    assert review(tmp_path, status, NOW, NOW)
+    results = json.loads((tmp_path / "review.json").read_bytes())["findings"]
+    assert len(results) == 2
+    for verdict, index in zip(results, (4, 3), strict=True):
+        assert FIT in verdict and json.loads(scores)[index]["Model"] in verdict
+        assert f"report.benchmark.scores[{index}]" in verdict
+        assert f"report.recommendation.benchmark.scores[{index}]" in verdict
+
+
+def test_variable_fit_time_follows_model_across_rows(tmp_path: Path) -> None:
+    """A new measured value must bind to its own row without relying on a fixed index."""
+    scores = '[{"Model":"DifferentClassifier","Mean Fit Time (s)":1.2816374509}]'
+    benchmark_fixture(tmp_path, paired(scores), timing_alert("2816374509"))
+    assert review(tmp_path, 2, NOW, NOW)
+    result = json.loads((tmp_path / "review.json").read_bytes())["findings"][0]
+    assert "DifferentClassifier" in result and "report.benchmark.scores[0]" in result
+
+
+def test_false_positive_requires_metric_context(tmp_path: Path) -> None:
+    """Restrict the two historical Std observations to the paired reviewed fractions."""
+    scores = (
+        '[{"Model":"LogisticRegression","Std F1 Macro":0.1643167673,'
+        '"Std Roc Auc":0.1767766953,"Mean Fit Time (s)":0.01,"n":1}]'
+    )
+    benchmark_fixture(tmp_path, paired(scores), timing_alert("1643167673", "1767766953"))
     path = tmp_path / "passive.json"
     history = exchanges(tmp_path / "history.har")
-    a, b, c, _ = history[key]
-    body = '[{"Std F1 Macro": 0.1643167673, "n": 1}, {"Std F1 Macro": 0.1643167673, "n": 2}]'
-    history[key] = (a, b, c, body)
-    assert "False positive" in findings(path, history, NOW, NOW)[0]
-    history[key] = (a, b, c, body.replace('"n": 1', '"n": 1643167673'))
+    key = ("POST", BENCHMARK)
+    a, b, c, body = history[key]
+    results = findings(path, history, NOW, NOW)
+    assert len(results) == 2
+    assert "False positive" in results[0] and "Std F1 Macro" in results[0]
+    assert "Std Roc Auc" in results[1]
+    for changed in (
+        body.replace('"n":1', '"n":1643167673', 1),
+        body.replace("Std F1 Macro", "Std Recall"),
+        body.replace("0.1767766953", "1.1767766953"),
+        body.replace("LogisticRegression", "DifferentClassifier"),
+        scores,
+    ):
+        history[key] = (a, b, c, changed)
+        with pytest.raises(ValueError):
+            findings(path, history, NOW, NOW)
+
+
+DIGITS = "1492721081"
+ROW = '{"Model":"ExtraTreesClassifier","Mean Fit Time (s)":0.1492721081}'
+ROWS = "[" + ROW + "]"
+
+
+@pytest.mark.parametrize(
+    "extra",
+    ['"timestamp":1492721081', '"other":0.1492721081', '"1492721081":0', '"note":"1492721081"'],
+)
+def test_no_unaccounted_occurrences(tmp_path: Path, extra: str) -> None:
+    """Reject a third occurrence anywhere in the response despite a genuine pair."""
+    body = paired(ROWS)[:-1] + "," + extra + "}"
+    benchmark_fixture(tmp_path, body, timing_alert(DIGITS))
     with pytest.raises(ValueError, match="Unreviewed"):
-        findings(path, history, NOW, NOW)
+        review(tmp_path, 0, NOW, NOW)
+
+
+@pytest.mark.parametrize(
+    "token",
+    [
+        '"0.1492721081"',
+        "1492721081",
+        "-0.1492721081",
+        "0.14927210810",
+        "0.1492721081e0",
+        "null",
+        "true",
+        "false",
+        "NaN",
+        "Infinity",
+        "-Infinity",
+        "1e999",
+    ],
+)
+def test_fit_time_must_be_exact_decimal(tmp_path: Path, token: str) -> None:
+    """Reject nonnumbers, integers, malformed durations and lexical near matches."""
+    body = paired(ROWS.replace("0.1492721081", token))
+    benchmark_fixture(tmp_path, body, timing_alert(DIGITS))
+    with pytest.raises(ValueError):
+        review(tmp_path, 2, NOW, NOW)
+
+
+def test_reject_invalid_or_ambiguous_score_pairs(tmp_path: Path) -> None:
+    """Reject displaced evidence, hidden duplicates and malformed or inconsistent copies."""
+    second = '{"Model":"Other","Mean Fit Time (s)":0.01}'
+    ordered = f"[{ROW},{second}]"
+    for body in (
+        paired(ROWS) + "!",
+        paired(ROWS).replace('"ok"', '"error"'),
+        paired(ROWS).replace('"report":', '"report":{},"report":'),
+        paired(ROWS).replace('"Model":', '"Model":"Other","Model":'),
+        paired(ROWS).replace('"summary":{}', '"summary":{"n":1e999}'),
+        paired(ROWS).replace('"summary":{}', '"summary":{"n":NaN}'),
+        paired(ROWS).replace('"recommendation":', '"elsewhere":'),
+        paired(ROW),
+        paired(ROWS, "[]"),
+        paired(ROWS, ROWS.replace("0.149", "1.149")),
+        paired(ROWS, ROWS.replace("ExtraTreesClassifier", "Other")),
+        paired(ordered, f"[{second},{ROW}]"),
+        paired(ordered, ordered.replace("0.01", "0.010")),
+        paired(ordered, ordered.replace("0.01", "true")),
+        paired(ordered.replace("Other", "ExtraTreesClassifier")),
+        paired(ROWS.replace('"ExtraTreesClassifier"', "null")),
+        paired(ROWS.replace('"ExtraTreesClassifier"', '" "')),
+        paired(ROWS.replace(FIT, "Mean Score Time (s)")),
+        paired(ROWS.replace(FIT, "Std F1 Macro")),
+        paired(ROWS.replace(FIT, "timestamp")),
+        paired(ROWS.replace("0.1492721081", "0.1492721081492721081")),
+    ):
+        benchmark_fixture(tmp_path, body, timing_alert(DIGITS))
+        with pytest.raises(ValueError):
+            review(tmp_path, 2, NOW, NOW)
+
+
+def test_timing_alert_rejects_metadata_and_evidence_drift(tmp_path: Path) -> None:
+    """Preserve strict alert, endpoint, count, duplicate and evidence constraints."""
+    base = timing_alert(DIGITS)
+    instance = OBSERVATION | {"uri": BENCHMARK, "method": "POST", "evidence": DIGITS}
+    for change in (
+        {"pluginid": "other"},
+        {"riskcode": "0"},
+        {"confidence": "2"},
+        {"systemic": True},
+        {"riskdesc": "Low (Medium)"},
+        {"count": "2"},
+        {"alertRef": 10096},
+        {"alertRef": "unknown"},
+        {"count": "2", "instances": [instance, instance]},
+    ):
+        benchmark_fixture(tmp_path, paired(ROWS), base | change)
+        with pytest.raises(ValueError):
+            review(tmp_path, 0, NOW, NOW)
+    for drift in (
+        {"uri": ORIGIN + "/api/analyze"},
+        {"method": "GET"},
+        {"attack": "unexpected"},
+        {"param": "Model"},
+        {"evidence": 1492721081},
+        {"evidence": "149272108"},
+        {"evidence": "149272108\uff11"},
+        {"evidence": "1492721081."},
+    ):
+        alert = base | {"instances": [instance | drift]}
+        benchmark_fixture(tmp_path, paired(ROWS), alert)
+        with pytest.raises(ValueError):
+            review(tmp_path, 2, NOW, NOW)
 
 
 def test_invalid_stale_or_missing_report(tmp_path: Path) -> None:
@@ -170,6 +354,10 @@ def test_history_must_match_complete_traffic(tmp_path: Path) -> None:
         path.write_text(changed)
         with pytest.raises(ValueError):
             review(tmp_path, 0, NOW, NOW)
+    fixture(tmp_path)
+    (tmp_path / "browser.har").unlink()
+    with pytest.raises(FileNotFoundError):
+        review(tmp_path, 0, NOW, NOW)
     fixture(tmp_path)
     (tmp_path / "scanner.log").write_text("")
     assert not review(tmp_path, 0, NOW, NOW)
