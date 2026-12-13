@@ -28,7 +28,7 @@ jobs:
           output: artifacts/codeql
           upload: never
       - run: python3 scripts/verify.py sarif artifacts/codeql
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         if: always()
         with:
           name: codeql-${{ matrix.language }}
@@ -59,7 +59,7 @@ jobs:
           uv run --locked python scripts/verify.py audit-report artifacts/sca.json
           test "$audit_status" -eq 0
       - run: uv run --locked pytest -q tests/security
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         if: always()
         with:
           name: sca-results
@@ -84,7 +84,7 @@ jobs:
       - run: uv run --locked playwright install --with-deps chromium
       - name: Record synthetic dashboard traffic and review offline passive findings
         run: uv run --locked python scripts/passive.py artifacts/passive
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         if: always()
         with:
           name: dast-results
